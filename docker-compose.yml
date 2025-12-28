@@ -1,0 +1,14 @@
+version: "3.9"
+services:
+  metro:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "8081:8081"
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    command: npm start
