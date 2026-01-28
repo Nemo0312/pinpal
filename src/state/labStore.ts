@@ -21,6 +21,9 @@ interface LabState {
   addBiomarker: (input: CreateBiomarkerInput) => Promise<Biomarker>;
 }
 
+export const selectBiomarkersForLab = (state: LabState, labId: string): Biomarker[] =>
+  state.biomarkersByLabId[labId] ?? [];
+
 export const useLabStore = create<LabState>((set) => ({
   labs: [],
   biomarkersByLabId: {},

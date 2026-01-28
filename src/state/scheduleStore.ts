@@ -18,6 +18,14 @@ interface ScheduleState {
   deleteSchedule: (id: string) => Promise<void>;
 }
 
+export const selectActiveSchedules = (state: ScheduleState): Schedule[] =>
+  state.schedules.filter((schedule) => schedule.isActive);
+
+export const selectSchedulesForInjectable = (
+  state: ScheduleState,
+  injectableId: string,
+): Schedule[] => state.schedules.filter((schedule) => schedule.injectableId === injectableId);
+
 export const useScheduleStore = create<ScheduleState>((set) => ({
   schedules: [],
   loading: false,

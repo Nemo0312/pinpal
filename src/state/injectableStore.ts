@@ -17,6 +17,11 @@ interface InjectableState {
   deleteInjectable: (id: string) => Promise<void>;
 }
 
+export const selectInjectableById = (
+  state: InjectableState,
+  injectableId: string,
+): Injectable | undefined => state.injectables.find((injectable) => injectable.id === injectableId);
+
 export const useInjectableStore = create<InjectableState>((set) => ({
   injectables: [],
   loading: false,

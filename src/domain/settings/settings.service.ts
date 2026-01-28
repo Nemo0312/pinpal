@@ -1,4 +1,5 @@
 import { SettingsRepository } from '../../storage/repositories/settingsRepo';
+import { StorageError } from '../errors';
 import { UpdateSettingsInput } from './settings.types';
 import { Settings } from './settings.model';
 
@@ -10,7 +11,7 @@ export class SettingsService {
       return await this.repo.get();
     } catch (error) {
       console.error('Failed to get settings:', error);
-      throw new Error('Settings fetch failed');
+      throw new StorageError('Settings fetch failed');
     }
   }
 
@@ -19,7 +20,7 @@ export class SettingsService {
       return await this.repo.update(updates);
     } catch (error) {
       console.error('Failed to update settings:', error);
-      throw new Error('Settings update failed');
+      throw new StorageError('Settings update failed');
     }
   }
 
@@ -28,7 +29,7 @@ export class SettingsService {
       return await this.repo.initialize();
     } catch (error) {
       console.error('Failed to initialize settings:', error);
-      throw new Error('Settings initialization failed');
+      throw new StorageError('Settings initialization failed');
     }
   }
 }
