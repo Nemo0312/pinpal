@@ -16,6 +16,11 @@ interface InjectionState {
   logInjection: (input: CreateInjectionLogInput) => Promise<InjectionLog>;
 }
 
+export const selectInjectionsForInjectable = (
+  state: InjectionState,
+  injectableId: string,
+): InjectionLog[] => state.injections.filter((log) => log.injectableId === injectableId);
+
 export const useInjectionStore = create<InjectionState>((set) => ({
   injections: [],
   loading: false,
