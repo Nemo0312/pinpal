@@ -6,17 +6,29 @@ export class SettingsService {
   constructor(private repo: SettingsRepository) {}
 
   async getSettings(): Promise<Settings> {
-    return this.repo.get();
+    try {
+      return await this.repo.get();
+    } catch (error) {
+      console.error('Failed to get settings:', error);
+      throw new Error('Settings fetch failed');
+    }
   }
 
-  async updateSettings(
-    updates: UpdateSettingsInput
-  ): Promise<Settings> {
-    return this.repo.update(updates);
+  async updateSettings(updates: UpdateSettingsInput): Promise<Settings> {
+    try {
+      return await this.repo.update(updates);
+    } catch (error) {
+      console.error('Failed to update settings:', error);
+      throw new Error('Settings update failed');
+    }
   }
 
   async initializeSettings(): Promise<Settings> {
-    return this.repo.initialize();
+    try {
+      return await this.repo.initialize();
+    } catch (error) {
+      console.error('Failed to initialize settings:', error);
+      throw new Error('Settings initialization failed');
+    }
   }
 }
-
