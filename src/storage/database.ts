@@ -2,14 +2,7 @@ import type { SQLiteDatabase } from 'react-native-sqlite-storage';
 
 type SQLiteModule = typeof import('react-native-sqlite-storage');
 
-export type ComparisonOperator =
-  | '='
-  | '!='
-  | '>'
-  | '>='
-  | '<'
-  | '<='
-  | 'between';
+export type ComparisonOperator = '=' | '!=' | '>' | '>=' | '<' | '<=' | 'between';
 
 export interface WhereCondition<T> {
   field: keyof T | string;
@@ -32,29 +25,18 @@ export interface FindOptions<T> {
 
 export interface DatabaseClient {
   execute(sql: string, params?: unknown[]): Promise<void>;
-  insert(
-    table: string,
-    record: unknown,
-    primaryKey?: string
-  ): Promise<void>;
+  insert(table: string, record: unknown, primaryKey?: string): Promise<void>;
   update(
     table: string,
     id: string | number,
     updates: Record<string, unknown>,
-    primaryKey?: string
+    primaryKey?: string,
   ): Promise<void>;
-  delete(
-    table: string,
-    id: string | number,
-    primaryKey?: string
-  ): Promise<void>;
-  getById<T>(
-    table: string,
-    id: string | number,
-    primaryKey?: string
-  ): Promise<T | null>;
+  delete(table: string, id: string | number, primaryKey?: string): Promise<void>;
+  getById<T>(table: string, id: string | number, primaryKey?: string): Promise<T | null>;
   find<T>(table: string, options?: FindOptions<T>): Promise<T[]>;
   clear(table: string): Promise<void>;
+  transaction<T>(fn: (client: DatabaseClient) => Promise<T>): Promise<T>;
 }
 
 export const TABLES = {
@@ -65,7 +47,7 @@ export const TABLES = {
   labs: 'labs',
   biomarkers: 'biomarkers',
   notifications: 'notifications',
-  settings: 'settings'
+  settings: 'settings',
 } as const;
 
 interface Migration {
@@ -148,9 +130,9 @@ const MIGRATIONS: Migration[] = [
         exportEncrypted INTEGER NOT NULL,
         createdAt TEXT NOT NULL,
         updatedAt TEXT NOT NULL
-      );`
-    ]
-  }
+      );`,
+    ],
+  },
 ];
 
 class InMemoryDatabaseClient implements DatabaseClient {
@@ -160,11 +142,11 @@ class InMemoryDatabaseClient implements DatabaseClient {
     return Promise.resolve();
   }
 
-  async insert(
-    table: string,
-    record: unknown,
-    primaryKey = 'id'
-  ): Promise<void> {
+  async transaction<T>(fn: (client: DatabaseClient) => Promise<T>): Promise<T> {
+    return fn(this);
+  }
+
+  async insert(table: string, record: unknown, primaryKey = 'id'): Promise<void> {
     const normalized = this.ensureObject(record);
     const tableRef = this.getTable(table);
     const keyValue = this.getPrimaryKey(normalized, primaryKey);
@@ -175,7 +157,7 @@ class InMemoryDatabaseClient implements DatabaseClient {
     table: string,
     id: string | number,
     updates: Record<string, unknown>,
-    primaryKey = 'id'
+    primaryKey = 'id',
   ): Promise<void> {
     const tableRef = this.getTable(table);
     const record = this.findByPrimary(tableRef, id, primaryKey);
@@ -185,11 +167,7 @@ class InMemoryDatabaseClient implements DatabaseClient {
     Object.assign(record, updates);
   }
 
-  async delete(
-    table: string,
-    id: string | number,
-    primaryKey = 'id'
-  ): Promise<void> {
+  async delete(table: string, id: string | number, primaryKey = 'id'): Promise<void> {
     const tableRef = this.getTable(table);
     if (primaryKey === 'id') {
       tableRef.delete(id);
@@ -203,11 +181,7 @@ class InMemoryDatabaseClient implements DatabaseClient {
     }
   }
 
-  async getById<T>(
-    table: string,
-    id: string | number,
-    primaryKey = 'id'
-  ): Promise<T | null> {
+  async getById<T>(table: string, id: string | number, primaryKey = 'id'): Promise<T | null> {
     const tableRef = this.getTable(table);
     if (primaryKey === 'id') {
       return (tableRef.get(id) as T | undefined) ?? null;
@@ -250,10 +224,7 @@ class InMemoryDatabaseClient implements DatabaseClient {
     return this.tables.get(table)!;
   }
 
-  private getPrimaryKey(
-    record: Record<string, unknown>,
-    primaryKey: string
-  ): string | number {
+  private getPrimaryKey(record: Record<string, unknown>, primaryKey: string): string | number {
     const value = record[primaryKey];
     if (typeof value === 'string' || typeof value === 'number') {
       return value;
@@ -328,7 +299,7 @@ class InMemoryDatabaseClient implements DatabaseClient {
   private findByPrimary(
     tableRef: Map<string | number, Record<string, unknown>>,
     id: string | number,
-    primaryKey: string
+    primaryKey: string,
   ): Record<string, unknown> | undefined {
     if (primaryKey === 'id') {
       return tableRef.get(id);
@@ -358,11 +329,19 @@ class SQLiteDatabaseClient implements DatabaseClient {
     await this.db.executeSql(sql, params);
   }
 
-  async insert(
-    table: string,
-    record: unknown,
-    _primaryKey = 'id'
-  ): Promise<void> {
+  async transaction<T>(fn: (client: DatabaseClient) => Promise<T>): Promise<T> {
+    await this.execute('BEGIN;');
+    try {
+      const result = await fn(this);
+      await this.execute('COMMIT;');
+      return result;
+    } catch (error) {
+      await this.execute('ROLLBACK;');
+      throw error;
+    }
+  }
+
+  async insert(table: string, record: unknown, _primaryKey = 'id'): Promise<void> {
     if (typeof record !== 'object' || record == null) {
       throw new Error('Record must be an object');
     }
@@ -375,17 +354,14 @@ class SQLiteDatabaseClient implements DatabaseClient {
     const placeholders = keys.map(() => '?').join(', ');
     const values = keys.map((key) => normalized[key]);
 
-    await this.db.executeSql(
-      `INSERT INTO ${table} (${columns}) VALUES (${placeholders});`,
-      values
-    );
+    await this.db.executeSql(`INSERT INTO ${table} (${columns}) VALUES (${placeholders});`, values);
   }
 
   async update(
     table: string,
     id: string | number,
     updates: Record<string, unknown>,
-    primaryKey = 'id'
+    primaryKey = 'id',
   ): Promise<void> {
     const keys = Object.keys(updates);
     if (!keys.length) {
@@ -395,37 +371,23 @@ class SQLiteDatabaseClient implements DatabaseClient {
     const values = keys.map((key) => updates[key]);
     values.push(id);
 
-    await this.db.executeSql(
-      `UPDATE ${table} SET ${sets} WHERE "${primaryKey}" = ?;`,
-      values
-    );
+    await this.db.executeSql(`UPDATE ${table} SET ${sets} WHERE "${primaryKey}" = ?;`, values);
   }
 
-  async delete(
-    table: string,
-    id: string | number,
-    primaryKey = 'id'
-  ): Promise<void> {
-    await this.db.executeSql(
-      `DELETE FROM ${table} WHERE "${primaryKey}" = ?;`,
-      [id]
-    );
+  async delete(table: string, id: string | number, primaryKey = 'id'): Promise<void> {
+    await this.db.executeSql(`DELETE FROM ${table} WHERE "${primaryKey}" = ?;`, [id]);
   }
 
-  async getById<T>(
-    table: string,
-    id: string | number,
-    primaryKey = 'id'
-  ): Promise<T | null> {
+  async getById<T>(table: string, id: string | number, primaryKey = 'id'): Promise<T | null> {
     const results = await this.find<T>(table, {
       where: [
         {
           field: primaryKey,
           operator: '=',
-          value: id
-        }
+          value: id,
+        },
       ],
-      limit: 1
+      limit: 1,
     });
     return results[0] ?? null;
   }
@@ -452,7 +414,7 @@ class SQLiteDatabaseClient implements DatabaseClient {
 }
 
 const buildWhereClause = <T>(
-  conditions?: Array<WhereCondition<T>>
+  conditions?: Array<WhereCondition<T>>,
 ): { whereClause: string; params: unknown[] } => {
   if (!conditions?.length) {
     return { whereClause: '', params: [] };
@@ -476,7 +438,7 @@ const buildWhereClause = <T>(
 
   return {
     whereClause: parts.length ? ` WHERE ${parts.join(' AND ')}` : '',
-    params
+    params,
   };
 };
 
@@ -512,12 +474,9 @@ const loadSQLiteModule = (): SQLiteModule | null => {
 
 let clientPromise: Promise<DatabaseClient> | null = null;
 
-const applyMigrations = async (
-  _sqlite: SQLiteModule,
-  db: SQLiteDatabase
-): Promise<void> => {
+const applyMigrations = async (_sqlite: SQLiteModule, db: SQLiteDatabase): Promise<void> => {
   await db.executeSql(
-    'CREATE TABLE IF NOT EXISTS migrations (id TEXT PRIMARY KEY NOT NULL, appliedAt TEXT NOT NULL);'
+    'CREATE TABLE IF NOT EXISTS migrations (id TEXT PRIMARY KEY NOT NULL, appliedAt TEXT NOT NULL);',
   );
 
   const appliedResults = await db.executeSql('SELECT id FROM migrations;');
@@ -540,7 +499,7 @@ const applyMigrations = async (
       }
       await txn.executeSql('INSERT INTO migrations (id, appliedAt) VALUES (?, ?);', [
         migration.id,
-        new Date().toISOString()
+        new Date().toISOString(),
       ]);
     });
   }

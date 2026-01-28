@@ -14,26 +14,71 @@ export class InjectableService {
       throw new Error('Concentration must be greater than zero');
     }
 
-    return this.repo.create(input);
+    if (!input.concentrationUnit.trim()) {
+      throw new Error('Concentration unit is required');
+    }
+
+    if (!input.doseUnit.trim()) {
+      throw new Error('Dose unit is required');
+    }
+
+    try {
+      return await this.repo.create(input);
+    } catch (error) {
+      console.error('Failed to create injectable:', error);
+      throw new Error('Injectable creation failed');
+    }
   }
 
   async listInjectables(): Promise<Injectable[]> {
-    return this.repo.getAll();
+    try {
+      return await this.repo.getAll();
+    } catch (error) {
+      console.error('Failed to list injectables:', error);
+      throw new Error('Injectable list failed');
+    }
   }
 
   async getInjectable(id: string): Promise<Injectable | null> {
-    return this.repo.getById(id);
+    try {
+      return await this.repo.getById(id);
+    } catch (error) {
+      console.error('Failed to get injectable:', error);
+      throw new Error('Injectable fetch failed');
+    }
   }
 
-  async updateInjectable(
-    id: string,
-    updates: Partial<CreateInjectableInput>
-  ): Promise<Injectable> {
-    return this.repo.update(id, updates);
+  async updateInjectable(id: string, updates: Partial<CreateInjectableInput>): Promise<Injectable> {
+    if (updates.name !== undefined && !updates.name.trim()) {
+      throw new Error('Injectable name is required');
+    }
+
+    if (updates.concentrationValue !== undefined && updates.concentrationValue <= 0) {
+      throw new Error('Concentration must be greater than zero');
+    }
+
+    if (updates.concentrationUnit !== undefined && !updates.concentrationUnit.trim()) {
+      throw new Error('Concentration unit is required');
+    }
+
+    if (updates.doseUnit !== undefined && !updates.doseUnit.trim()) {
+      throw new Error('Dose unit is required');
+    }
+
+    try {
+      return await this.repo.update(id, updates);
+    } catch (error) {
+      console.error('Failed to update injectable:', error);
+      throw new Error('Injectable update failed');
+    }
   }
 
   async deleteInjectable(id: string): Promise<void> {
-    return this.repo.delete(id);
+    try {
+      await this.repo.delete(id);
+    } catch (error) {
+      console.error('Failed to delete injectable:', error);
+      throw new Error('Injectable deletion failed');
+    }
   }
 }
-
