@@ -10,4 +10,3 @@ export interface CreateInjectionLogInput {
   volumeMl: number;
   notes?: string;
 }
-

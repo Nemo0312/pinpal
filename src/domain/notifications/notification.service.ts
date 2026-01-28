@@ -1,8 +1,5 @@
 import { NotificationRepository } from '../../storage/repositories/notificationRepo';
-import {
-  CreateNotificationInput,
-  UpdateNotificationStatusInput,
-} from './notification.types';
+import { CreateNotificationInput } from './notification.types';
 import { NotificationRecord } from './notification.model';
 
 export class NotificationService {
@@ -62,4 +59,3 @@ export class NotificationService {
     return this.repo.deleteBySchedule(scheduleId);
   }
 }
-

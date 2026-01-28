@@ -1,5 +1,3 @@
-import { Schedule } from './schedule.model';
-
 export interface ReminderInstance {
   scheduleId: string;
   injectableId: string;
@@ -9,4 +7,3 @@ export interface ReminderInstance {
 
   graceWindowMin: number;
 }
-
