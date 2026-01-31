@@ -20,7 +20,7 @@ PinPal is a cross-platform mobile application for tracking injectable medication
 
 - **Frontend**: React Native 0.74.3, React 18.2.0, TypeScript
 - **Database**: SQLite (mobile), IndexedDB (web)
-- **State Management**: Zustand (planned)
+- **State Management**: Zustand
 - **Testing**: Jest, React Native Testing Library
 - **Development**: Docker, Metro bundler
 - **Platform**: Node.js 20
@@ -164,6 +164,7 @@ The app uses SQLite for mobile storage with the following core tables:
 - `settings` - App configuration
 
 See `docs/db_v1.md` for detailed schema information.
+See `docs/backend.md` for backend integration details.
 
 ## Privacy & Security
 
@@ -192,13 +193,13 @@ See `docs/db_v1.md` for detailed schema information.
 
 ## Project Status
 
-**Current Phase**: Foundation Infrastructure
+**Current Phase**: Business Logic Layer
 
 - ✅ Development tooling setup
 - ✅ Database layer implementation
 - ✅ Repository pattern implementation
-- 🔄 Business logic layer (in progress)
-- ⏳ State management implementation
+- ✅ Business logic layer
+- ✅ State management implementation
 - ⏳ UI components and screens
 
 ## License
