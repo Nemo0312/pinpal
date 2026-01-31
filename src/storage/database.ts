@@ -133,6 +133,169 @@ const MIGRATIONS: Migration[] = [
       );`,
     ],
   },
+  {
+    id: '002_constraints_indexes',
+    statements: [
+      `CREATE TABLE IF NOT EXISTS ${TABLES.schedules}_new (
+        id TEXT PRIMARY KEY NOT NULL,
+        injectableId TEXT NOT NULL,
+        type TEXT NOT NULL,
+        startDatetime TEXT NOT NULL,
+        recurrenceRule TEXT,
+        reminderOffsetMin INTEGER NOT NULL,
+        graceWindowMin INTEGER NOT NULL,
+        isActive INTEGER NOT NULL,
+        createdAt TEXT NOT NULL,
+        updatedAt TEXT NOT NULL,
+        FOREIGN KEY(injectableId) REFERENCES ${TABLES.injectables}(id) ON DELETE CASCADE
+      );`,
+      `INSERT INTO ${TABLES.schedules}_new (
+        id,
+        injectableId,
+        type,
+        startDatetime,
+        recurrenceRule,
+        reminderOffsetMin,
+        graceWindowMin,
+        isActive,
+        createdAt,
+        updatedAt
+      ) SELECT
+        id,
+        injectableId,
+        type,
+        startDatetime,
+        recurrenceRule,
+        reminderOffsetMin,
+        graceWindowMin,
+        isActive,
+        createdAt,
+        updatedAt
+      FROM ${TABLES.schedules};`,
+      `DROP TABLE ${TABLES.schedules};`,
+      `ALTER TABLE ${TABLES.schedules}_new RENAME TO ${TABLES.schedules};`,
+      `CREATE TABLE IF NOT EXISTS ${TABLES.injectionLogs}_new (
+        id TEXT PRIMARY KEY NOT NULL,
+        injectableId TEXT NOT NULL,
+        scheduleId TEXT,
+        timestamp TEXT NOT NULL,
+        doseValue REAL NOT NULL,
+        doseUnit TEXT NOT NULL,
+        volumeMl REAL NOT NULL,
+        notes TEXT,
+        createdAt TEXT NOT NULL,
+        FOREIGN KEY(injectableId) REFERENCES ${TABLES.injectables}(id) ON DELETE RESTRICT,
+        FOREIGN KEY(scheduleId) REFERENCES ${TABLES.schedules}(id) ON DELETE SET NULL
+      );`,
+      `INSERT INTO ${TABLES.injectionLogs}_new (
+        id,
+        injectableId,
+        scheduleId,
+        timestamp,
+        doseValue,
+        doseUnit,
+        volumeMl,
+        notes,
+        createdAt
+      ) SELECT
+        id,
+        injectableId,
+        scheduleId,
+        timestamp,
+        doseValue,
+        doseUnit,
+        volumeMl,
+        notes,
+        createdAt
+      FROM ${TABLES.injectionLogs};`,
+      `DROP TABLE ${TABLES.injectionLogs};`,
+      `ALTER TABLE ${TABLES.injectionLogs}_new RENAME TO ${TABLES.injectionLogs};`,
+      `CREATE TABLE IF NOT EXISTS ${TABLES.volumeUsage}_new (
+        injectableId TEXT PRIMARY KEY NOT NULL,
+        totalVolumeMl REAL NOT NULL,
+        lastUpdated TEXT NOT NULL,
+        FOREIGN KEY(injectableId) REFERENCES ${TABLES.injectables}(id) ON DELETE CASCADE
+      );`,
+      `INSERT INTO ${TABLES.volumeUsage}_new (
+        injectableId,
+        totalVolumeMl,
+        lastUpdated
+      ) SELECT
+        injectableId,
+        totalVolumeMl,
+        lastUpdated
+      FROM ${TABLES.volumeUsage};`,
+      `DROP TABLE ${TABLES.volumeUsage};`,
+      `ALTER TABLE ${TABLES.volumeUsage}_new RENAME TO ${TABLES.volumeUsage};`,
+      `CREATE TABLE IF NOT EXISTS ${TABLES.biomarkers}_new (
+        id TEXT PRIMARY KEY NOT NULL,
+        labId TEXT NOT NULL,
+        name TEXT NOT NULL,
+        value REAL NOT NULL,
+        unit TEXT NOT NULL,
+        refRangeMin REAL,
+        refRangeMax REAL,
+        createdAt TEXT NOT NULL,
+        FOREIGN KEY(labId) REFERENCES ${TABLES.labs}(id) ON DELETE CASCADE
+      );`,
+      `INSERT INTO ${TABLES.biomarkers}_new (
+        id,
+        labId,
+        name,
+        value,
+        unit,
+        refRangeMin,
+        refRangeMax,
+        createdAt
+      ) SELECT
+        id,
+        labId,
+        name,
+        value,
+        unit,
+        refRangeMin,
+        refRangeMax,
+        createdAt
+      FROM ${TABLES.biomarkers};`,
+      `DROP TABLE ${TABLES.biomarkers};`,
+      `ALTER TABLE ${TABLES.biomarkers}_new RENAME TO ${TABLES.biomarkers};`,
+      `CREATE TABLE IF NOT EXISTS ${TABLES.notifications}_new (
+        id TEXT PRIMARY KEY NOT NULL,
+        scheduleId TEXT NOT NULL,
+        scheduledTime TEXT NOT NULL,
+        deliveredTime TEXT,
+        acknowledgedTime TEXT,
+        status TEXT NOT NULL,
+        FOREIGN KEY(scheduleId) REFERENCES ${TABLES.schedules}(id) ON DELETE CASCADE
+      );`,
+      `INSERT INTO ${TABLES.notifications}_new (
+        id,
+        scheduleId,
+        scheduledTime,
+        deliveredTime,
+        acknowledgedTime,
+        status
+      ) SELECT
+        id,
+        scheduleId,
+        scheduledTime,
+        deliveredTime,
+        acknowledgedTime,
+        status
+      FROM ${TABLES.notifications};`,
+      `DROP TABLE ${TABLES.notifications};`,
+      `ALTER TABLE ${TABLES.notifications}_new RENAME TO ${TABLES.notifications};`,
+      `CREATE INDEX IF NOT EXISTS idx_schedules_injectableId ON ${TABLES.schedules}(injectableId);`,
+      `CREATE INDEX IF NOT EXISTS idx_schedules_isActive ON ${TABLES.schedules}(isActive);`,
+      `CREATE INDEX IF NOT EXISTS idx_injection_logs_injectableId ON ${TABLES.injectionLogs}(injectableId);`,
+      `CREATE INDEX IF NOT EXISTS idx_injection_logs_scheduleId ON ${TABLES.injectionLogs}(scheduleId);`,
+      `CREATE INDEX IF NOT EXISTS idx_injection_logs_timestamp ON ${TABLES.injectionLogs}(timestamp);`,
+      `CREATE INDEX IF NOT EXISTS idx_volume_usage_injectableId ON ${TABLES.volumeUsage}(injectableId);`,
+      `CREATE INDEX IF NOT EXISTS idx_biomarkers_labId ON ${TABLES.biomarkers}(labId);`,
+      `CREATE INDEX IF NOT EXISTS idx_notifications_scheduleId ON ${TABLES.notifications}(scheduleId);`,
+      `CREATE INDEX IF NOT EXISTS idx_labs_labDate ON ${TABLES.labs}(labDate);`,
+    ],
+  },
 ];
 
 class InMemoryDatabaseClient implements DatabaseClient {

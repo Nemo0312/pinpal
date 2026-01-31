@@ -2,12 +2,7 @@ import { InjectionLog } from '../../domain/injections/injection.model';
 import { CreateInjectionLogInput } from '../../domain/injections/injection.types';
 import { createId } from '../../utils/id';
 import { nowIsoString } from '../../utils/time';
-import {
-  DatabaseClient,
-  getDatabaseClient,
-  TABLES,
-  WhereCondition
-} from '../database';
+import { DatabaseClient, getDatabaseClient, TABLES, WhereCondition } from '../database';
 
 export interface InjectionRepository {
   create(input: CreateInjectionLogInput): Promise<InjectionLog>;
@@ -17,25 +12,20 @@ export interface InjectionRepository {
   getByInjectable(
     injectableId: string,
     fromDatetime?: string,
-    toDatetime?: string
+    toDatetime?: string,
   ): Promise<InjectionLog[]>;
 
-  getAll(
-    fromDatetime?: string,
-    toDatetime?: string
-  ): Promise<InjectionLog[]>;
+  getAll(fromDatetime?: string, toDatetime?: string): Promise<InjectionLog[]>;
 }
 
 export class SQLiteInjectionRepository implements InjectionRepository {
-  constructor(
-    private readonly dbProvider: () => Promise<DatabaseClient> = getDatabaseClient
-  ) {}
+  constructor(private readonly dbProvider: () => Promise<DatabaseClient> = getDatabaseClient) {}
 
   async create(input: CreateInjectionLogInput): Promise<InjectionLog> {
     const record: InjectionLog = {
       id: createId(),
       createdAt: nowIsoString(),
-      ...input
+      ...input,
     };
     const db = await this.dbProvider();
     await db.insert(TABLES.injectionLogs, record);
@@ -50,43 +40,64 @@ export class SQLiteInjectionRepository implements InjectionRepository {
   async getByInjectable(
     injectableId: string,
     fromDatetime?: string,
-    toDatetime?: string
+    toDatetime?: string,
   ): Promise<InjectionLog[]> {
     const db = await this.dbProvider();
     const where: Array<WhereCondition<InjectionLog>> = [
-      { field: 'injectableId', operator: '=', value: injectableId }
+      { field: 'injectableId', operator: '=', value: injectableId },
     ];
-    if (fromDatetime || toDatetime) {
+    if (fromDatetime && toDatetime) {
       where.push({
         field: 'timestamp',
         operator: 'between',
         from: fromDatetime,
-        to: toDatetime
+        to: toDatetime,
+      });
+    } else if (fromDatetime) {
+      where.push({
+        field: 'timestamp',
+        operator: '>=',
+        value: fromDatetime,
+      });
+    } else if (toDatetime) {
+      where.push({
+        field: 'timestamp',
+        operator: '<=',
+        value: toDatetime,
       });
     }
     return db.find<InjectionLog>(TABLES.injectionLogs, {
       where,
-      orderBy: [{ field: 'timestamp', direction: 'desc' }]
+      orderBy: [{ field: 'timestamp', direction: 'desc' }],
     });
   }
 
-  async getAll(
-    fromDatetime?: string,
-    toDatetime?: string
-  ): Promise<InjectionLog[]> {
+  async getAll(fromDatetime?: string, toDatetime?: string): Promise<InjectionLog[]> {
     const db = await this.dbProvider();
     const where: Array<WhereCondition<InjectionLog>> = [];
-    if (fromDatetime || toDatetime) {
+    if (fromDatetime && toDatetime) {
       where.push({
         field: 'timestamp',
         operator: 'between',
         from: fromDatetime,
-        to: toDatetime
+        to: toDatetime,
+      });
+    } else if (fromDatetime) {
+      where.push({
+        field: 'timestamp',
+        operator: '>=',
+        value: fromDatetime,
+      });
+    } else if (toDatetime) {
+      where.push({
+        field: 'timestamp',
+        operator: '<=',
+        value: toDatetime,
       });
     }
     return db.find<InjectionLog>(TABLES.injectionLogs, {
       where,
-      orderBy: [{ field: 'timestamp', direction: 'desc' }]
+      orderBy: [{ field: 'timestamp', direction: 'desc' }],
     });
   }
 }
