@@ -17,31 +17,13 @@
     "verbatimModuleSyntax": false,
     "isolatedModules": true,
     "noEmit": true,
-    "types": [
-      "node",
-      "jest"
-    ],
+    "types": ["node", "jest"],
     "baseUrl": "./",
     "paths": {
-      "@app/*": [
-        "app/*"
-      ],
-      "@src/*": [
-        "src/*"
-      ]
+      "@app/*": ["app/*"],
+      "@src/*": ["src/*"]
     }
   },
-  "include": [
-    "app",
-    "src",
-    "tests",
-    "*.ts",
-    "*.tsx",
-    "*.d.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "android",
-    "ios"
-  ]
+  "include": ["app", "src", "tests", "*.ts", "*.tsx", "*.d.ts"],
+  "exclude": ["node_modules", "android", "ios"]
 }

@@ -79,6 +79,59 @@ src/
    npm start
    ```
 
+### Run Locally
+
+With Metro running, launch the app on a device or emulator:
+
+```bash
+# Android (emulator or device)
+npx react-native run-android
+
+# iOS (simulator)
+npx react-native run-ios
+```
+
+If you prefer Docker for Metro, keep `docker-compose up metro` running in one terminal and use the run commands above in another.
+
+### Docker Development
+
+Use Docker to run the Metro bundler in a consistent environment:
+
+```bash
+# Build the Metro container
+docker-compose build metro
+
+# Start Metro
+docker-compose up metro
+```
+
+Then, in another terminal, launch the app locally:
+
+```bash
+npx react-native run-android
+npx react-native run-ios
+```
+
+For physical Android devices, ensure Metro is reachable:
+
+```bash
+adb reverse tcp:8081 tcp:8081
+```
+
+Stop Metro when finished:
+
+```bash
+docker-compose down
+```
+
+### Troubleshooting
+
+- **Android SDK not found**: Ensure `ANDROID_HOME` is set and `platform-tools` are on your PATH.
+- **iOS build issues**: Confirm Xcode Command Line Tools are installed and an iOS simulator is available.
+- **Metro not connecting**: Run `adb reverse tcp:8081 tcp:8081` for Android devices, or restart Metro.
+- **Stale bundler cache**: Run `npm start -- --reset-cache`.
+- **File watching issues in Docker**: `CHOKIDAR_USEPOLLING=true` is enabled in `docker-compose.yml`.
+
 ### Available Scripts
 
 ```bash

@@ -2,11 +2,7 @@ import { Injectable } from '../../domain/injectables/injectable.model';
 import { CreateInjectableInput } from '../../domain/injectables/injectable.types';
 import { createId } from '../../utils/id';
 import { nowIsoString } from '../../utils/time';
-import {
-  DatabaseClient,
-  getDatabaseClient,
-  TABLES
-} from '../database';
+import { DatabaseClient, getDatabaseClient, TABLES } from '../database';
 
 export interface InjectableRepository {
   create(input: CreateInjectableInput): Promise<Injectable>;
@@ -15,18 +11,13 @@ export interface InjectableRepository {
 
   getAll(): Promise<Injectable[]>;
 
-  update(
-    id: string,
-    updates: Partial<CreateInjectableInput>
-  ): Promise<Injectable>;
+  update(id: string, updates: Partial<CreateInjectableInput>): Promise<Injectable>;
 
   delete(id: string): Promise<void>;
 }
 
 export class SQLiteInjectableRepository implements InjectableRepository {
-  constructor(
-    private readonly dbProvider: () => Promise<DatabaseClient> = getDatabaseClient
-  ) {}
+  constructor(private readonly dbProvider: () => Promise<DatabaseClient> = getDatabaseClient) {}
 
   async create(input: CreateInjectableInput): Promise<Injectable> {
     const db = await this.dbProvider();
@@ -35,7 +26,7 @@ export class SQLiteInjectableRepository implements InjectableRepository {
       id: createId(),
       createdAt: now,
       updatedAt: now,
-      ...input
+      ...input,
     };
 
     await db.insert(TABLES.injectables, record);
@@ -50,14 +41,11 @@ export class SQLiteInjectableRepository implements InjectableRepository {
   async getAll(): Promise<Injectable[]> {
     const db = await this.dbProvider();
     return db.find<Injectable>(TABLES.injectables, {
-      orderBy: [{ field: 'name', direction: 'asc' }]
+      orderBy: [{ field: 'name', direction: 'asc' }],
     });
   }
 
-  async update(
-    id: string,
-    updates: Partial<CreateInjectableInput>
-  ): Promise<Injectable> {
+  async update(id: string, updates: Partial<CreateInjectableInput>): Promise<Injectable> {
     const db = await this.dbProvider();
     const existing = await this.getById(id);
     if (!existing) {
@@ -67,12 +55,12 @@ export class SQLiteInjectableRepository implements InjectableRepository {
     const next: Injectable = {
       ...existing,
       ...updates,
-      updatedAt: nowIsoString()
+      updatedAt: nowIsoString(),
     };
 
     const payload: Record<string, unknown> = {
       ...updates,
-      updatedAt: next.updatedAt
+      updatedAt: next.updatedAt,
     };
 
     await db.update(TABLES.injectables, id, payload);

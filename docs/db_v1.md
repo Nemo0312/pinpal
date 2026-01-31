@@ -1,11 +1,12 @@
 # Injection Manager
+
 ## Database Documentation – Version 1 (v1.0)
 
 **Status:** Phase 1 (Offline-Only)  
 **Audience:** Developers, future maintainers  
 **Storage:** Encrypted local database (SQLite + encryption layer)  
 **Sync:** ❌ Not present in v1  
-**Accounts:** ❌ Not present in v1  
+**Accounts:** ❌ Not present in v1
 
 ---
 
@@ -26,22 +27,26 @@ The database is designed to:
 ## 2. Design Principles
 
 ### 2.1 Privacy First
+
 - No accounts
 - No identifiers beyond local UUIDs
 - No analytics or remote storage
 - Entire database encrypted
 
 ### 2.2 Offline-First
+
 - All features must work with zero network access
 - Notifications rely on local scheduling
 - No server assumptions
 
 ### 2.3 Harm-Reduction Oriented
+
 - Data storage is factual and user-provided
 - No recommended doses
 - No medical interpretation or diagnosis
 
 ### 2.4 Append-Only Where Possible
+
 - Injection logs are immutable
 - Historical integrity is preserved
 - Safer aggregation and auditing

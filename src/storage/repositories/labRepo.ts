@@ -2,11 +2,7 @@ import { Lab } from '../../domain/labs/lab.model';
 import { CreateLabInput } from '../../domain/labs/lab.types';
 import { createId } from '../../utils/id';
 import { nowIsoString } from '../../utils/time';
-import {
-  DatabaseClient,
-  getDatabaseClient,
-  TABLES
-} from '../database';
+import { DatabaseClient, getDatabaseClient, TABLES } from '../database';
 
 export interface LabRepository {
   create(input: CreateLabInput): Promise<Lab>;
@@ -19,15 +15,13 @@ export interface LabRepository {
 }
 
 export class SQLiteLabRepository implements LabRepository {
-  constructor(
-    private readonly dbProvider: () => Promise<DatabaseClient> = getDatabaseClient
-  ) {}
+  constructor(private readonly dbProvider: () => Promise<DatabaseClient> = getDatabaseClient) {}
 
   async create(input: CreateLabInput): Promise<Lab> {
     const record: Lab = {
       id: createId(),
       createdAt: nowIsoString(),
-      ...input
+      ...input,
     };
     const db = await this.dbProvider();
     await db.insert(TABLES.labs, record);
@@ -42,7 +36,7 @@ export class SQLiteLabRepository implements LabRepository {
   async getAll(): Promise<Lab[]> {
     const db = await this.dbProvider();
     return db.find<Lab>(TABLES.labs, {
-      orderBy: [{ field: 'labDate', direction: 'desc' }]
+      orderBy: [{ field: 'labDate', direction: 'desc' }],
     });
   }
 

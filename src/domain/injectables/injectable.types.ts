@@ -7,4 +7,3 @@ export interface CreateInjectableInput {
   doseUnit: string;
   notes?: string;
 }
-

@@ -3,4 +3,3 @@ export interface UpdateSettingsInput {
   biometricLock?: boolean;
   exportEncrypted?: boolean;
 }
-

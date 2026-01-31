@@ -8,4 +8,3 @@ export interface Settings {
   createdAt: string; // ISO datetime
   updatedAt: string; // ISO datetime
 }
-

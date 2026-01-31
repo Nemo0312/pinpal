@@ -2,11 +2,7 @@ import { Biomarker } from '../../domain/labs/biomarker.model';
 import { CreateBiomarkerInput } from '../../domain/labs/biomarker.types';
 import { createId } from '../../utils/id';
 import { nowIsoString } from '../../utils/time';
-import {
-  DatabaseClient,
-  getDatabaseClient,
-  TABLES
-} from '../database';
+import { DatabaseClient, getDatabaseClient, TABLES } from '../database';
 
 export interface BiomarkerRepository {
   create(input: CreateBiomarkerInput): Promise<Biomarker>;
@@ -17,15 +13,13 @@ export interface BiomarkerRepository {
 }
 
 export class SQLiteBiomarkerRepository implements BiomarkerRepository {
-  constructor(
-    private readonly dbProvider: () => Promise<DatabaseClient> = getDatabaseClient
-  ) {}
+  constructor(private readonly dbProvider: () => Promise<DatabaseClient> = getDatabaseClient) {}
 
   async create(input: CreateBiomarkerInput): Promise<Biomarker> {
     const record: Biomarker = {
       id: createId(),
       createdAt: nowIsoString(),
-      ...input
+      ...input,
     };
     const db = await this.dbProvider();
     await db.insert(TABLES.biomarkers, record);
@@ -36,7 +30,7 @@ export class SQLiteBiomarkerRepository implements BiomarkerRepository {
     const db = await this.dbProvider();
     return db.find<Biomarker>(TABLES.biomarkers, {
       where: [{ field: 'labId', operator: '=', value: labId }],
-      orderBy: [{ field: 'createdAt', direction: 'asc' }]
+      orderBy: [{ field: 'createdAt', direction: 'asc' }],
     });
   }
 
