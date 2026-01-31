@@ -10,4 +10,3 @@ export interface UpdateNotificationStatusInput {
   deliveredTime?: string;
   acknowledgedTime?: string;
 }
-

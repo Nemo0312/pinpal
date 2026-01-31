@@ -1,15 +1,8 @@
 import { Schedule } from '../../domain/schedules/schedule.model';
-import {
-  CreateScheduleInput,
-  UpdateScheduleInput,
-} from '../../domain/schedules/schedule.types';
+import { CreateScheduleInput, UpdateScheduleInput } from '../../domain/schedules/schedule.types';
 import { createId } from '../../utils/id';
 import { nowIsoString } from '../../utils/time';
-import {
-  DatabaseClient,
-  getDatabaseClient,
-  TABLES
-} from '../database';
+import { DatabaseClient, getDatabaseClient, TABLES } from '../database';
 
 export interface ScheduleRepository {
   create(input: CreateScheduleInput): Promise<Schedule>;
@@ -20,10 +13,7 @@ export interface ScheduleRepository {
 
   getActive(): Promise<Schedule[]>;
 
-  update(
-    id: string,
-    updates: UpdateScheduleInput
-  ): Promise<Schedule>;
+  update(id: string, updates: UpdateScheduleInput): Promise<Schedule>;
 
   delete(id: string): Promise<void>;
 }
@@ -43,9 +33,7 @@ const deserializeSchedule = (row: ScheduleRow): Schedule => ({
 });
 
 export class SQLiteScheduleRepository implements ScheduleRepository {
-  constructor(
-    private readonly dbProvider: () => Promise<DatabaseClient> = getDatabaseClient
-  ) {}
+  constructor(private readonly dbProvider: () => Promise<DatabaseClient> = getDatabaseClient) {}
 
   async create(input: CreateScheduleInput): Promise<Schedule> {
     const now = nowIsoString();
@@ -54,7 +42,7 @@ export class SQLiteScheduleRepository implements ScheduleRepository {
       createdAt: now,
       updatedAt: now,
       isActive: true,
-      ...input
+      ...input,
     };
     const db = await this.dbProvider();
     await db.insert(TABLES.schedules, serializeSchedule(record));
@@ -71,7 +59,7 @@ export class SQLiteScheduleRepository implements ScheduleRepository {
     const db = await this.dbProvider();
     const rows = await db.find<ScheduleRow>(TABLES.schedules, {
       where: [{ field: 'injectableId', operator: '=', value: injectableId }],
-      orderBy: [{ field: 'startDatetime', direction: 'asc' }]
+      orderBy: [{ field: 'startDatetime', direction: 'asc' }],
     });
     return rows.map(deserializeSchedule);
   }
@@ -80,15 +68,12 @@ export class SQLiteScheduleRepository implements ScheduleRepository {
     const db = await this.dbProvider();
     const rows = await db.find<ScheduleRow>(TABLES.schedules, {
       where: [{ field: 'isActive', operator: '=', value: 1 }],
-      orderBy: [{ field: 'startDatetime', direction: 'asc' }]
+      orderBy: [{ field: 'startDatetime', direction: 'asc' }],
     });
     return rows.map(deserializeSchedule);
   }
 
-  async update(
-    id: string,
-    updates: UpdateScheduleInput
-  ): Promise<Schedule> {
+  async update(id: string, updates: UpdateScheduleInput): Promise<Schedule> {
     const db = await this.dbProvider();
     const existing = await this.getById(id);
     if (!existing) {
@@ -98,7 +83,7 @@ export class SQLiteScheduleRepository implements ScheduleRepository {
     const next: Schedule = {
       ...existing,
       ...updates,
-      updatedAt: nowIsoString()
+      updatedAt: nowIsoString(),
     };
 
     const row = serializeSchedule(next);

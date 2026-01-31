@@ -1,18 +1,12 @@
 import { Settings } from '../../domain/settings/settings.model';
 import { UpdateSettingsInput } from '../../domain/settings/settings.types';
 import { nowIsoString } from '../../utils/time';
-import {
-  DatabaseClient,
-  getDatabaseClient,
-  TABLES
-} from '../database';
+import { DatabaseClient, getDatabaseClient, TABLES } from '../database';
 
 export interface SettingsRepository {
   get(): Promise<Settings>;
 
-  update(
-    updates: UpdateSettingsInput
-  ): Promise<Settings>;
+  update(updates: UpdateSettingsInput): Promise<Settings>;
 
   initialize(): Promise<Settings>;
 }
@@ -29,27 +23,25 @@ const DEFAULT_SETTINGS: Settings = {
   biometricLock: false,
   exportEncrypted: true,
   createdAt: nowIsoString(),
-  updatedAt: nowIsoString()
+  updatedAt: nowIsoString(),
 };
 
 const serializeSettings = (settings: Settings): SettingsRow => ({
   ...settings,
   notificationsEnabled: settings.notificationsEnabled ? 1 : 0,
   biometricLock: settings.biometricLock ? 1 : 0,
-  exportEncrypted: settings.exportEncrypted ? 1 : 0
+  exportEncrypted: settings.exportEncrypted ? 1 : 0,
 });
 
 const deserializeSettings = (row: SettingsRow): Settings => ({
   ...row,
   notificationsEnabled: Boolean(row.notificationsEnabled),
   biometricLock: Boolean(row.biometricLock),
-  exportEncrypted: Boolean(row.exportEncrypted)
+  exportEncrypted: Boolean(row.exportEncrypted),
 });
 
 export class SQLiteSettingsRepository implements SettingsRepository {
-  constructor(
-    private readonly dbProvider: () => Promise<DatabaseClient> = getDatabaseClient
-  ) {}
+  constructor(private readonly dbProvider: () => Promise<DatabaseClient> = getDatabaseClient) {}
 
   async get(): Promise<Settings> {
     const db = await this.dbProvider();
@@ -65,7 +57,7 @@ export class SQLiteSettingsRepository implements SettingsRepository {
     const updated: Settings = {
       ...current,
       ...updates,
-      updatedAt: nowIsoString()
+      updatedAt: nowIsoString(),
     };
     const db = await this.dbProvider();
     const row = serializeSettings(updated);
@@ -83,7 +75,7 @@ export class SQLiteSettingsRepository implements SettingsRepository {
     const created: Settings = {
       ...DEFAULT_SETTINGS,
       createdAt: nowIsoString(),
-      updatedAt: nowIsoString()
+      updatedAt: nowIsoString(),
     };
     await db.insert(TABLES.settings, serializeSettings(created));
     return created;

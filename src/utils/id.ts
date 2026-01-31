@@ -29,7 +29,5 @@ export const createId = (): string => {
     return globalThis.crypto.randomUUID();
   }
 
-  return `pinpal-${Date.now().toString(36)}-${Math.random()
-    .toString(36)
-    .slice(2, 10)}`;
+  return `pinpal-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 };

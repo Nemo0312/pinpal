@@ -8,4 +8,3 @@ export interface CreateBiomarkerInput {
   refRangeMin?: number;
   refRangeMax?: number;
 }
-

@@ -11,6 +11,7 @@ PinPal is a privacy-first, offline-only injection tracking app built for both mo
 ## Build & Development Commands
 
 ### Core Development
+
 ```bash
 # Start Metro bundler for React Native development
 npm start
@@ -23,6 +24,7 @@ npm run web:start  # (to be implemented)
 ```
 
 ### Testing
+
 ```bash
 # Run the full Jest suite (react-native preset, no tests yet)
 
@@ -34,6 +36,7 @@ npm run test:watch
 ```
 
 ### Linting & Formatting
+
 ```bash
 # Lint TypeScript/JavaScript with ESLint
 npm run lint
@@ -52,7 +55,9 @@ npm run typecheck
 ```
 
 ### Building
+
 **Note:** Build configuration is minimal. For production builds:
+
 1. Configure React Native build scripts
 2. Add platform-specific build commands (iOS/Android)
 3. Set up code signing and deployment pipelines
@@ -60,6 +65,7 @@ npm run typecheck
 ## Code Architecture & Patterns
 
 ### Directory Structure
+
 ```
 src/
 ├── domain/           # Business logic layer (DDD)
@@ -81,6 +87,7 @@ src/
 ### Domain-Driven Design Patterns
 
 #### Repository Pattern
+
 All data access follows the repository pattern with interfaces first:
 
 ```typescript
@@ -96,7 +103,7 @@ export interface InjectableRepository {
 // Service layer (in domain/)
 export class InjectableService {
   constructor(private repo: InjectableRepository) {}
-  
+
   async createInjectable(input: CreateInjectableInput): Promise<Injectable> {
     return this.repo.create(input);
   }
@@ -104,7 +111,9 @@ export class InjectableService {
 ```
 
 #### File Organization per Domain
+
 Each domain module follows this pattern:
+
 - `*.model.ts` - Core entity interfaces
 - `*.types.ts` - Input/output types for operations
 - `*.service.ts` - Business logic service class
@@ -113,12 +122,14 @@ Each domain module follows this pattern:
 ## Code Style Guidelines
 
 ### TypeScript Conventions
+
 - **Strict typing**: All functions have explicit return types
 - **Interfaces**: Use `interface` for object shapes, `type` for unions/primitives
 - **Nullability**: Use explicit `?` for optional properties
 - **Imports**: Group imports: 1) React/React Native, 2) Third-party, 3) Internal modules
 
 ### Naming Conventions
+
 - **Files**: camelCase (e.g., `injectable.service.ts`)
 - **Directories**: kebab-case (e.g., `injectables/`)
 - **Interfaces**: PascalCase (e.g., `Injectable`, `CreateInjectableInput`)
@@ -127,28 +138,31 @@ Each domain module follows this pattern:
 - **Constants**: UPPER_SNAKE_CASE for exported constants
 
 ### Data Modeling Standards
+
 - **Primary Keys**: Always UUID strings (`id: string`)
 - **Timestamps**: ISO-8601 datetime strings (`createdAt`, `updatedAt`)
 - **Numeric Values**: Store with explicit units in separate field
 - **Optional Fields**: Mark with `?` and handle as `undefined`, not `null`
 
 ### Example Domain Entity
+
 ```typescript
 export interface Injectable {
   id: string; // UUID
   name: string;
   concentrationValue: number; // e.g. 200
-  concentrationUnit: string;  // e.g. "mg/mL"
-  doseUnit: string;           // e.g. "mg", "IU"
+  concentrationUnit: string; // e.g. "mg/mL"
+  doseUnit: string; // e.g. "mg", "IU"
   notes?: string;
-  createdAt: string;          // ISO datetime
-  updatedAt: string;          // ISO datetime
+  createdAt: string; // ISO datetime
+  updatedAt: string; // ISO datetime
 }
 ```
 
 ## Error Handling
 
 ### Promise-based Operations
+
 - Always handle both success and error cases
 - Use try/catch for async operations
 - Return domain-specific error types where appropriate
@@ -168,12 +182,14 @@ async createInjectable(input: CreateInjectableInput): Promise<Injectable> {
 ## Security & Privacy Requirements
 
 ### Data Protection
+
 - **No PII**: Never store personally identifiable information
 - **Encryption**: All data at rest must be encrypted (planned feature)
 - **Local Only**: No network requests or cloud storage in v1
 - **No Analytics**: No tracking or analytics libraries
 
 ### Harm Reduction Principles
+
 - Store only factual, user-provided data
 - No medical recommendations or interpretations
 - No diagnostic logic
@@ -182,6 +198,7 @@ async createInjectable(input: CreateInjectableInput): Promise<Injectable> {
 ## Development Workflow
 
 ### When Adding New Features
+
 1. **Domain First**: Define models, types, and services in `/src/domain/`
 2. **Repository Interface**: Create repository interface in `/src/storage/repositories/`
 3. **Service Layer**: Implement business logic in service classes
@@ -189,6 +206,7 @@ async createInjectable(input: CreateInjectableInput): Promise<Injectable> {
 5. **Type Safety**: Ensure all operations are fully typed
 
 ### When Modifying Existing Code
+
 1. **Preserve Architecture**: Maintain the domain/storage separation
 2. **Follow Patterns**: Use existing naming and organization conventions
 3. **Update Types**: Keep type definitions in sync with implementations
@@ -197,10 +215,12 @@ async createInjectable(input: CreateInjectableInput): Promise<Injectable> {
 ## Database Schema (v1)
 
 The app uses platform-specific storage with an append-only logging approach:
+
 - **Mobile**: SQLite database
 - **Web**: IndexedDB with similar structure
 
 ### Core Tables
+
 - `injectables` - User-defined injectable templates
 - `schedules` - Injection scheduling rules
 - `injection_logs` - Immutable injection history
@@ -210,6 +230,7 @@ The app uses platform-specific storage with an append-only logging approach:
 - `settings` - App configuration (single row)
 
 ### Key Principles
+
 - **UUIDs** for all primary keys
 - **ISO datetime** strings for timestamps
 - **Explicit units** for all numeric values
@@ -229,6 +250,7 @@ The app uses platform-specific storage with an append-only logging approach:
 - **Timestamps:** Use `nowIsoString()` helper for consistency
 
 ### Repository Implementations
+
 - Each file in `src/storage/repositories/` now exports both the **interface** and a concrete `SQLite*Repository`
 - Repositories enforce validation before persisting (e.g., schedule/injection guards)
 - Tables with boolean columns (settings, schedules) serialize to integers
@@ -255,6 +277,7 @@ When setting up the development environment, add these missing configs:
 - **Cross-Platform**: Business logic in domain layer works on both platforms
 
 ## Testing Commands (When Implemented)
+
 ```bash
 # Run all tests
 npm test
@@ -269,6 +292,7 @@ npm test -- --watch
 ## Development Roadmap (Current Status)
 
 ### Phase 1: Foundation Infrastructure (In Progress)
+
 1. **Development Tooling Setup** ✅
    - TypeScript strict mode, ESLint, Prettier, Jest scripts, and CI-ready npm tasks are in place.
 
@@ -280,17 +304,20 @@ npm test -- --watch
    - All repositories in `src/storage/repositories/` now export concrete SQLite-backed classes with validation and timestamp/id helpers.
 
 ### Phase 2: Business Logic Layer
+
 - Service layer implementation with proper error handling
 - State management: Zustand (chosen)
 - Domain validation and business rules
 - Transaction management
 
 ### Phase 3: Advanced Features
+
 - Local notification system
 - Data import/export with encryption
 - Cross-platform synchronization (future)
 
 ### Technical Decisions Made
+
 - **Database:** react-native-sqlite-storage
 - **State Management:** Zustand
 - **Testing:** Jest + React Native Testing Library

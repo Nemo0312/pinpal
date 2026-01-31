@@ -20,4 +20,3 @@ export interface UpdateScheduleInput {
 
   isActive?: boolean;
 }
-
