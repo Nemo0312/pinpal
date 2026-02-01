@@ -1,9 +1,10 @@
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { HomeScreen } from '@app/screens/HomeScreen';
 
 export default function App(): JSX.Element {
   return (
     <View style={styles.container}>
-      <Text>Injection Manager</Text>
+      <HomeScreen />
     </View>
   );
 }

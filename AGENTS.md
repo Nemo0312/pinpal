@@ -77,11 +77,17 @@ src/
 │   └── notifications/ # Notification management
 ├── storage/          # Data persistence layer
 │   └── repositories/ # Repository pattern implementations
+├── state/            # State management
+├── utils/            # Utility functions
+└── types/            # Shared type definitions
+
+app/
 ├── components/       # Reusable UI components
 ├── screens/          # App screens
-├── state/           # State management (not implemented)
-├── types/           # Shared type definitions
-└── utils/           # Utility functions
+├── navigation/       # Navigation setup
+├── hooks/            # UI-specific hooks
+├── theme/            # Theme definitions
+└── App.tsx           # Entry point
 ```
 
 ### Domain-Driven Design Patterns

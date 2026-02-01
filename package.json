@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "start": "react-native start --host 0.0.0.0",
+    "web": "webpack serve --mode development",
+    "build:web": "webpack --mode production",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
     "lint:fix": "npm run lint -- --fix",
     "format": "prettier --write .",
@@ -14,15 +16,17 @@
   },
   "dependencies": {
     "react": "18.2.0",
+    "react-dom": "^18.2.0",
     "react-native": "0.74.3",
     "react-native-sqlite-storage": "^6.0.1",
+    "react-native-web": "^0.21.2",
     "uuid": "^13.0.0",
     "zustand": "^5.0.10"
   },
   "devDependencies": {
-    "@react-native/metro-config": "latest",
     "@react-native-community/cli": "latest",
     "@react-native-community/eslint-config": "^3.2.0",
+    "@react-native/metro-config": "latest",
     "@testing-library/react-native": "^13.3.3",
     "@types/jest": "^30.0.0",
     "@types/react": "18.2.79",
@@ -30,14 +34,21 @@
     "@types/react-native-sqlite-storage": "^6.0.5",
     "@typescript-eslint/eslint-plugin": "^8.54.0",
     "@typescript-eslint/parser": "^8.54.0",
+    "babel-loader": "^10.0.0",
+    "babel-plugin-module-resolver": "^5.0.2",
     "eslint": "^8.57.1",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-jest": "^29.12.1",
     "eslint-plugin-prettier": "^5.5.5",
+    "html-webpack-plugin": "^5.6.6",
     "jest": "^30.2.0",
     "metro-react-native-babel-preset": "^0.77.0",
     "prettier": "^3.8.1",
     "react-test-renderer": "18.2.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "url-loader": "^4.1.1",
+    "webpack": "^5.104.1",
+    "webpack-cli": "^6.0.1",
+    "webpack-dev-server": "^5.2.3"
   }
 }

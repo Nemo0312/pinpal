@@ -487,7 +487,7 @@ class InMemoryDatabaseClient implements DatabaseClient {
 
 class SQLiteDatabaseClient implements DatabaseClient {
   constructor(private readonly db: SQLiteDatabase) {}
-
+  
   async execute(sql: string, params: unknown[] = []): Promise<void> {
     await this.db.executeSql(sql, params);
   }
@@ -616,9 +616,15 @@ const buildOrderClause = <T>(orderBy?: Array<OrderByClause<T>>): string => {
   return ` ORDER BY ${clauses.join(', ')}`;
 };
 
+import { Platform } from 'react-native';
+
 let sqliteModule: SQLiteModule | null | undefined;
 
 const loadSQLiteModule = (): SQLiteModule | null => {
+  if (Platform.OS === 'web') {
+    return null;
+  }
+
   if (sqliteModule !== undefined) {
     return sqliteModule;
   }
