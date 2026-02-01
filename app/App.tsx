@@ -1,10 +1,11 @@
-import { View, StyleSheet } from 'react-native';
-import { HomeScreen } from '@app/screens/HomeScreen';
+import React from 'react';   // ← ADD THIS
+import { StyleSheet, View } from 'react-native';
+import { RootStack } from '@app/navigation';
 
 export default function App(): JSX.Element {
   return (
     <View style={styles.container}>
-      <HomeScreen />
+      <RootStack />
     </View>
   );
 }
@@ -12,7 +13,6 @@ export default function App(): JSX.Element {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: '#0f0f23',
   },
 });
