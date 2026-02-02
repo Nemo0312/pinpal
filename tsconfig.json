@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
     "target": "ES2020",
-    "module": "commonjs",
-    "moduleResolution": "node",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "jsx": "react-jsx",
     "allowJs": false,
     "resolveJsonModule": true,
@@ -25,15 +25,11 @@
     "paths": {
       "@app/*": [
         "app/*"
-      ],
-      "@src/*": [
-        "src/*"
       ]
     }
   },
   "include": [
     "app",
-    "src",
     "tests",
     "*.ts",
     "*.tsx",
