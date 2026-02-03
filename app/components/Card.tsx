@@ -1,10 +1,11 @@
 /**
  * Material Design 3 Card
  * Elevated, Filled, or Outlined variants with optional press handling
+ * Supports dark mode via ThemeContext
  */
 import { useRef, useCallback } from 'react';
 import { StyleSheet, StyleProp, ViewStyle, Platform, TouchableOpacity, Animated } from 'react-native';
-import { colors, spacing, layout } from '@app/theme';
+import { spacing, layout, useTheme } from '@app/theme';
 import { animations, createAnimatedValue } from '../utils/animations';
 import { useReducedMotion, useHaptics } from '../hooks';
 
@@ -27,14 +28,48 @@ export function Card({
     accessibilityLabel,
     accessibilityHint,
 }: CardProps) {
+    const { colors, isDark } = useTheme();
     const reduceMotion = useReducedMotion();
     const haptics = useHaptics();
     const scaleAnim = useRef(createAnimatedValue(1)).current;
 
-    const variantStyle =
-        variant === 'elevated' ? styles.elevated :
-            variant === 'outlined' ? styles.outlined :
-                styles.filled;
+    // Compute variant styles with theme colors
+    const getVariantStyle = (): ViewStyle => {
+        switch (variant) {
+            case 'elevated':
+                return {
+                    backgroundColor: colors.surface,
+                    ...Platform.select({
+                        ios: {
+                            shadowColor: '#000',
+                            shadowOffset: { width: 0, height: 1 },
+                            shadowOpacity: isDark ? 0.3 : 0.08,
+                            shadowRadius: 4,
+                        },
+                        android: {
+                            elevation: 2,
+                        },
+                        web: {
+                            boxShadow: isDark 
+                                ? '0px 1px 3px rgba(0,0,0,0.4), 0px 2px 6px rgba(0,0,0,0.3)'
+                                : '0px 1px 2px rgba(0,0,0,0.1), 0px 1px 3px rgba(0,0,0,0.08)',
+                        } as any,
+                    }),
+                };
+            case 'filled':
+                return {
+                    backgroundColor: colors.surfaceContainerHigh,
+                };
+            case 'outlined':
+                return {
+                    backgroundColor: colors.surface,
+                    borderWidth: 1,
+                    borderColor: colors.outlineVariant,
+                };
+            default:
+                return {};
+        }
+    };
 
     const handlePressIn = useCallback(() => {
         if (reduceMotion) {
@@ -63,7 +98,7 @@ export function Card({
         <Animated.View
             style={[
                 styles.base,
-                variantStyle,
+                getVariantStyle(),
                 disabled && styles.disabled,
                 style,
                 onPress && { transform: [{ scale: scaleAnim }] },
@@ -105,36 +140,5 @@ const styles = StyleSheet.create({
     },
     disabled: {
         opacity: 0.38,
-    },
-
-    // Elevated Card (default)
-    elevated: {
-        backgroundColor: colors.surface,
-        ...Platform.select({
-            ios: {
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 1 },
-                shadowOpacity: 0.08,
-                shadowRadius: 4,
-            },
-            android: {
-                elevation: 2,
-            },
-            web: {
-                boxShadow: '0px 1px 2px rgba(0,0,0,0.1), 0px 1px 3px rgba(0,0,0,0.08)',
-            } as any,
-        }),
-    },
-
-    // Filled Card
-    filled: {
-        backgroundColor: colors.surfaceContainerHigh,
-    },
-
-    // Outlined Card
-    outlined: {
-        backgroundColor: colors.surface,
-        borderWidth: 1,
-        borderColor: colors.outlineVariant,
     },
 });

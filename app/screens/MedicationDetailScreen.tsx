@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform, Alert } from 'react-native';
+import { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Platform, Alert } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
-import { colors, spacing, typography, layout } from '@app/theme';
-import { Medication } from '../components/medications';
+import { spacing, typography, layout, useTheme } from '@app/theme';
+import { Medication } from '../state';
 
 // Mock data for demonstration
 const mockMedication: Medication & {
@@ -21,6 +21,9 @@ const mockMedication: Medication & {
     isActive: true,
     notes: 'Inject into thigh or glute. Rotate injection sites.',
     frequency: 'Twice Weekly',
+    times: ['09:00'],
+    reminders: true,
+    createdAt: new Date().toISOString(),
     adherenceHistory: [
         { date: 'Today', taken: false },
         { date: 'Yesterday', taken: true },
@@ -31,6 +34,7 @@ const mockMedication: Medication & {
 };
 
 export function MedicationDetailScreen() {
+    const { colors } = useTheme();
     const [medication] = useState(mockMedication);
     const [isActive, setIsActive] = useState(medication.isActive);
 
@@ -68,37 +72,43 @@ export function MedicationDetailScreen() {
     };
 
     const adherenceRate = Math.round(
-        (medication.adherenceHistory.filter(h => h.taken).length / medication.adherenceHistory.length) * 100
+        (medication.adherenceHistory.filter((h: { taken: boolean }) => h.taken).length / medication.adherenceHistory.length) * 100
     );
 
     return (
         <Screen scrollable style={styles.screen}>
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => console.log('Go back')}>
-                    <Text style={styles.backButton}>←</Text>
+                    <Text style={[styles.backButton, { color: colors.text }]}>←</Text>
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Medication Details</Text>
+                <Text style={[styles.headerTitle, { color: colors.text }]}>Medication Details</Text>
                 <TouchableOpacity onPress={handleEdit}>
-                    <Text style={styles.editButton}>Edit</Text>
+                    <Text style={[styles.editButton, { color: colors.primary }]}>Edit</Text>
                 </TouchableOpacity>
             </View>
 
             {/* Hero Section */}
             <View style={styles.heroSection}>
-                <View style={styles.iconLarge}>
+                <View style={[styles.iconLarge, { backgroundColor: colors.primaryContainer }]}>
                     <Text style={styles.iconText}>💊</Text>
                 </View>
-                <Text style={styles.medicationName}>{medication.name}</Text>
-                <Text style={styles.medicationDosage}>{medication.dosage} • {medication.form}</Text>
-                <View style={[styles.statusBadge, isActive ? styles.statusActive : styles.statusInactive]}>
-                    <Text style={styles.statusText}>{isActive ? 'Active' : 'Inactive'}</Text>
+                <Text style={[styles.medicationName, { color: colors.text }]}>{medication.name}</Text>
+                <Text style={[styles.medicationDosage, { color: colors.textSecondary }]}>{medication.dosage} • {medication.form}</Text>
+                <View style={[
+                    styles.statusBadge, 
+                    isActive ? { backgroundColor: colors.successContainer } : { backgroundColor: colors.surfaceContainerHigh }
+                ]}>
+                    <Text style={[
+                        styles.statusText, 
+                        isActive ? { color: colors.success } : { color: colors.textMuted }
+                    ]}>{isActive ? 'Active' : 'Inactive'}</Text>
                 </View>
             </View>
 
             {/* Quick Actions */}
             <View style={styles.quickActions}>
                 <Button
-                    title="Record Dose"
+                    label="Record Dose"
                     onPress={handleRecordDose}
                     style={styles.recordButton}
                 />
@@ -106,23 +116,23 @@ export function MedicationDetailScreen() {
 
             {/* Details Card */}
             <Card style={styles.detailCard}>
-                <Text style={styles.sectionTitle}>Details</Text>
-                <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Category</Text>
-                    <Text style={styles.detailValue}>{medication.category}</Text>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>Details</Text>
+                <View style={[styles.detailRow, { borderBottomColor: colors.outlineVariant }]}>
+                    <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Category</Text>
+                    <Text style={[styles.detailValue, { color: colors.text }]}>{medication.category}</Text>
                 </View>
-                <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Frequency</Text>
-                    <Text style={styles.detailValue}>{medication.frequency}</Text>
+                <View style={[styles.detailRow, { borderBottomColor: colors.outlineVariant }]}>
+                    <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Frequency</Text>
+                    <Text style={[styles.detailValue, { color: colors.text }]}>{medication.frequency}</Text>
                 </View>
-                <View style={styles.detailRow}>
-                    <Text style={styles.detailLabel}>Next Dose</Text>
-                    <Text style={[styles.detailValue, styles.detailValuePrimary]}>{medication.nextDose}</Text>
+                <View style={[styles.detailRow, { borderBottomColor: colors.outlineVariant }]}>
+                    <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Next Dose</Text>
+                    <Text style={[styles.detailValue, { color: colors.primary }]}>{medication.nextDose}</Text>
                 </View>
                 {medication.notes && (
                     <View style={styles.notesSection}>
-                        <Text style={styles.detailLabel}>Notes</Text>
-                        <Text style={styles.notesText}>{medication.notes}</Text>
+                        <Text style={[styles.detailLabel, { color: colors.textSecondary }]}>Notes</Text>
+                        <Text style={[styles.notesText, { color: colors.text }]}>{medication.notes}</Text>
                     </View>
                 )}
             </Card>
@@ -130,17 +140,23 @@ export function MedicationDetailScreen() {
             {/* Adherence Card */}
             <Card style={styles.detailCard}>
                 <View style={styles.adherenceHeader}>
-                    <Text style={styles.sectionTitle}>Adherence</Text>
-                    <View style={styles.adherenceRate}>
-                        <Text style={styles.adherenceRateValue}>{adherenceRate}%</Text>
+                    <Text style={[styles.sectionTitle, { color: colors.text }]}>Adherence</Text>
+                    <View style={[styles.adherenceRate, { backgroundColor: colors.successContainer }]}>
+                        <Text style={[styles.adherenceRateValue, { color: colors.success }]}>{adherenceRate}%</Text>
                     </View>
                 </View>
                 <View style={styles.adherenceHistory}>
-                    {medication.adherenceHistory.map((item, index) => (
-                        <View key={index} style={styles.adherenceRow}>
-                            <Text style={styles.adherenceDate}>{item.date}</Text>
-                            <View style={[styles.adherenceStatus, item.taken && styles.adherenceStatusTaken]}>
-                                <Text style={styles.adherenceStatusText}>{item.taken ? '✓' : '✕'}</Text>
+                    {medication.adherenceHistory.map((item: { date: string; taken: boolean }, index: number) => (
+                        <View key={index} style={[styles.adherenceRow, { borderBottomColor: colors.outlineVariant }]}>
+                            <Text style={[styles.adherenceDate, { color: colors.textSecondary }]}>{item.date}</Text>
+                            <View style={[
+                                styles.adherenceStatus, 
+                                item.taken ? { backgroundColor: colors.successContainer } : { backgroundColor: colors.errorContainer }
+                            ]}>
+                                <Text style={[
+                                    styles.adherenceStatusText,
+                                    item.taken ? { color: colors.success } : { color: colors.error }
+                                ]}>{item.taken ? '✓' : '✕'}</Text>
                             </View>
                         </View>
                     ))}
@@ -151,15 +167,15 @@ export function MedicationDetailScreen() {
             <Card style={styles.detailCard}>
                 <TouchableOpacity style={styles.toggleRow} onPress={handleToggleActive}>
                     <View>
-                        <Text style={styles.toggleLabel}>{isActive ? 'Deactivate' : 'Activate'} Medication</Text>
-                        <Text style={styles.toggleDescription}>
+                        <Text style={[styles.toggleLabel, { color: colors.text }]}>{isActive ? 'Deactivate' : 'Activate'} Medication</Text>
+                        <Text style={[styles.toggleDescription, { color: colors.textSecondary }]}>
                             {isActive
                                 ? 'Temporarily pause reminders and tracking'
                                 : 'Resume reminders and tracking'
                             }
                         </Text>
                     </View>
-                    <View style={[styles.toggle, isActive && styles.toggleActive]}>
+                    <View style={[styles.toggle, { backgroundColor: isActive ? colors.primary : colors.surfaceContainerHigh }]}>
                         <View style={[styles.toggleDot, isActive && styles.toggleDotActive]} />
                     </View>
                 </TouchableOpacity>
@@ -168,10 +184,11 @@ export function MedicationDetailScreen() {
             {/* Danger Zone */}
             <View style={styles.dangerZone}>
                 <Button
-                    title="Delete Medication"
-                    variant="outline"
+                    label="Delete Medication"
+                    variant="outlined"
                     onPress={handleDelete}
-                    style={styles.deleteButton}
+                    style={{ borderColor: colors.error }}
+                    textStyle={{ color: colors.error }}
                 />
             </View>
         </Screen>
@@ -191,17 +208,14 @@ const styles = StyleSheet.create({
     },
     backButton: {
         fontSize: 24,
-        color: colors.text,
     },
     headerTitle: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.lg,
-        color: colors.text,
     },
     editButton: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.md,
-        color: colors.primary,
     },
     heroSection: {
         alignItems: 'center',
@@ -211,7 +225,6 @@ const styles = StyleSheet.create({
         width: 80,
         height: 80,
         borderRadius: layout.borderRadius.lg,
-        backgroundColor: colors.primary + '20',
         justifyContent: 'center',
         alignItems: 'center',
         marginBottom: spacing.md,
@@ -222,13 +235,11 @@ const styles = StyleSheet.create({
     medicationName: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.xxl,
-        color: colors.text,
         marginBottom: spacing.xs,
     },
     medicationDosage: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.md,
-        color: colors.textSecondary,
         marginBottom: spacing.md,
     },
     statusBadge: {
@@ -236,16 +247,9 @@ const styles = StyleSheet.create({
         paddingVertical: spacing.xs,
         borderRadius: layout.borderRadius.md,
     },
-    statusActive: {
-        backgroundColor: colors.success + '20',
-    },
-    statusInactive: {
-        backgroundColor: colors.textMuted + '20',
-    },
     statusText: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.sm,
-        color: colors.text,
     },
     quickActions: {
         paddingHorizontal: spacing.lg,
@@ -261,7 +265,6 @@ const styles = StyleSheet.create({
     sectionTitle: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.lg,
-        color: colors.text,
         marginBottom: spacing.md,
     },
     detailRow: {
@@ -269,20 +272,14 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         paddingVertical: spacing.sm,
         borderBottomWidth: 1,
-        borderBottomColor: colors.border,
     },
     detailLabel: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.sm,
-        color: colors.textSecondary,
     },
     detailValue: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.sm,
-        color: colors.text,
-    },
-    detailValuePrimary: {
-        color: colors.primary,
     },
     notesSection: {
         paddingTop: spacing.md,
@@ -290,7 +287,6 @@ const styles = StyleSheet.create({
     notesText: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.sm,
-        color: colors.text,
         marginTop: spacing.xs,
         lineHeight: 20,
     },
@@ -300,7 +296,6 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     adherenceRate: {
-        backgroundColor: colors.success + '20',
         paddingHorizontal: spacing.md,
         paddingVertical: spacing.xs,
         borderRadius: layout.borderRadius.md,
@@ -308,7 +303,6 @@ const styles = StyleSheet.create({
     adherenceRateValue: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.md,
-        color: colors.success,
     },
     adherenceHistory: {
         marginTop: spacing.md,
@@ -319,23 +313,17 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         paddingVertical: spacing.sm,
         borderBottomWidth: 1,
-        borderBottomColor: colors.border,
     },
     adherenceDate: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.sm,
-        color: colors.textSecondary,
     },
     adherenceStatus: {
         width: 24,
         height: 24,
         borderRadius: 12,
-        backgroundColor: colors.error + '20',
         justifyContent: 'center',
         alignItems: 'center',
-    },
-    adherenceStatusTaken: {
-        backgroundColor: colors.success + '20',
     },
     adherenceStatusText: {
         fontSize: 12,
@@ -349,24 +337,18 @@ const styles = StyleSheet.create({
     toggleLabel: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.md,
-        color: colors.text,
     },
     toggleDescription: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.sm,
-        color: colors.textSecondary,
         marginTop: 2,
     },
     toggle: {
         width: 50,
         height: 28,
         borderRadius: 14,
-        backgroundColor: colors.textMuted,
         justifyContent: 'center',
         paddingHorizontal: 2,
-    },
-    toggleActive: {
-        backgroundColor: colors.primary,
     },
     toggleDot: {
         width: 24,
@@ -382,6 +364,5 @@ const styles = StyleSheet.create({
         paddingVertical: spacing.xl,
     },
     deleteButton: {
-        borderColor: colors.error,
     },
 });

@@ -1,3 +1,7 @@
+/**
+ * LabResultsScreen - Material Design 3
+ * Supports dark mode via ThemeContext
+ */
 import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -5,7 +9,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Screen } from '../components/Screen';
 import { LabResultListItem } from '../components/labs';
 import { useLabResultStore, LabResult } from '../state';
-import { colors, spacing, typography, layout } from '@app/theme';
+import { spacing, typography, layout, useTheme } from '@app/theme';
 import { LabsStackParamList } from '../navigation/LabsStack';
 
 type SortType = 'date' | 'abnormal';
@@ -14,6 +18,7 @@ type NavigationProp = NativeStackNavigationProp<LabsStackParamList>;
 
 export function LabResultsScreen() {
     const navigation = useNavigation<NavigationProp>();
+    const { colors } = useTheme();
     const [sortBy, setSortBy] = useState<SortType>('date');
 
     // Use Zustand store (Rule 2.2)
@@ -36,8 +41,7 @@ export function LabResultsScreen() {
     });
 
     const handleResultPress = (result: LabResult) => {
-        console.log('Navigate to lab result detail:', result.id);
-        // TODO: Navigate to LabResultDetailScreen with result.id
+        navigation.navigate('LabResultDetail', { labResultId: result.id });
     };
 
     // Map LabResult to the format expected by LabResultListItem
@@ -53,30 +57,46 @@ export function LabResultsScreen() {
     return (
         <Screen scrollable={false} style={styles.screen}>
             <View style={styles.header}>
-                <Text style={styles.title}>Lab Results</Text>
+                <Text style={[styles.title, { color: colors.text }]}>Lab Results</Text>
                 <TouchableOpacity 
-                    style={styles.addButton}
+                    style={[styles.addButton, { backgroundColor: colors.primary }]}
                     onPress={() => navigation.navigate('AddLabResult')}
                     accessibilityLabel="Add lab result"
                     accessibilityRole="button"
                 >
-                    <Text style={styles.addButtonText}>+</Text>
+                    <Text style={[styles.addButtonText, { color: colors.onPrimary }]}>+</Text>
                 </TouchableOpacity>
             </View>
 
             <View style={styles.sortContainer}>
-                <Text style={styles.sortLabel}>Sort by:</Text>
+                <Text style={[styles.sortLabel, { color: colors.textSecondary }]}>Sort by:</Text>
                 <TouchableOpacity
-                    style={[styles.sortButton, sortBy === 'date' && styles.sortButtonActive]}
+                    style={[
+                        styles.sortButton, 
+                        { backgroundColor: colors.surface },
+                        sortBy === 'date' && { backgroundColor: colors.primary }
+                    ]}
                     onPress={() => setSortBy('date')}
                 >
-                    <Text style={[styles.sortButtonText, sortBy === 'date' && styles.sortButtonTextActive]}>Date</Text>
+                    <Text style={[
+                        styles.sortButtonText, 
+                        { color: colors.textSecondary },
+                        sortBy === 'date' && { color: colors.onPrimary }
+                    ]}>Date</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                    style={[styles.sortButton, sortBy === 'abnormal' && styles.sortButtonActive]}
+                    style={[
+                        styles.sortButton, 
+                        { backgroundColor: colors.surface },
+                        sortBy === 'abnormal' && { backgroundColor: colors.primary }
+                    ]}
                     onPress={() => setSortBy('abnormal')}
                 >
-                    <Text style={[styles.sortButtonText, sortBy === 'abnormal' && styles.sortButtonTextActive]}>Abnormal</Text>
+                    <Text style={[
+                        styles.sortButtonText, 
+                        { color: colors.textSecondary },
+                        sortBy === 'abnormal' && { color: colors.onPrimary }
+                    ]}>Abnormal</Text>
                 </TouchableOpacity>
             </View>
 
@@ -93,7 +113,7 @@ export function LabResultsScreen() {
                 showsVerticalScrollIndicator={false}
                 ListEmptyComponent={
                     <View style={styles.emptyContainer}>
-                        <Text style={styles.emptyText}>
+                        <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
                             {isLoading ? 'Loading...' : 'No lab results found'}
                         </Text>
                     </View>
@@ -116,17 +136,15 @@ const styles = StyleSheet.create({
     title: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.xxl,
-        color: colors.text,
     },
     addButton: {
         width: 40,
         height: 40,
         borderRadius: layout.borderRadius.circle,
-        backgroundColor: colors.primary,
         justifyContent: 'center',
         alignItems: 'center',
     },
-    addButtonText: { color: '#fff', fontSize: 24, fontWeight: 'bold', marginTop: -2 },
+    addButtonText: { fontSize: 24, fontWeight: 'bold', marginTop: -2 },
     sortContainer: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -137,26 +155,20 @@ const styles = StyleSheet.create({
     sortLabel: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.sm,
-        color: colors.textSecondary,
     },
     sortButton: {
         paddingHorizontal: spacing.md,
         paddingVertical: spacing.xs,
         borderRadius: layout.borderRadius.md,
-        backgroundColor: colors.surface,
     },
-    sortButtonActive: { backgroundColor: colors.primary },
     sortButtonText: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.sm,
-        color: colors.textSecondary,
     },
-    sortButtonTextActive: { color: '#fff', fontFamily: typography.fontFamily.bold },
     listContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
     emptyContainer: { alignItems: 'center', paddingTop: spacing.xxl },
     emptyText: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.lg,
-        color: colors.textSecondary,
     },
 });

@@ -1,8 +1,9 @@
 /**
  * MedicationListItem - Material Design 3
+ * Supports dark mode via ThemeContext
  */
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
-import { colors, spacing, typography, layout } from '@app/theme';
+import { spacing, typography, layout, useTheme } from '@app/theme';
 import type { Medication } from '@app/state';
 
 interface MedicationListItemProps {
@@ -12,32 +13,42 @@ interface MedicationListItemProps {
 }
 
 export function MedicationListItem({ medication, onPress, onQuickDose }: MedicationListItemProps) {
+    const { colors, isDark } = useTheme();
+    
     return (
         <TouchableOpacity
-            style={styles.container}
+            style={[
+                styles.container, 
+                { backgroundColor: colors.surface },
+                isDark && styles.containerDark
+            ]}
             onPress={onPress}
             activeOpacity={0.7}
         >
             <View style={styles.iconContainer}>
-                <View style={[styles.icon, !medication.isActive && styles.iconInactive]}>
+                <View style={[
+                    styles.icon, 
+                    { backgroundColor: colors.primaryContainer },
+                    !medication.isActive && { backgroundColor: colors.surfaceVariant }
+                ]}>
                     <Text style={styles.iconText}>💊</Text>
                 </View>
             </View>
 
             <View style={styles.content}>
-                <Text style={styles.name} numberOfLines={1}>{medication.name}</Text>
-                <Text style={styles.dosage}>{medication.dosage} • {medication.form}</Text>
+                <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{medication.name}</Text>
+                <Text style={[styles.dosage, { color: colors.textSecondary }]}>{medication.dosage} • {medication.form}</Text>
                 {medication.nextDose && (
-                    <Text style={styles.nextDose}>{medication.nextDose}</Text>
+                    <Text style={[styles.nextDose, { color: colors.primary }]}>{medication.nextDose}</Text>
                 )}
             </View>
 
             <TouchableOpacity
-                style={styles.checkButton}
+                style={[styles.checkButton, { backgroundColor: colors.successContainer }]}
                 onPress={onQuickDose}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
-                <Text style={styles.checkIcon}>✓</Text>
+                <Text style={[styles.checkIcon, { color: colors.success }]}>✓</Text>
             </TouchableOpacity>
         </TouchableOpacity>
     );
@@ -47,7 +58,6 @@ const styles = StyleSheet.create({
     container: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: colors.surface,
         borderRadius: layout.borderRadius.card,
         padding: spacing.lg,
         marginBottom: spacing.sm,
@@ -66,6 +76,13 @@ const styles = StyleSheet.create({
             } as any,
         }),
     },
+    containerDark: {
+        ...Platform.select({
+            web: {
+                boxShadow: '0px 1px 3px rgba(0,0,0,0.3)',
+            } as any,
+        }),
+    },
     iconContainer: {
         marginRight: spacing.md,
     },
@@ -73,12 +90,8 @@ const styles = StyleSheet.create({
         width: 48,
         height: 48,
         borderRadius: 24,
-        backgroundColor: colors.primaryContainer,
         justifyContent: 'center',
         alignItems: 'center',
-    },
-    iconInactive: {
-        backgroundColor: colors.surfaceVariant,
     },
     iconText: {
         fontSize: 22,
@@ -90,32 +103,27 @@ const styles = StyleSheet.create({
         fontFamily: typography.fontFamily.medium,
         fontSize: typography.size.bodyLarge,
         fontWeight: typography.weight.medium,
-        color: colors.text,
         marginBottom: 2,
     },
     dosage: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.bodySmall,
-        color: colors.textSecondary,
     },
     nextDose: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.labelSmall,
-        color: colors.primary,
         marginTop: spacing.xs,
     },
     checkButton: {
         width: 40,
         height: 40,
         borderRadius: 20,
-        backgroundColor: colors.successContainer,
         alignItems: 'center',
         justifyContent: 'center',
         marginLeft: spacing.sm,
     },
     checkIcon: {
         fontSize: 18,
-        color: colors.success,
         fontWeight: 'bold',
     },
 });

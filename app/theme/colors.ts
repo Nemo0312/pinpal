@@ -1,10 +1,11 @@
 /**
  * Google Material Design 3 inspired color palette
  * Clean, accessible, and modern
+ * Supports both light and dark themes
  */
 
-// Material You inspired palette
-export const palette = {
+// Material You inspired light palette
+export const lightPalette = {
     // Primary - Google Blue
     primary: '#1a73e8',
     primaryLight: '#4285f4',
@@ -55,14 +56,77 @@ export const palette = {
     // Special
     scrim: 'rgba(0,0,0,0.32)',
     shadow: 'rgba(0,0,0,0.1)',
-};
 
-// Semantic colors for easy access
-export const colors = {
-    ...palette,
     // Tab bar
     tabBar: '#ffffff',
     tabBarBorder: '#dadce0',
-    tabActive: palette.primary,
-    tabInactive: palette.textSecondary,
+    tabActive: '#1a73e8',
+    tabInactive: '#5f6368',
 };
+
+// Material You inspired dark palette
+export const darkPalette = {
+    // Primary - Lighter blue for dark mode
+    primary: '#8ab4f8',
+    primaryLight: '#aecbfa',
+    primaryDark: '#669df6',
+    primaryContainer: '#004a77',
+    onPrimary: '#003258',
+    onPrimaryContainer: '#d3e3fd',
+
+    // Secondary - Teal
+    secondary: '#4db6ac',
+    secondaryContainer: '#004d40',
+    onSecondary: '#003830',
+    onSecondaryContainer: '#b2dfdb',
+
+    // Tertiary - Orange accent
+    tertiary: '#ffb74d',
+    tertiaryContainer: '#5d4037',
+
+    // Background & Surface - Dark grays
+    background: '#1f1f1f',
+    surface: '#2d2d2d',
+    surfaceVariant: '#3c4043',
+    surfaceContainer: '#252525',
+    surfaceContainerHigh: '#333333',
+
+    // Text - Light colors for dark backgrounds
+    text: '#e8eaed',
+    textSecondary: '#9aa0a6',
+    textMuted: '#5f6368',
+    onSurface: '#e8eaed',
+    onSurfaceVariant: '#9aa0a6',
+
+    // Semantic colors - Adjusted for dark mode visibility
+    error: '#f28b82',
+    errorContainer: '#5c2b29',
+    success: '#81c995',
+    successContainer: '#1e4620',
+    warning: '#fdd663',
+    warningContainer: '#5d4a00',
+    info: '#8ab4f8',
+    infoContainer: '#174ea6',
+
+    // Border & Outline - Lighter for dark backgrounds
+    border: '#5f6368',
+    outline: '#9aa0a6',
+    outlineVariant: '#5f6368',
+
+    // Special
+    scrim: 'rgba(0,0,0,0.6)',
+    shadow: 'rgba(0,0,0,0.3)',
+
+    // Tab bar
+    tabBar: '#2d2d2d',
+    tabBarBorder: '#3c4043',
+    tabActive: '#8ab4f8',
+    tabInactive: '#9aa0a6',
+};
+
+// Type for theme colors
+export type ThemeColors = typeof lightPalette;
+
+// Legacy export for backward compatibility (uses light theme)
+export const palette = lightPalette;
+export const colors = lightPalette;

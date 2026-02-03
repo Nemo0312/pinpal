@@ -1,10 +1,11 @@
 /**
  * Material Design 3 Screen wrapper
  * Provides consistent layout, safe area handling, and optional scrolling
+ * Supports dark mode via ThemeContext
  */
 import { View, ScrollView, StyleSheet, StyleProp, ViewStyle, Platform, StatusBar } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing } from '@app/theme';
+import { spacing, useTheme } from '@app/theme';
 
 interface ScreenProps {
     children: React.ReactNode;
@@ -21,10 +22,12 @@ export function Screen({
     contentContainerStyle,
     padded = true,
 }: ScreenProps) {
+    const { colors } = useTheme();
     const insets = useSafeAreaInsets();
 
     const containerStyle: ViewStyle = {
         paddingTop: Platform.OS === 'ios' ? insets.top : StatusBar.currentHeight || spacing.lg,
+        backgroundColor: colors.background,
     };
 
     const content = (
@@ -62,7 +65,6 @@ export function Screen({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: colors.background,
     },
     scrollView: {
         flex: 1,

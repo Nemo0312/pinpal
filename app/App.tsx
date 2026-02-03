@@ -1,30 +1,49 @@
-import { StyleSheet, View, Platform } from 'react-native';
+import { StyleSheet, View, Platform, StatusBar } from 'react-native';
 import { RootStack } from '@app/navigation';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { colors } from '@app/theme';
+import { ThemeProvider, useTheme } from '@app/theme';
 
-export default function App(): JSX.Element {
+// Inner component that uses theme context
+function AppContent(): JSX.Element {
+  const { colors, isDark } = useTheme();
   const isWeb = Platform.OS === 'web';
 
   return (
-    <SafeAreaProvider>
+    <>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       {/* Outer Container: On web, this is the dark "desk" background */}
-      <View style={[styles.container, isWeb && styles.webBackground]}>
+      <View style={[styles.container, { backgroundColor: colors.background }, isWeb && styles.webBackground]}>
 
         {/* Phone Frame: On web, this mimics the device */}
-        <View style={[styles.appContent, isWeb && styles.webPhoneFrame]}>
+        <View style={[
+          styles.appContent, 
+          { backgroundColor: colors.background },
+          isWeb && [styles.webPhoneFrame, { 
+            backgroundColor: colors.background,
+            borderColor: colors.border,
+          }]
+        ]}>
           <RootStack />
         </View>
 
       </View>
-    </SafeAreaProvider>
+    </>
+  );
+}
+
+export default function App(): JSX.Element {
+  return (
+    <ThemeProvider initialMode="system">
+      <SafeAreaProvider>
+        <AppContent />
+      </SafeAreaProvider>
+    </ThemeProvider>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   appContent: {
     flex: 1,
@@ -46,12 +65,10 @@ const styles = StyleSheet.create({
     maxWidth: 390,
     height: '100%',
     maxHeight: 844,
-    backgroundColor: colors.background,
 
     // Clean Material frame
     borderRadius: 32,
     borderWidth: 1,
-    borderColor: '#dadce0',
 
     // Subtle Material shadow
     ...Platform.select({

@@ -1,5 +1,6 @@
 /**
  * MedicationsScreen - Material Design 3
+ * Supports dark mode via ThemeContext
  */
 import { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Platform, Alert } from 'react-native';
@@ -8,7 +9,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Screen } from '../components/Screen';
 import { MedicationListItem } from '../components/medications';
 import { useMedicationStore, Medication } from '../state';
-import { colors, spacing, typography, layout } from '@app/theme';
+import { spacing, typography, layout, useTheme } from '@app/theme';
 import { MedicationsStackParamList } from '../navigation/MedicationsStack';
 
 type FilterType = 'all' | 'active' | 'inactive';
@@ -17,6 +18,7 @@ type NavigationProp = NativeStackNavigationProp<MedicationsStackParamList>;
 
 export function MedicationsScreen() {
     const navigation = useNavigation<NavigationProp>();
+    const { colors } = useTheme();
     const [searchQuery, setSearchQuery] = useState('');
     const [filter, setFilter] = useState<FilterType>('all');
 
@@ -51,15 +53,23 @@ export function MedicationsScreen() {
     }, [recordDose]);
 
     const handleMedicationPress = (medication: Medication) => {
-        console.log('Navigate to medication detail:', medication.id);
+        navigation.navigate('MedicationDetail', { medicationId: medication.id });
     };
 
     const renderFilterChip = (filterType: FilterType, label: string) => (
         <TouchableOpacity
-            style={[styles.filterChip, filter === filterType && styles.filterChipActive]}
+            style={[
+                styles.filterChip, 
+                { backgroundColor: colors.surfaceContainerHigh },
+                filter === filterType && { backgroundColor: colors.primaryContainer, borderColor: colors.primary }
+            ]}
             onPress={() => setFilter(filterType)}
         >
-            <Text style={[styles.filterChipText, filter === filterType && styles.filterChipTextActive]}>
+            <Text style={[
+                styles.filterChipText, 
+                { color: colors.textSecondary },
+                filter === filterType && { color: colors.primary }
+            ]}>
                 {label}
             </Text>
         </TouchableOpacity>
@@ -69,23 +79,23 @@ export function MedicationsScreen() {
         <Screen scrollable={false} padded={false}>
             {/* Header */}
             <View style={styles.header}>
-                <Text style={styles.title}>Medications</Text>
+                <Text style={[styles.title, { color: colors.text }]}>Medications</Text>
                 <TouchableOpacity 
-                    style={styles.addButton}
+                    style={[styles.addButton, { backgroundColor: colors.primaryContainer }]}
                     onPress={() => navigation.navigate('AddMedication')}
                     accessibilityLabel="Add medication"
                     accessibilityRole="button"
                 >
-                    <Text style={styles.addButtonText}>+</Text>
+                    <Text style={[styles.addButtonText, { color: colors.primary }]}>+</Text>
                 </TouchableOpacity>
             </View>
 
             {/* Search Bar */}
             <View style={styles.searchContainer}>
-                <View style={styles.searchBar}>
+                <View style={[styles.searchBar, { backgroundColor: colors.surfaceContainerHigh }]}>
                     <Text style={styles.searchIcon}>🔍</Text>
                     <TextInput
-                        style={styles.searchInput}
+                        style={[styles.searchInput, { color: colors.text }]}
                         placeholder="Search medications"
                         placeholderTextColor={colors.textMuted}
                         value={searchQuery}
@@ -117,11 +127,11 @@ export function MedicationsScreen() {
                 ListEmptyComponent={
                     <View style={styles.emptyContainer}>
                         <Text style={styles.emptyIcon}>💊</Text>
-                        <Text style={styles.emptyText}>
+                        <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
                             {isLoading ? 'Loading...' : 'No medications found'}
                         </Text>
                         {!isLoading && (
-                            <Text style={styles.emptySubtext}>Try adjusting your search or filter</Text>
+                            <Text style={[styles.emptySubtext, { color: colors.textMuted }]}>Try adjusting your search or filter</Text>
                         )}
                     </View>
                 }
@@ -143,18 +153,15 @@ const styles = StyleSheet.create({
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.headlineSmall,
         fontWeight: typography.weight.bold,
-        color: colors.text,
     },
     addButton: {
         width: 40,
         height: 40,
         borderRadius: 12,
-        backgroundColor: colors.primaryContainer,
         alignItems: 'center',
         justifyContent: 'center',
     },
     addButtonText: {
-        color: colors.primary,
         fontSize: 24,
         fontWeight: 'bold',
     },
@@ -165,7 +172,6 @@ const styles = StyleSheet.create({
     searchBar: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: colors.surfaceContainerHigh,
         borderRadius: layout.borderRadius.full,
         paddingHorizontal: spacing.lg,
         paddingVertical: spacing.sm,
@@ -178,7 +184,6 @@ const styles = StyleSheet.create({
         flex: 1,
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.bodyLarge,
-        color: colors.text,
         ...Platform.select({
             web: { outlineStyle: 'none' } as any,
         }),
@@ -193,22 +198,12 @@ const styles = StyleSheet.create({
         paddingHorizontal: spacing.lg,
         paddingVertical: spacing.sm,
         borderRadius: layout.borderRadius.chip,
-        backgroundColor: colors.surfaceContainerHigh,
         borderWidth: 1,
         borderColor: 'transparent',
-    },
-    filterChipActive: {
-        backgroundColor: colors.primaryContainer,
-        borderColor: colors.primary,
     },
     filterChipText: {
         fontFamily: typography.fontFamily.medium,
         fontSize: typography.size.labelLarge,
-        color: colors.textSecondary,
-    },
-    filterChipTextActive: {
-        color: colors.primary,
-        fontWeight: typography.weight.medium,
     },
     listContent: {
         paddingHorizontal: spacing.lg,
@@ -225,12 +220,10 @@ const styles = StyleSheet.create({
     emptyText: {
         fontFamily: typography.fontFamily.medium,
         fontSize: typography.size.titleMedium,
-        color: colors.textSecondary,
         marginBottom: spacing.xs,
     },
     emptySubtext: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.bodyMedium,
-        color: colors.textMuted,
     },
 });
