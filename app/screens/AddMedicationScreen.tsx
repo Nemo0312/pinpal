@@ -5,9 +5,11 @@
  */
 import { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Platform } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { Screen } from '../components/Screen';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
+import { useMedicationStore } from '../state';
 import { spacing, typography, layout, useTheme } from '@app/theme';
 
 type Step = 1 | 2 | 3;
@@ -28,7 +30,8 @@ const CATEGORY_OPTIONS = ['Hormone', 'AI', 'Supplement', 'Prescription', 'OTC', 
 const FREQUENCY_OPTIONS = ['Daily', 'Every Other Day', 'Twice Weekly', 'Weekly', 'Bi-Weekly', 'Monthly'];
 
 export function AddMedicationScreen() {
-    const { colors, isDark } = useTheme();
+    const navigation = useNavigation();
+    const { colors } = useTheme();
     const [step, setStep] = useState<Step>(1);
     const [formData, setFormData] = useState<MedicationFormData>({
         name: '',
@@ -67,9 +70,31 @@ export function AddMedicationScreen() {
         }
     };
 
-    const handleSave = () => {
-        console.log('Saving medication:', formData);
-        // TODO: Save to Zustand store and navigate back
+    const addMedication = useMedicationStore(state => state.addMedication);
+
+    const handleSave = async () => {
+        try {
+            await addMedication({
+                name: formData.name,
+                dosage: formData.dosage,
+                form: formData.form,
+                category: formData.category,
+                frequency: formData.frequency,
+                times: ['09:00'], // Default time if not specified
+                notes: formData.notes,
+                reminders: formData.reminders,
+                isActive: true, // Default to active
+            });
+            navigation.goBack();
+        } catch (error) {
+            console.error('Failed to save medication:', error);
+            if (Platform.OS === 'web') {
+                window.alert('Failed to save medication');
+            } else {
+                // Using simple alert for now, could import Alert from react-native
+                alert('Failed to save medication');
+            }
+        }
     };
 
     const renderStepIndicator = () => (

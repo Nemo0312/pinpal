@@ -53,7 +53,7 @@ export function MedicationsScreen() {
     }, [recordDose]);
 
     const handleMedicationPress = (medication: Medication) => {
-        console.log('Navigate to medication detail:', medication.id);
+        navigation.navigate('MedicationDetail', { medicationId: medication.id });
     };
 
     const renderFilterChip = (filterType: FilterType, label: string) => (

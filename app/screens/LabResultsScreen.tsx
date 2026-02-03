@@ -41,8 +41,7 @@ export function LabResultsScreen() {
     });
 
     const handleResultPress = (result: LabResult) => {
-        console.log('Navigate to lab result detail:', result.id);
-        // TODO: Navigate to LabResultDetailScreen with result.id
+        navigation.navigate('LabResultDetail', { labResultId: result.id });
     };
 
     // Map LabResult to the format expected by LabResultListItem

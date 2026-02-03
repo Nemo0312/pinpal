@@ -96,7 +96,16 @@ export function HomeScreen() {
                             <Text style={[styles.medName, { color: colors.text }]}>{med.name}</Text>
                             <Text style={[styles.medDosage, { color: colors.textSecondary }]}>{med.dosage}</Text>
                         </View>
-                        <TouchableOpacity style={[styles.checkButton, { backgroundColor: colors.successContainer }]}>
+                        <TouchableOpacity 
+                            style={[styles.checkButton, { backgroundColor: colors.successContainer }]}
+                            onPress={async () => {
+                                try {
+                                    await useMedicationStore.getState().recordDose(med.id, new Date().toISOString());
+                                } catch (error) {
+                                    console.error('Failed to record dose', error);
+                                }
+                            }}
+                        >
                             <Text style={[styles.checkIcon, { color: colors.success }]}>✓</Text>
                         </TouchableOpacity>
                     </View>
