@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
 
   // Web-Specific Styles
   webBackground: {
-    backgroundColor: '#f1f3f4', // Light grey Google-style background
+    backgroundColor: '#999797ff', // Light grey Google-style background
     alignItems: 'center',
     justifyContent: 'center',
     height: '100vh',
