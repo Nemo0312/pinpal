@@ -1,9 +1,14 @@
+/**
+ * AddMedicationScreen - Material Design 3
+ * Multi-step form for adding medications
+ * Supports dark mode via ThemeContext
+ */
 import { useState } from 'react';
 import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Platform } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
-import { colors, spacing, typography, layout } from '@app/theme';
+import { spacing, typography, layout, useTheme } from '@app/theme';
 
 type Step = 1 | 2 | 3;
 
@@ -23,6 +28,7 @@ const CATEGORY_OPTIONS = ['Hormone', 'AI', 'Supplement', 'Prescription', 'OTC', 
 const FREQUENCY_OPTIONS = ['Daily', 'Every Other Day', 'Twice Weekly', 'Weekly', 'Bi-Weekly', 'Monthly'];
 
 export function AddMedicationScreen() {
+    const { colors, isDark } = useTheme();
     const [step, setStep] = useState<Step>(1);
     const [formData, setFormData] = useState<MedicationFormData>({
         name: '',
@@ -70,8 +76,18 @@ export function AddMedicationScreen() {
         <View style={styles.stepIndicator}>
             {[1, 2, 3].map((s) => (
                 <View key={s} style={styles.stepRow}>
-                    <View style={[styles.stepDot, step >= s && styles.stepDotActive]} />
-                    {s < 3 && <View style={[styles.stepLine, step > s && styles.stepLineActive]} />}
+                    <View style={[
+                        styles.stepDot, 
+                        { backgroundColor: colors.surfaceContainerHigh },
+                        step >= s && { backgroundColor: colors.primary }
+                    ]} />
+                    {s < 3 && (
+                        <View style={[
+                            styles.stepLine, 
+                            { backgroundColor: colors.surfaceContainerHigh },
+                            step > s && { backgroundColor: colors.primary }
+                        ]} />
+                    )}
                 </View>
             ))}
         </View>
@@ -86,10 +102,18 @@ export function AddMedicationScreen() {
             {options.map((option) => (
                 <TouchableOpacity
                     key={option}
-                    style={[styles.optionButton, selectedValue === option && styles.optionButtonActive]}
+                    style={[
+                        styles.optionButton, 
+                        { backgroundColor: colors.surfaceContainerHigh },
+                        selectedValue === option && { backgroundColor: colors.primary }
+                    ]}
                     onPress={() => onSelect(option)}
                 >
-                    <Text style={[styles.optionText, selectedValue === option && styles.optionTextActive]}>
+                    <Text style={[
+                        styles.optionText, 
+                        { color: colors.text },
+                        selectedValue === option && { color: colors.onPrimary }
+                    ]}>
                         {option}
                     </Text>
                 </TouchableOpacity>
@@ -99,13 +123,13 @@ export function AddMedicationScreen() {
 
     const renderStep1 = () => (
         <View style={styles.stepContent}>
-            <Text style={styles.stepTitle}>Basic Information</Text>
-            <Text style={styles.stepSubtitle}>Enter medication details</Text>
+            <Text style={[styles.stepTitle, { color: colors.text }]}>Basic Information</Text>
+            <Text style={[styles.stepSubtitle, { color: colors.textSecondary }]}>Enter medication details</Text>
 
             <View style={styles.inputGroup}>
-                <Text style={styles.label}>Medication Name *</Text>
+                <Text style={[styles.label, { color: colors.text }]}>Medication Name *</Text>
                 <TextInput
-                    style={styles.input}
+                    style={[styles.input, { backgroundColor: colors.surfaceContainerHigh, color: colors.text }]}
                     placeholder="e.g., Testosterone Cypionate"
                     placeholderTextColor={colors.textMuted}
                     value={formData.name}
@@ -114,9 +138,9 @@ export function AddMedicationScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-                <Text style={styles.label}>Dosage *</Text>
+                <Text style={[styles.label, { color: colors.text }]}>Dosage *</Text>
                 <TextInput
-                    style={styles.input}
+                    style={[styles.input, { backgroundColor: colors.surfaceContainerHigh, color: colors.text }]}
                     placeholder="e.g., 200mg/mL"
                     placeholderTextColor={colors.textMuted}
                     value={formData.dosage}
@@ -125,19 +149,19 @@ export function AddMedicationScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-                <Text style={styles.label}>Form *</Text>
+                <Text style={[styles.label, { color: colors.text }]}>Form *</Text>
                 {renderOptionButton(FORM_OPTIONS, formData.form, (v) => updateField('form', v))}
             </View>
 
             <View style={styles.inputGroup}>
-                <Text style={styles.label}>Category</Text>
+                <Text style={[styles.label, { color: colors.text }]}>Category</Text>
                 {renderOptionButton(CATEGORY_OPTIONS, formData.category, (v) => updateField('category', v))}
             </View>
 
             <View style={styles.inputGroup}>
-                <Text style={styles.label}>Notes</Text>
+                <Text style={[styles.label, { color: colors.text }]}>Notes</Text>
                 <TextInput
-                    style={[styles.input, styles.textArea]}
+                    style={[styles.input, styles.textArea, { backgroundColor: colors.surfaceContainerHigh, color: colors.text }]}
                     placeholder="Any additional notes..."
                     placeholderTextColor={colors.textMuted}
                     value={formData.notes}
@@ -151,22 +175,26 @@ export function AddMedicationScreen() {
 
     const renderStep2 = () => (
         <View style={styles.stepContent}>
-            <Text style={styles.stepTitle}>Schedule</Text>
-            <Text style={styles.stepSubtitle}>How often do you take this medication?</Text>
+            <Text style={[styles.stepTitle, { color: colors.text }]}>Schedule</Text>
+            <Text style={[styles.stepSubtitle, { color: colors.textSecondary }]}>How often do you take this medication?</Text>
 
             <View style={styles.inputGroup}>
-                <Text style={styles.label}>Frequency *</Text>
+                <Text style={[styles.label, { color: colors.text }]}>Frequency *</Text>
                 {renderOptionButton(FREQUENCY_OPTIONS, formData.frequency, (v) => updateField('frequency', v))}
             </View>
 
             <View style={styles.inputGroup}>
-                <Text style={styles.label}>Reminders</Text>
+                <Text style={[styles.label, { color: colors.text }]}>Reminders</Text>
                 <TouchableOpacity
-                    style={styles.toggleRow}
+                    style={[styles.toggleRow, { backgroundColor: colors.surfaceContainerHigh }]}
                     onPress={() => updateField('reminders', !formData.reminders)}
                 >
-                    <Text style={styles.toggleLabel}>Enable reminders</Text>
-                    <View style={[styles.toggle, formData.reminders && styles.toggleActive]}>
+                    <Text style={[styles.toggleLabel, { color: colors.text }]}>Enable reminders</Text>
+                    <View style={[
+                        styles.toggle, 
+                        { backgroundColor: colors.outlineVariant },
+                        formData.reminders && { backgroundColor: colors.primary }
+                    ]}>
                         <View style={[styles.toggleDot, formData.reminders && styles.toggleDotActive]} />
                     </View>
                 </TouchableOpacity>
@@ -176,38 +204,38 @@ export function AddMedicationScreen() {
 
     const renderStep3 = () => (
         <View style={styles.stepContent}>
-            <Text style={styles.stepTitle}>Review</Text>
-            <Text style={styles.stepSubtitle}>Confirm your medication details</Text>
+            <Text style={[styles.stepTitle, { color: colors.text }]}>Review</Text>
+            <Text style={[styles.stepSubtitle, { color: colors.textSecondary }]}>Confirm your medication details</Text>
 
             <Card style={styles.reviewCard}>
-                <View style={styles.reviewRow}>
-                    <Text style={styles.reviewLabel}>Name</Text>
-                    <Text style={styles.reviewValue}>{formData.name || '—'}</Text>
+                <View style={[styles.reviewRow, { borderBottomColor: colors.outlineVariant }]}>
+                    <Text style={[styles.reviewLabel, { color: colors.textSecondary }]}>Name</Text>
+                    <Text style={[styles.reviewValue, { color: colors.text }]}>{formData.name || '—'}</Text>
                 </View>
-                <View style={styles.reviewRow}>
-                    <Text style={styles.reviewLabel}>Dosage</Text>
-                    <Text style={styles.reviewValue}>{formData.dosage || '—'}</Text>
+                <View style={[styles.reviewRow, { borderBottomColor: colors.outlineVariant }]}>
+                    <Text style={[styles.reviewLabel, { color: colors.textSecondary }]}>Dosage</Text>
+                    <Text style={[styles.reviewValue, { color: colors.text }]}>{formData.dosage || '—'}</Text>
                 </View>
-                <View style={styles.reviewRow}>
-                    <Text style={styles.reviewLabel}>Form</Text>
-                    <Text style={styles.reviewValue}>{formData.form || '—'}</Text>
+                <View style={[styles.reviewRow, { borderBottomColor: colors.outlineVariant }]}>
+                    <Text style={[styles.reviewLabel, { color: colors.textSecondary }]}>Form</Text>
+                    <Text style={[styles.reviewValue, { color: colors.text }]}>{formData.form || '—'}</Text>
                 </View>
-                <View style={styles.reviewRow}>
-                    <Text style={styles.reviewLabel}>Category</Text>
-                    <Text style={styles.reviewValue}>{formData.category || '—'}</Text>
+                <View style={[styles.reviewRow, { borderBottomColor: colors.outlineVariant }]}>
+                    <Text style={[styles.reviewLabel, { color: colors.textSecondary }]}>Category</Text>
+                    <Text style={[styles.reviewValue, { color: colors.text }]}>{formData.category || '—'}</Text>
                 </View>
-                <View style={styles.reviewRow}>
-                    <Text style={styles.reviewLabel}>Frequency</Text>
-                    <Text style={styles.reviewValue}>{formData.frequency || '—'}</Text>
+                <View style={[styles.reviewRow, { borderBottomColor: colors.outlineVariant }]}>
+                    <Text style={[styles.reviewLabel, { color: colors.textSecondary }]}>Frequency</Text>
+                    <Text style={[styles.reviewValue, { color: colors.text }]}>{formData.frequency || '—'}</Text>
                 </View>
-                <View style={styles.reviewRow}>
-                    <Text style={styles.reviewLabel}>Reminders</Text>
-                    <Text style={styles.reviewValue}>{formData.reminders ? 'Enabled' : 'Disabled'}</Text>
+                <View style={[styles.reviewRow, { borderBottomColor: colors.outlineVariant }]}>
+                    <Text style={[styles.reviewLabel, { color: colors.textSecondary }]}>Reminders</Text>
+                    <Text style={[styles.reviewValue, { color: colors.text }]}>{formData.reminders ? 'Enabled' : 'Disabled'}</Text>
                 </View>
                 {formData.notes && (
                     <View style={[styles.reviewRow, styles.reviewRowNotes]}>
-                        <Text style={styles.reviewLabel}>Notes</Text>
-                        <Text style={[styles.reviewValue, styles.reviewNotes]}>{formData.notes}</Text>
+                        <Text style={[styles.reviewLabel, { color: colors.textSecondary }]}>Notes</Text>
+                        <Text style={[styles.reviewValue, styles.reviewNotes, { color: colors.text }]}>{formData.notes}</Text>
                     </View>
                 )}
             </Card>
@@ -218,9 +246,9 @@ export function AddMedicationScreen() {
         <Screen scrollable style={styles.screen}>
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => console.log('Close')}>
-                    <Text style={styles.closeButton}>✕</Text>
+                    <Text style={[styles.closeButton, { color: colors.textSecondary }]}>✕</Text>
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Add Medication</Text>
+                <Text style={[styles.headerTitle, { color: colors.text }]}>Add Medication</Text>
                 <View style={{ width: 24 }} />
             </View>
 
@@ -273,12 +301,10 @@ const styles = StyleSheet.create({
     },
     closeButton: {
         fontSize: 24,
-        color: colors.textSecondary,
     },
     headerTitle: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.lg,
-        color: colors.text,
     },
     stepIndicator: {
         flexDirection: 'row',
@@ -295,19 +321,11 @@ const styles = StyleSheet.create({
         width: 12,
         height: 12,
         borderRadius: 6,
-        backgroundColor: colors.surface,
-    },
-    stepDotActive: {
-        backgroundColor: colors.primary,
     },
     stepLine: {
         width: 60,
         height: 2,
-        backgroundColor: colors.surface,
         marginHorizontal: spacing.xs,
-    },
-    stepLineActive: {
-        backgroundColor: colors.primary,
     },
     content: {
         flex: 1,
@@ -319,32 +337,27 @@ const styles = StyleSheet.create({
     stepTitle: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.xl,
-        color: colors.text,
         marginBottom: spacing.xs,
     },
     stepSubtitle: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.sm,
-        color: colors.textSecondary,
         marginBottom: spacing.lg,
     },
     inputGroup: {
         marginBottom: spacing.lg,
     },
     label: {
-        fontFamily: typography.fontFamily.bold,
+        fontFamily: typography.fontFamily.medium,
         fontSize: typography.size.sm,
-        color: colors.textSecondary,
         marginBottom: spacing.sm,
     },
     input: {
-        backgroundColor: colors.surface,
         borderRadius: layout.borderRadius.md,
         paddingHorizontal: spacing.md,
         paddingVertical: spacing.sm,
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.md,
-        color: colors.text,
         ...Platform.select({
             web: {
                 outlineStyle: 'none',
@@ -364,43 +377,28 @@ const styles = StyleSheet.create({
         paddingHorizontal: spacing.md,
         paddingVertical: spacing.sm,
         borderRadius: layout.borderRadius.md,
-        backgroundColor: colors.surface,
-    },
-    optionButtonActive: {
-        backgroundColor: colors.primary,
     },
     optionText: {
-        fontFamily: typography.fontFamily.regular,
+        fontFamily: typography.fontFamily.medium,
         fontSize: typography.size.sm,
-        color: colors.textSecondary,
-    },
-    optionTextActive: {
-        color: '#fff',
-        fontFamily: typography.fontFamily.bold,
     },
     toggleRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        backgroundColor: colors.surface,
         borderRadius: layout.borderRadius.md,
         padding: spacing.md,
     },
     toggleLabel: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.md,
-        color: colors.text,
     },
     toggle: {
         width: 50,
         height: 28,
         borderRadius: 14,
-        backgroundColor: colors.textMuted,
         justifyContent: 'center',
         paddingHorizontal: 2,
-    },
-    toggleActive: {
-        backgroundColor: colors.primary,
     },
     toggleDot: {
         width: 24,
@@ -419,7 +417,6 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         paddingVertical: spacing.sm,
         borderBottomWidth: 1,
-        borderBottomColor: colors.border,
     },
     reviewRowNotes: {
         flexDirection: 'column',
@@ -428,12 +425,10 @@ const styles = StyleSheet.create({
     reviewLabel: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.sm,
-        color: colors.textSecondary,
     },
     reviewValue: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.sm,
-        color: colors.text,
     },
     reviewNotes: {
         marginTop: spacing.xs,

@@ -1,10 +1,11 @@
 /**
  * Enhanced Material Design 3 Input
  * With focus states, helper text, and character counter
+ * Supports dark mode via ThemeContext
  */
 import { useState, useRef, useCallback } from 'react';
 import { TextInput, View, Text, StyleSheet, TextInputProps, StyleProp, ViewStyle, Animated } from 'react-native';
-import { colors, spacing, typography, layout } from '@app/theme';
+import { spacing, typography, layout, useTheme } from '@app/theme';
 import { createAnimatedValue } from '../utils/animations';
 import { useReducedMotion } from '../hooks';
 
@@ -33,6 +34,7 @@ export function Input({
     value,
     ...props
 }: InputProps) {
+    const { colors } = useTheme();
     const [isFocused, setIsFocused] = useState(false);
     const reduceMotion = useReducedMotion();
     const borderColorAnim = useRef(createAnimatedValue(0)).current;
@@ -74,14 +76,21 @@ export function Input({
     return (
         <View style={[styles.container, containerStyle]}>
             {label && (
-                <Text style={[styles.label, isFocused && styles.labelFocused]}>
+                <Text style={[
+                    styles.label, 
+                    { color: colors.text },
+                    isFocused && { color: colors.primary }
+                ]}>
                     {label}
                 </Text>
             )}
-            <Animated.View style={[styles.inputWrapper, { borderColor }]}>
+            <Animated.View style={[
+                styles.inputWrapper, 
+                { borderColor, backgroundColor: colors.surface }
+            ]}>
                 <TextInput
-                    style={[styles.input, style]}
-                    placeholderTextColor={colors.textSecondary}
+                    style={[styles.input, { color: colors.text }, style]}
+                    placeholderTextColor={colors.textMuted}
                     maxLength={maxLength}
                     value={value}
                     onFocus={handleFocus}
@@ -94,14 +103,19 @@ export function Input({
             </Animated.View>
             <View style={styles.bottomRow}>
                 {(error || helperText) && (
-                    <Text style={[styles.helperText, error ? styles.errorText : undefined]}>
+                    <Text style={[
+                        styles.helperText, 
+                        { color: colors.textSecondary },
+                        error && { color: colors.error }
+                    ]}>
                         {error || helperText}
                     </Text>
                 )}
                 {showCounter && (
                     <Text style={[
                         styles.characterCount,
-                        characterCount === maxLength && styles.characterCountMax,
+                        { color: colors.textSecondary },
+                        characterCount === maxLength && { color: colors.warning },
                     ]}>
                         {characterCount}/{maxLength}
                     </Text>
@@ -118,20 +132,14 @@ const styles = StyleSheet.create({
     label: {
         fontFamily: typography.fontFamily.medium,
         fontSize: typography.size.sm,
-        color: colors.text,
         marginBottom: spacing.xs,
-    },
-    labelFocused: {
-        color: colors.primary,
     },
     inputWrapper: {
         borderWidth: 2,
         borderRadius: layout.borderRadius.md,
-        backgroundColor: colors.surface,
     },
     input: {
         padding: spacing.md,
-        color: colors.text,
         fontSize: typography.size.md,
         fontFamily: typography.fontFamily.regular,
         minHeight: 44, // Accessibility: minimum touch target
@@ -144,18 +152,10 @@ const styles = StyleSheet.create({
     },
     helperText: {
         flex: 1,
-        color: colors.textSecondary,
         fontSize: typography.size.xs,
-    },
-    errorText: {
-        color: colors.error,
     },
     characterCount: {
-        color: colors.textSecondary,
         fontSize: typography.size.xs,
         marginLeft: spacing.sm,
-    },
-    characterCountMax: {
-        color: colors.warning,
     },
 });

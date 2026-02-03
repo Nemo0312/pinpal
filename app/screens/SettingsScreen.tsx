@@ -1,19 +1,20 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Platform, Alert } from 'react-native';
+import { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Switch, Platform, Alert } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Card } from '../components/Card';
-import { colors, spacing, typography, layout } from '@app/theme';
+import { useTheme, ThemeMode } from '@app/theme';
+import { spacing, typography, layout } from '@app/theme';
 
 interface SettingsState {
-    darkMode: boolean;
     notifications: boolean;
     biometricLock: boolean;
     reminderSound: boolean;
 }
 
 export function SettingsScreen() {
+    const { colors, mode, setMode, isDark } = useTheme();
+    
     const [settings, setSettings] = useState<SettingsState>({
-        darkMode: true,
         notifications: true,
         biometricLock: false,
         reminderSound: true,
@@ -21,6 +22,10 @@ export function SettingsScreen() {
 
     const updateSetting = (key: keyof SettingsState) => {
         setSettings(prev => ({ ...prev, [key]: !prev[key] }));
+    };
+
+    const handleThemeModeChange = (newMode: ThemeMode) => {
+        setMode(newMode);
     };
 
     const handleExportData = () => {
@@ -51,10 +56,10 @@ export function SettingsScreen() {
     };
 
     const renderToggle = (label: string, description: string, key: keyof SettingsState) => (
-        <View style={styles.settingRow}>
+        <View style={[styles.settingRow, { borderBottomColor: colors.border }]}>
             <View style={styles.settingInfo}>
-                <Text style={styles.settingLabel}>{label}</Text>
-                <Text style={styles.settingDescription}>{description}</Text>
+                <Text style={[styles.settingLabel, { color: colors.text }]}>{label}</Text>
+                <Text style={[styles.settingDescription, { color: colors.textSecondary }]}>{description}</Text>
             </View>
             <Switch
                 value={settings[key]}
@@ -65,49 +70,90 @@ export function SettingsScreen() {
         </View>
     );
 
+    const renderThemePicker = () => (
+        <View style={styles.themePickerContainer}>
+            <Text style={[styles.settingLabel, { color: colors.text, marginBottom: spacing.md }]}>
+                Theme Mode
+            </Text>
+            <View style={styles.themeOptions}>
+                {(['light', 'dark', 'system'] as ThemeMode[]).map((themeMode) => (
+                    <TouchableOpacity
+                        key={themeMode}
+                        style={[
+                            styles.themeOption,
+                            { 
+                                backgroundColor: mode === themeMode ? colors.primaryContainer : colors.surface,
+                                borderColor: mode === themeMode ? colors.primary : colors.border,
+                            }
+                        ]}
+                        onPress={() => handleThemeModeChange(themeMode)}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: mode === themeMode }}
+                    >
+                        <Text style={styles.themeIcon}>
+                            {themeMode === 'light' ? '☀️' : themeMode === 'dark' ? '🌙' : '🔄'}
+                        </Text>
+                        <Text style={[
+                            styles.themeLabel,
+                            { color: mode === themeMode ? colors.primary : colors.text }
+                        ]}>
+                            {themeMode.charAt(0).toUpperCase() + themeMode.slice(1)}
+                        </Text>
+                    </TouchableOpacity>
+                ))}
+            </View>
+            <Text style={[styles.themeHint, { color: colors.textMuted }]}>
+                {mode === 'system' 
+                    ? `Currently: ${isDark ? 'Dark' : 'Light'} (based on system preference)`
+                    : `Theme is set to ${mode} mode`
+                }
+            </Text>
+        </View>
+    );
+
     const renderButton = (label: string, onPress: () => void, destructive = false) => (
-        <TouchableOpacity style={styles.settingButton} onPress={onPress}>
-            <Text style={[styles.settingButtonText, destructive && styles.settingButtonDestructive]}>{label}</Text>
-            <Text style={styles.chevron}>→</Text>
+        <TouchableOpacity style={[styles.settingButton, { borderBottomColor: colors.border }]} onPress={onPress}>
+            <Text style={[styles.settingButtonText, { color: destructive ? colors.error : colors.text }]}>{label}</Text>
+            <Text style={[styles.chevron, { color: colors.textSecondary }]}>→</Text>
         </TouchableOpacity>
     );
 
     return (
         <Screen scrollable style={styles.screen}>
             <View style={styles.header}>
-                <Text style={styles.title}>Settings</Text>
+                <Text style={[styles.title, { color: colors.text }]}>Settings</Text>
             </View>
 
-            <Text style={styles.sectionTitle}>Appearance</Text>
+            <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Appearance</Text>
             <Card style={styles.section}>
-                {renderToggle('Dark Mode', 'Use dark theme throughout the app', 'darkMode')}
+                {renderThemePicker()}
             </Card>
 
-            <Text style={styles.sectionTitle}>Notifications</Text>
+            <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Notifications</Text>
             <Card style={styles.section}>
                 {renderToggle('Push Notifications', 'Receive medication reminders', 'notifications')}
                 {renderToggle('Reminder Sounds', 'Play sound with notifications', 'reminderSound')}
             </Card>
 
-            <Text style={styles.sectionTitle}>Privacy & Security</Text>
+            <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Privacy & Security</Text>
             <Card style={styles.section}>
                 {renderToggle('Biometric Lock', 'Require Face ID or fingerprint', 'biometricLock')}
             </Card>
 
-            <Text style={styles.sectionTitle}>Data</Text>
+            <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Data</Text>
             <Card style={styles.section}>
                 {renderButton('Export Data', handleExportData)}
                 {renderButton('Import Data', handleImportData)}
             </Card>
 
-            <Text style={styles.sectionTitle}>Danger Zone</Text>
-            <Card style={[styles.section, styles.dangerSection]}>
+            <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>Danger Zone</Text>
+            <Card style={[styles.section, { borderColor: colors.error, borderWidth: 1 }]}>
                 {renderButton('Delete All Data', handleDeleteAllData, true)}
             </Card>
 
             <View style={styles.footer}>
-                <Text style={styles.version}>PinPal v1.0.0</Text>
-                <Text style={styles.copyright}>Made with ❤️ for your health</Text>
+                <Text style={[styles.version, { color: colors.textMuted }]}>PinPal v1.0.0</Text>
+                <Text style={[styles.copyright, { color: colors.textMuted }]}>Made with ❤️ for your health</Text>
             </View>
         </Screen>
     );
@@ -116,11 +162,10 @@ export function SettingsScreen() {
 const styles = StyleSheet.create({
     screen: { paddingHorizontal: 0 },
     header: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm },
-    title: { fontFamily: typography.fontFamily.bold, fontSize: typography.size.xxl, color: colors.text },
+    title: { fontFamily: typography.fontFamily.bold, fontSize: typography.size.xxl },
     sectionTitle: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.sm,
-        color: colors.textSecondary,
         paddingHorizontal: spacing.lg,
         marginTop: spacing.lg,
         marginBottom: spacing.sm,
@@ -128,30 +173,54 @@ const styles = StyleSheet.create({
         letterSpacing: 1,
     },
     section: { marginHorizontal: spacing.lg },
-    dangerSection: { borderColor: colors.error, borderWidth: 1 },
     settingRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         paddingVertical: spacing.sm,
         borderBottomWidth: 1,
-        borderBottomColor: colors.border,
     },
     settingInfo: { flex: 1, marginRight: spacing.md },
-    settingLabel: { fontFamily: typography.fontFamily.bold, fontSize: typography.size.md, color: colors.text },
-    settingDescription: { fontFamily: typography.fontFamily.regular, fontSize: typography.size.sm, color: colors.textSecondary, marginTop: 2 },
+    settingLabel: { fontFamily: typography.fontFamily.bold, fontSize: typography.size.md },
+    settingDescription: { fontFamily: typography.fontFamily.regular, fontSize: typography.size.sm, marginTop: 2 },
+    themePickerContainer: {
+        paddingVertical: spacing.sm,
+    },
+    themeOptions: {
+        flexDirection: 'row',
+        gap: spacing.sm,
+    },
+    themeOption: {
+        flex: 1,
+        alignItems: 'center',
+        padding: spacing.md,
+        borderRadius: layout.borderRadius.md,
+        borderWidth: 2,
+    },
+    themeIcon: {
+        fontSize: 24,
+        marginBottom: spacing.xs,
+    },
+    themeLabel: {
+        fontFamily: typography.fontFamily.medium,
+        fontSize: typography.size.sm,
+    },
+    themeHint: {
+        fontFamily: typography.fontFamily.regular,
+        fontSize: typography.size.xs,
+        marginTop: spacing.md,
+        textAlign: 'center',
+    },
     settingButton: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         paddingVertical: spacing.md,
         borderBottomWidth: 1,
-        borderBottomColor: colors.border,
     },
-    settingButtonText: { fontFamily: typography.fontFamily.regular, fontSize: typography.size.md, color: colors.text },
-    settingButtonDestructive: { color: colors.error },
-    chevron: { fontSize: 16, color: colors.textSecondary },
+    settingButtonText: { fontFamily: typography.fontFamily.regular, fontSize: typography.size.md },
+    chevron: { fontSize: 16 },
     footer: { alignItems: 'center', paddingVertical: spacing.xxl },
-    version: { fontFamily: typography.fontFamily.regular, fontSize: typography.size.sm, color: colors.textMuted },
-    copyright: { fontFamily: typography.fontFamily.regular, fontSize: typography.size.sm, color: colors.textMuted, marginTop: spacing.xs },
+    version: { fontFamily: typography.fontFamily.regular, fontSize: typography.size.sm },
+    copyright: { fontFamily: typography.fontFamily.regular, fontSize: typography.size.sm, marginTop: spacing.xs },
 });

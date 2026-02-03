@@ -1,10 +1,11 @@
 /**
  * Material Design 3 Button
  * Pill-shaped, elevated, with ripple-like press effect and icon support
+ * Supports dark mode via ThemeContext
  */
 import { useRef, useCallback } from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, StyleProp, ViewStyle, TextStyle, Platform, Animated, View } from 'react-native';
-import { colors, spacing, layout, typography } from '@app/theme';
+import { spacing, layout, typography, useTheme } from '@app/theme';
 import { animations, createAnimatedValue } from '../utils/animations';
 import { useReducedMotion, useHaptics } from '../hooks';
 
@@ -37,6 +38,7 @@ export function Button({
     accessibilityLabel,
     accessibilityHint,
 }: ButtonProps) {
+    const { colors, isDark } = useTheme();
     const reduceMotion = useReducedMotion();
     const haptics = useHaptics();
     const scaleAnim = useRef(createAnimatedValue(1)).current;
@@ -62,37 +64,59 @@ export function Button({
         onPress();
     }, [onPress, haptics]);
 
-    const getVariantStyles = () => {
+    const getVariantStyles = (): { container: ViewStyle; textColor: string } => {
         switch (variant) {
             case 'filled':
                 return {
-                    container: styles.filled,
-                    text: styles.filledText,
+                    container: { backgroundColor: colors.primary },
+                    textColor: colors.onPrimary,
                 };
             case 'tonal':
                 return {
-                    container: styles.tonal,
-                    text: styles.tonalText,
+                    container: { backgroundColor: colors.primaryContainer },
+                    textColor: colors.onPrimaryContainer,
                 };
             case 'outlined':
                 return {
-                    container: styles.outlined,
-                    text: styles.outlinedText,
+                    container: { 
+                        backgroundColor: 'transparent', 
+                        borderWidth: 1, 
+                        borderColor: colors.outline 
+                    },
+                    textColor: colors.primary,
                 };
             case 'text':
                 return {
-                    container: styles.textVariant,
-                    text: styles.textVariantText,
+                    container: { backgroundColor: 'transparent' },
+                    textColor: colors.primary,
                 };
             case 'elevated':
                 return {
-                    container: styles.elevated,
-                    text: styles.elevatedText,
+                    container: { 
+                        backgroundColor: colors.surface,
+                        ...Platform.select({
+                            ios: {
+                                shadowColor: '#000',
+                                shadowOffset: { width: 0, height: 1 },
+                                shadowOpacity: isDark ? 0.4 : 0.2,
+                                shadowRadius: 3,
+                            },
+                            android: {
+                                elevation: 2,
+                            },
+                            web: {
+                                boxShadow: isDark 
+                                    ? '0px 1px 3px rgba(0,0,0,0.3), 0px 1px 2px rgba(0,0,0,0.4)'
+                                    : '0px 1px 3px rgba(0,0,0,0.12), 0px 1px 2px rgba(0,0,0,0.14)',
+                            } as any,
+                        }),
+                    },
+                    textColor: colors.primary,
                 };
             default:
                 return {
-                    container: styles.filled,
-                    text: styles.filledText,
+                    container: { backgroundColor: colors.primary },
+                    textColor: colors.onPrimary,
                 };
         }
     };
@@ -111,7 +135,7 @@ export function Button({
         }
 
         const textElement = (
-            <Text style={[styles.textBase, variantStyles.text, textStyle]}>
+            <Text style={[styles.textBase, { color: variantStyles.textColor }, textStyle]}>
                 {label}
             </Text>
         );
@@ -178,62 +202,6 @@ const styles = StyleSheet.create({
     },
     disabled: {
         opacity: 0.38, // Material disabled opacity
-    },
-
-    // Filled (Primary)
-    filled: {
-        backgroundColor: colors.primary,
-    },
-    filledText: {
-        color: colors.onPrimary,
-    },
-
-    // Tonal (Filled Tonal)
-    tonal: {
-        backgroundColor: colors.primaryContainer,
-    },
-    tonalText: {
-        color: colors.onPrimaryContainer,
-    },
-
-    // Outlined
-    outlined: {
-        backgroundColor: 'transparent',
-        borderWidth: 1,
-        borderColor: colors.outline,
-    },
-    outlinedText: {
-        color: colors.primary,
-    },
-
-    // Text
-    textVariant: {
-        backgroundColor: 'transparent',
-    },
-    textVariantText: {
-        color: colors.primary,
-    },
-
-    // Elevated
-    elevated: {
-        backgroundColor: colors.surface,
-        ...Platform.select({
-            ios: {
-                shadowColor: colors.shadow,
-                shadowOffset: { width: 0, height: 1 },
-                shadowOpacity: 0.2,
-                shadowRadius: 3,
-            },
-            android: {
-                elevation: 2,
-            },
-            web: {
-                boxShadow: '0px 1px 3px rgba(0,0,0,0.12), 0px 1px 2px rgba(0,0,0,0.14)',
-            } as any,
-        }),
-    },
-    elevatedText: {
-        color: colors.primary,
     },
 
     // Sizes

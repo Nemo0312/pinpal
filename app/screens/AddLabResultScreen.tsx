@@ -1,6 +1,7 @@
 /**
  * AddLabResultScreen - Add new lab results
  * Modal screen for entering lab test data
+ * Supports dark mode via ThemeContext
  */
 import { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Platform, Alert } from 'react-native';
@@ -9,10 +10,11 @@ import { Screen } from '../components/Screen';
 import { Input } from '../components/Input';
 import { Button } from '../components/Button';
 import { useLabResultStore } from '../state';
-import { colors, spacing, typography, layout } from '@app/theme';
+import { spacing, typography, layout, useTheme } from '@app/theme';
 
 export function AddLabResultScreen() {
     const navigation = useNavigation();
+    const { colors } = useTheme();
     const addLabResult = useLabResultStore(state => state.addLabResult);
 
     const [labName, setLabName] = useState('');
@@ -59,10 +61,13 @@ export function AddLabResultScreen() {
         <Screen scrollable padded>
             {/* Header */}
             <View style={styles.header}>
-                <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-                    <Text style={styles.closeButtonText}>✕</Text>
+                <TouchableOpacity 
+                    onPress={handleClose} 
+                    style={[styles.closeButton, { backgroundColor: colors.surfaceContainerHigh }]}
+                >
+                    <Text style={[styles.closeButtonText, { color: colors.textSecondary }]}>✕</Text>
                 </TouchableOpacity>
-                <Text style={styles.title}>Add Lab Result</Text>
+                <Text style={[styles.title, { color: colors.text }]}>Add Lab Result</Text>
                 <View style={styles.placeholder} />
             </View>
 
@@ -95,15 +100,15 @@ export function AddLabResultScreen() {
                     accessibilityLabel="Lab date"
                 />
 
-                <View style={styles.infoBox}>
-                    <Text style={styles.infoText}>
+                <View style={[styles.infoBox, { backgroundColor: colors.primaryContainer }]}>
+                    <Text style={[styles.infoText, { color: colors.onPrimaryContainer }]}>
                         💡 You can add biomarkers and results after creating the lab entry.
                     </Text>
                 </View>
             </ScrollView>
 
             {/* Actions */}
-            <View style={styles.actions}>
+            <View style={[styles.actions, { borderTopColor: colors.outlineVariant }]}>
                 <Button
                     label="Cancel"
                     variant="outlined"
@@ -133,19 +138,16 @@ const styles = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: 22,
-        backgroundColor: colors.surfaceContainerHigh,
         alignItems: 'center',
         justifyContent: 'center',
     },
     closeButtonText: {
         fontSize: 18,
-        color: colors.textSecondary,
     },
     title: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.titleLarge,
         fontWeight: typography.weight.bold,
-        color: colors.text,
     },
     placeholder: {
         width: 44,
@@ -157,7 +159,6 @@ const styles = StyleSheet.create({
         height: spacing.lg,
     },
     infoBox: {
-        backgroundColor: colors.primaryContainer,
         padding: spacing.md,
         borderRadius: layout.borderRadius.md,
         marginTop: spacing.xl,
@@ -165,14 +166,12 @@ const styles = StyleSheet.create({
     infoText: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.bodyMedium,
-        color: colors.onPrimaryContainer,
     },
     actions: {
         flexDirection: 'row',
         gap: spacing.md,
         paddingTop: spacing.lg,
         borderTopWidth: 1,
-        borderTopColor: colors.outlineVariant,
     },
     cancelButton: {
         flex: 1,

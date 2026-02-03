@@ -5,7 +5,7 @@ import { MedicationsStack } from './MedicationsStack';
 import { LabsStack } from './LabsStack';
 import { StatsScreen } from '@app/screens/StatsScreen';
 import { SettingsScreen } from '@app/screens/SettingsScreen';
-import { colors, spacing, typography } from '@app/theme';
+import { spacing, typography, useTheme } from '@app/theme';
 
 export type AppTabParamList = {
     Home: undefined;
@@ -18,7 +18,8 @@ export type AppTabParamList = {
 const Tab = createBottomTabNavigator<AppTabParamList>();
 
 // Simple icon component using emoji
-function TabIcon({ name, focused }: { name: string; focused: boolean }) {
+function TabIcon({ name, focused, activeColor }: { name: string; focused: boolean; activeColor: string }) {
+    const { colors } = useTheme();
     const icons: Record<string, string> = {
         Home: '🏠',
         Meds: '💊',
@@ -28,24 +29,35 @@ function TabIcon({ name, focused }: { name: string; focused: boolean }) {
     };
 
     return (
-        <View style={[styles.iconContainer, focused && styles.iconContainerActive]}>
+        <View style={[
+            styles.iconContainer, 
+            focused && [styles.iconContainerActive, { backgroundColor: colors.primaryContainer }]
+        ]}>
             <Text style={styles.icon}>{icons[name] || '•'}</Text>
         </View>
     );
 }
 
 export function AppNavigator() {
+    const { colors, isDark } = useTheme();
+
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { backgroundColor: colors.background }]}>
             <Tab.Navigator
                 screenOptions={({ route }) => ({
                     headerShown: false,
-                    tabBarStyle: styles.tabBar,
-                    tabBarActiveTintColor: colors.primary,
-                    tabBarInactiveTintColor: colors.textSecondary,
+                    tabBarStyle: [
+                        styles.tabBar,
+                        { 
+                            backgroundColor: colors.tabBar,
+                        },
+                        isDark && styles.tabBarDark,
+                    ],
+                    tabBarActiveTintColor: colors.tabActive,
+                    tabBarInactiveTintColor: colors.tabInactive,
                     tabBarLabelStyle: styles.tabLabel,
                     tabBarIcon: ({ focused }) => (
-                        <TabIcon name={route.name} focused={focused} />
+                        <TabIcon name={route.name} focused={focused} activeColor={colors.primaryContainer} />
                     ),
                 })}
             >
@@ -82,10 +94,8 @@ export function AppNavigator() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: colors.background,
     },
     tabBar: {
-        backgroundColor: colors.surface,
         borderTopWidth: 0,
         height: Platform.OS === 'ios' ? 88 : 64,
         paddingTop: spacing.xs,
@@ -104,6 +114,13 @@ const styles = StyleSheet.create({
             } as any,
         }),
     },
+    tabBarDark: {
+        ...Platform.select({
+            web: {
+                boxShadow: '0px -2px 8px rgba(0,0,0,0.2)',
+            } as any,
+        }),
+    },
     tabLabel: {
         fontFamily: typography.fontFamily.medium,
         fontSize: typography.size.labelSmall,
@@ -118,7 +135,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     iconContainerActive: {
-        backgroundColor: colors.primaryContainer,
+        // backgroundColor set dynamically
     },
     icon: {
         fontSize: 20,

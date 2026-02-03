@@ -1,6 +1,9 @@
-import React from 'react';
+/**
+ * LabResultListItem - Material Design 3
+ * Supports dark mode via ThemeContext
+ */
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
-import { colors, spacing, typography, layout } from '@app/theme';
+import { spacing, typography, layout, useTheme } from '@app/theme';
 
 export interface LabResult {
     id: string;
@@ -17,31 +20,40 @@ interface LabResultListItemProps {
 }
 
 export function LabResultListItem({ labResult, onPress }: LabResultListItemProps) {
+    const { colors, isDark } = useTheme();
     const hasAbnormal = labResult.abnormalCount > 0;
 
     return (
         <TouchableOpacity
-            style={styles.container}
+            style={[
+                styles.container, 
+                { backgroundColor: colors.surface },
+                isDark && styles.containerDark
+            ]}
             onPress={onPress}
             activeOpacity={0.7}
         >
             <View style={styles.iconContainer}>
-                <View style={[styles.icon, hasAbnormal && styles.iconWarning]}>
+                <View style={[
+                    styles.icon, 
+                    { backgroundColor: colors.info + '20' },
+                    hasAbnormal && { backgroundColor: colors.warning + '20' }
+                ]}>
                     <Text style={styles.iconText}>🧪</Text>
                 </View>
             </View>
 
             <View style={styles.content}>
-                <Text style={styles.labName} numberOfLines={1}>{labResult.labName}</Text>
-                <Text style={styles.provider}>{labResult.provider}</Text>
-                <Text style={styles.date}>{labResult.date}</Text>
+                <Text style={[styles.labName, { color: colors.text }]} numberOfLines={1}>{labResult.labName}</Text>
+                <Text style={[styles.provider, { color: colors.textSecondary }]}>{labResult.provider}</Text>
+                <Text style={[styles.date, { color: colors.textMuted }]}>{labResult.date}</Text>
             </View>
 
             <View style={styles.stats}>
-                <Text style={styles.biomarkerCount}>{labResult.biomarkerCount} markers</Text>
+                <Text style={[styles.biomarkerCount, { color: colors.textSecondary }]}>{labResult.biomarkerCount} markers</Text>
                 {hasAbnormal && (
-                    <View style={styles.abnormalBadge}>
-                        <Text style={styles.abnormalText}>{labResult.abnormalCount} abnormal</Text>
+                    <View style={[styles.abnormalBadge, { backgroundColor: colors.warning + '20' }]}>
+                        <Text style={[styles.abnormalText, { color: colors.warning }]}>{labResult.abnormalCount} abnormal</Text>
                     </View>
                 )}
             </View>
@@ -53,7 +65,6 @@ const styles = StyleSheet.create({
     container: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: colors.surface,
         borderRadius: layout.borderRadius.lg,
         padding: spacing.md,
         marginBottom: spacing.sm,
@@ -72,6 +83,13 @@ const styles = StyleSheet.create({
             } as any,
         }),
     },
+    containerDark: {
+        ...Platform.select({
+            web: {
+                boxShadow: '0px 1px 4px rgba(0, 0, 0, 0.3)',
+            } as any,
+        }),
+    },
     iconContainer: {
         marginRight: spacing.md,
     },
@@ -79,12 +97,8 @@ const styles = StyleSheet.create({
         width: 44,
         height: 44,
         borderRadius: layout.borderRadius.md,
-        backgroundColor: colors.info + '20',
         justifyContent: 'center',
         alignItems: 'center',
-    },
-    iconWarning: {
-        backgroundColor: colors.warning + '20',
     },
     iconText: {
         fontSize: 20,
@@ -95,18 +109,15 @@ const styles = StyleSheet.create({
     labName: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.md,
-        color: colors.text,
         marginBottom: 2,
     },
     provider: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.sm,
-        color: colors.textSecondary,
     },
     date: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.xs,
-        color: colors.textMuted,
         marginTop: 2,
     },
     stats: {
@@ -115,11 +126,9 @@ const styles = StyleSheet.create({
     biomarkerCount: {
         fontFamily: typography.fontFamily.regular,
         fontSize: typography.size.sm,
-        color: colors.textSecondary,
     },
     abnormalBadge: {
         marginTop: spacing.xs,
-        backgroundColor: colors.warning + '20',
         paddingHorizontal: spacing.sm,
         paddingVertical: 2,
         borderRadius: layout.borderRadius.sm,
@@ -127,6 +136,5 @@ const styles = StyleSheet.create({
     abnormalText: {
         fontFamily: typography.fontFamily.bold,
         fontSize: typography.size.xs,
-        color: colors.warning,
     },
 });
