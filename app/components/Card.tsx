@@ -1,27 +1,24 @@
-import React from 'react';
+/**
+ * Material Design 3 Card
+ * Elevated, Filled, or Outlined variants with proper shadows
+ */
 import { View, StyleSheet, StyleProp, ViewStyle, Platform } from 'react-native';
 import { colors, spacing, layout } from '@app/theme';
 
 interface CardProps {
     children: React.ReactNode;
+    variant?: 'elevated' | 'filled' | 'outlined';
     style?: StyleProp<ViewStyle>;
-    variant?: 'elevated' | 'outlined' | 'flat';
-    padding?: keyof typeof spacing;
 }
 
-export function Card({
-    children,
-    style,
-    variant = 'elevated',
-    padding = 'md'
-}: CardProps) {
+export function Card({ children, variant = 'elevated', style }: CardProps) {
+    const variantStyle =
+        variant === 'elevated' ? styles.elevated :
+            variant === 'outlined' ? styles.outlined :
+                styles.filled;
+
     return (
-        <View style={[
-            styles.base,
-            styles[variant],
-            { padding: spacing[padding] },
-            style
-        ]}>
+        <View style={[styles.base, variantStyle, style]}>
             {children}
         </View>
     );
@@ -29,31 +26,38 @@ export function Card({
 
 const styles = StyleSheet.create({
     base: {
-        backgroundColor: colors.surface,
-        borderRadius: layout.borderRadius.lg,
+        borderRadius: layout.borderRadius.card,
+        padding: spacing.lg,
     },
+
+    // Elevated Card (default)
     elevated: {
+        backgroundColor: colors.surface,
         ...Platform.select({
             ios: {
                 shadowColor: '#000',
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.1,
-                shadowRadius: 8,
+                shadowOffset: { width: 0, height: 1 },
+                shadowOpacity: 0.08,
+                shadowRadius: 4,
             },
             android: {
-                elevation: 3,
+                elevation: 2,
             },
             web: {
-                boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.1)',
+                boxShadow: '0px 1px 2px rgba(0,0,0,0.1), 0px 1px 3px rgba(0,0,0,0.08)',
             } as any,
         }),
     },
-    outlined: {
-        borderWidth: 1,
-        borderColor: colors.border,
-        backgroundColor: 'transparent',
+
+    // Filled Card
+    filled: {
+        backgroundColor: colors.surfaceContainerHigh,
     },
-    flat: {
+
+    // Outlined Card
+    outlined: {
         backgroundColor: colors.surface,
+        borderWidth: 1,
+        borderColor: colors.outlineVariant,
     },
 });

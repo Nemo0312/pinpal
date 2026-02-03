@@ -1,11 +1,14 @@
-import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, StyleProp, ViewStyle, TextStyle } from 'react-native';
+/**
+ * Material Design 3 Button
+ * Pill-shaped, elevated, with ripple-like press effect
+ */
+import { TouchableOpacity, Text, StyleSheet, ActivityIndicator, StyleProp, ViewStyle, TextStyle, Platform } from 'react-native';
 import { colors, spacing, layout, typography } from '@app/theme';
 
-interface ButtonProps {
+export interface ButtonProps {
     label: string;
     onPress: () => void;
-    variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive';
+    variant?: 'filled' | 'tonal' | 'outlined' | 'text' | 'elevated';
     size?: 'sm' | 'md' | 'lg';
     loading?: boolean;
     disabled?: boolean;
@@ -17,37 +20,71 @@ interface ButtonProps {
 export function Button({
     label,
     onPress,
-    variant = 'primary',
+    variant = 'filled',
     size = 'md',
     loading = false,
     disabled = false,
     style,
     textStyle,
 }: ButtonProps) {
-    const baseStyle = styles.base;
-    const variantStyle = styles[variant];
-    const sizeStyle = styles[`size_${size}` as keyof typeof styles];
+    const getVariantStyles = () => {
+        switch (variant) {
+            case 'filled':
+                return {
+                    container: styles.filled,
+                    text: styles.filledText,
+                };
+            case 'tonal':
+                return {
+                    container: styles.tonal,
+                    text: styles.tonalText,
+                };
+            case 'outlined':
+                return {
+                    container: styles.outlined,
+                    text: styles.outlinedText,
+                };
+            case 'text':
+                return {
+                    container: styles.textVariant,
+                    text: styles.textVariantText,
+                };
+            case 'elevated':
+                return {
+                    container: styles.elevated,
+                    text: styles.elevatedText,
+                };
+            default:
+                return {
+                    container: styles.filled,
+                    text: styles.filledText,
+                };
+        }
+    };
 
-    const textVariantStyle = styles[`text_${variant}` as keyof typeof styles];
-    const textSizeStyle = styles[`textSize_${size}` as keyof typeof styles];
+    const variantStyles = getVariantStyles();
+    const sizeStyle = styles[`size_${size}` as keyof typeof styles];
 
     return (
         <TouchableOpacity
             style={[
-                baseStyle,
-                variantStyle,
+                styles.base,
+                variantStyles.container,
                 sizeStyle,
                 disabled && styles.disabled,
-                style
+                style,
             ]}
             onPress={onPress}
             disabled={disabled || loading}
-            activeOpacity={0.7}
+            activeOpacity={0.8}
         >
             {loading ? (
-                <ActivityIndicator color={variant === 'outline' || variant === 'ghost' ? colors.primary : '#fff'} />
+                <ActivityIndicator
+                    color={variant === 'filled' ? colors.onPrimary : colors.primary}
+                    size="small"
+                />
             ) : (
-                <Text style={[styles.textBase, textVariantStyle, textSizeStyle, textStyle]}>
+                <Text style={[styles.textBase, variantStyles.text, textStyle]}>
                     {label}
                 </Text>
             )}
@@ -57,57 +94,94 @@ export function Button({
 
 const styles = StyleSheet.create({
     base: {
-        borderRadius: layout.borderRadius.md,
+        borderRadius: layout.borderRadius.button,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
+        gap: spacing.sm,
     },
     disabled: {
-        opacity: 0.5,
+        opacity: 0.38, // Material disabled opacity
     },
-    // Variants
-    primary: {
+
+    // Filled (Primary)
+    filled: {
         backgroundColor: colors.primary,
     },
-    secondary: {
-        backgroundColor: colors.secondary,
+    filledText: {
+        color: colors.onPrimary,
     },
-    outline: {
+
+    // Tonal (Filled Tonal)
+    tonal: {
+        backgroundColor: colors.primaryContainer,
+    },
+    tonalText: {
+        color: colors.onPrimaryContainer,
+    },
+
+    // Outlined
+    outlined: {
         backgroundColor: 'transparent',
         borderWidth: 1,
-        borderColor: colors.primary,
+        borderColor: colors.outline,
     },
-    ghost: {
+    outlinedText: {
+        color: colors.primary,
+    },
+
+    // Text
+    textVariant: {
         backgroundColor: 'transparent',
     },
-    destructive: {
-        backgroundColor: colors.error,
+    textVariantText: {
+        color: colors.primary,
     },
+
+    // Elevated
+    elevated: {
+        backgroundColor: colors.surface,
+        ...Platform.select({
+            ios: {
+                shadowColor: colors.shadow,
+                shadowOffset: { width: 0, height: 1 },
+                shadowOpacity: 0.2,
+                shadowRadius: 3,
+            },
+            android: {
+                elevation: 2,
+            },
+            web: {
+                boxShadow: '0px 1px 3px rgba(0,0,0,0.12), 0px 1px 2px rgba(0,0,0,0.14)',
+            } as any,
+        }),
+    },
+    elevatedText: {
+        color: colors.primary,
+    },
+
     // Sizes
     size_sm: {
-        paddingVertical: spacing.xs,
+        paddingVertical: spacing.sm,
         paddingHorizontal: spacing.md,
+        minHeight: 32,
     },
     size_md: {
-        paddingVertical: spacing.sm,
-        paddingHorizontal: spacing.lg,
-    },
-    size_lg: {
         paddingVertical: spacing.md,
         paddingHorizontal: spacing.xl,
+        minHeight: 40,
     },
-    // Text Styles
+    size_lg: {
+        paddingVertical: spacing.lg,
+        paddingHorizontal: spacing.xxl,
+        minHeight: 48,
+    },
+
+    // Text
     textBase: {
         fontFamily: typography.fontFamily.medium,
-        textAlign: 'center',
+        fontSize: typography.size.labelLarge,
+        fontWeight: typography.weight.medium,
+        letterSpacing: 0.1,
     },
-    text_primary: { color: '#ffffff' },
-    text_secondary: { color: '#ffffff' },
-    text_outline: { color: colors.primary },
-    text_ghost: { color: colors.primary },
-    text_destructive: { color: '#ffffff' },
-
-    textSize_sm: { fontSize: typography.size.sm },
-    textSize_md: { fontSize: typography.size.md },
-    textSize_lg: { fontSize: typography.size.lg },
 });

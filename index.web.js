@@ -27,7 +27,8 @@ if (Platform.OS === 'web') {
       width: 100%;
       display: flex;
       flex-direction: column;
-      overflow: hidden; /* Prevent double scrollbars */
+      overflow: hidden;
+      background-color: #f1f3f4; /* Light grey Google background */
     }
   `;
     document.head.appendChild(style);
