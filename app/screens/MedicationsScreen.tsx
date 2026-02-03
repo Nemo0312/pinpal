@@ -3,14 +3,20 @@
  */
 import { useState, useEffect, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, Platform, Alert } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Screen } from '../components/Screen';
 import { MedicationListItem } from '../components/medications';
 import { useMedicationStore, Medication } from '../state';
 import { colors, spacing, typography, layout } from '@app/theme';
+import { MedicationsStackParamList } from '../navigation/MedicationsStack';
 
 type FilterType = 'all' | 'active' | 'inactive';
 
+type NavigationProp = NativeStackNavigationProp<MedicationsStackParamList>;
+
 export function MedicationsScreen() {
+    const navigation = useNavigation<NavigationProp>();
     const [searchQuery, setSearchQuery] = useState('');
     const [filter, setFilter] = useState<FilterType>('all');
 
@@ -64,7 +70,12 @@ export function MedicationsScreen() {
             {/* Header */}
             <View style={styles.header}>
                 <Text style={styles.title}>Medications</Text>
-                <TouchableOpacity style={styles.addButton}>
+                <TouchableOpacity 
+                    style={styles.addButton}
+                    onPress={() => navigation.navigate('AddMedication')}
+                    accessibilityLabel="Add medication"
+                    accessibilityRole="button"
+                >
                     <Text style={styles.addButtonText}>+</Text>
                 </TouchableOpacity>
             </View>

@@ -3,12 +3,26 @@
  */
 import { useEffect, useMemo } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { CompositeNavigationProp } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Screen } from '../components/Screen';
 import { Card } from '../components/Card';
 import { useMedicationStore } from '../state';
 import { colors, spacing, typography, layout } from '@app/theme';
+import type { AppTabParamList } from '../navigation/AppNavigator';
+import type { MedicationsStackParamList } from '../navigation/MedicationsStack';
+
+// Navigation type for HomeScreen - can navigate to tab screens and nested stacks
+type HomeScreenNavigationProp = CompositeNavigationProp<
+    BottomTabNavigationProp<AppTabParamList, 'Home'>,
+    NativeStackNavigationProp<MedicationsStackParamList>
+>;
 
 export function HomeScreen() {
+    const navigation = useNavigation<HomeScreenNavigationProp>();
+    
     // Get raw state - don't call functions inside selectors
     const allMedications = useMedicationStore(s => s.medications);
     const doseRecords = useMedicationStore(s => s.doseRecords);
@@ -106,7 +120,19 @@ export function HomeScreen() {
             </Card>
 
             {/* FAB */}
-            <TouchableOpacity style={styles.fab}>
+            <TouchableOpacity 
+                style={styles.fab}
+                onPress={() => {
+                    // Navigate to Meds tab and then to AddMedication
+                    navigation.navigate('Meds');
+                    // Use a small timeout to ensure tab navigation completes first
+                    setTimeout(() => {
+                        navigation.navigate('AddMedication');
+                    }, 100);
+                }}
+                accessibilityLabel="Add medication"
+                accessibilityRole="button"
+            >
                 <Text style={styles.fabIcon}>+</Text>
             </TouchableOpacity>
         </Screen>

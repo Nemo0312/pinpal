@@ -1,13 +1,19 @@
 import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Screen } from '../components/Screen';
 import { LabResultListItem } from '../components/labs';
 import { useLabResultStore, LabResult } from '../state';
 import { colors, spacing, typography, layout } from '@app/theme';
+import { LabsStackParamList } from '../navigation/LabsStack';
 
 type SortType = 'date' | 'abnormal';
 
+type NavigationProp = NativeStackNavigationProp<LabsStackParamList>;
+
 export function LabResultsScreen() {
+    const navigation = useNavigation<NavigationProp>();
     const [sortBy, setSortBy] = useState<SortType>('date');
 
     // Use Zustand store (Rule 2.2)
@@ -48,7 +54,12 @@ export function LabResultsScreen() {
         <Screen scrollable={false} style={styles.screen}>
             <View style={styles.header}>
                 <Text style={styles.title}>Lab Results</Text>
-                <TouchableOpacity style={styles.addButton}>
+                <TouchableOpacity 
+                    style={styles.addButton}
+                    onPress={() => navigation.navigate('AddLabResult')}
+                    accessibilityLabel="Add lab result"
+                    accessibilityRole="button"
+                >
                     <Text style={styles.addButtonText}>+</Text>
                 </TouchableOpacity>
             </View>
