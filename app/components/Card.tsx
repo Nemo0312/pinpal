@@ -1,33 +1,110 @@
 /**
  * Material Design 3 Card
- * Elevated, Filled, or Outlined variants with proper shadows
+ * Elevated, Filled, or Outlined variants with optional press handling
  */
-import { View, StyleSheet, StyleProp, ViewStyle, Platform } from 'react-native';
+import { useRef, useCallback } from 'react';
+import { StyleSheet, StyleProp, ViewStyle, Platform, TouchableOpacity, Animated } from 'react-native';
 import { colors, spacing, layout } from '@app/theme';
+import { animations, createAnimatedValue } from '../utils/animations';
+import { useReducedMotion, useHaptics } from '../hooks';
 
 interface CardProps {
     children: React.ReactNode;
     variant?: 'elevated' | 'filled' | 'outlined';
     style?: StyleProp<ViewStyle>;
+    onPress?: () => void;
+    disabled?: boolean;
+    accessibilityLabel?: string;
+    accessibilityHint?: string;
 }
 
-export function Card({ children, variant = 'elevated', style }: CardProps) {
+export function Card({
+    children,
+    variant = 'elevated',
+    style,
+    onPress,
+    disabled = false,
+    accessibilityLabel,
+    accessibilityHint,
+}: CardProps) {
+    const reduceMotion = useReducedMotion();
+    const haptics = useHaptics();
+    const scaleAnim = useRef(createAnimatedValue(1)).current;
+
     const variantStyle =
         variant === 'elevated' ? styles.elevated :
             variant === 'outlined' ? styles.outlined :
                 styles.filled;
 
-    return (
-        <View style={[styles.base, variantStyle, style]}>
+    const handlePressIn = useCallback(() => {
+        if (reduceMotion) {
+            scaleAnim.setValue(0.98);
+            return;
+        }
+        animations.pressIn(scaleAnim, 0.98).start();
+    }, [scaleAnim, reduceMotion]);
+
+    const handlePressOut = useCallback(() => {
+        if (reduceMotion) {
+            scaleAnim.setValue(1);
+            return;
+        }
+        animations.pressOut(scaleAnim).start();
+    }, [scaleAnim, reduceMotion]);
+
+    const handlePress = useCallback(() => {
+        if (onPress && !disabled) {
+            haptics.light();
+            onPress();
+        }
+    }, [onPress, disabled, haptics]);
+
+    const content = (
+        <Animated.View
+            style={[
+                styles.base,
+                variantStyle,
+                disabled && styles.disabled,
+                style,
+                onPress && { transform: [{ scale: scaleAnim }] },
+            ]}
+        >
             {children}
-        </View>
+        </Animated.View>
     );
+
+    if (onPress) {
+        return (
+            <TouchableOpacity
+                onPress={handlePress}
+                onPressIn={handlePressIn}
+                onPressOut={handlePressOut}
+                disabled={disabled}
+                activeOpacity={1}
+                accessibilityLabel={accessibilityLabel}
+                accessibilityHint={accessibilityHint}
+                accessibilityRole="button"
+                accessible={true}
+                style={styles.touchable}
+            >
+                {content}
+            </TouchableOpacity>
+        );
+    }
+
+    return content;
 }
 
 const styles = StyleSheet.create({
+    touchable: {
+        minHeight: 44, // Accessibility: minimum touch target
+    },
     base: {
         borderRadius: layout.borderRadius.card,
         padding: spacing.lg,
+    },
+    disabled: {
+        opacity: 0.38,
     },
 
     // Elevated Card (default)

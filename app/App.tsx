@@ -36,7 +36,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#999797ff', // Light grey Google-style background
     alignItems: 'center',
     justifyContent: 'center',
-    height: '100vh',
+    ...Platform.select({
+      web: { height: '100vh' as any },
+      default: { height: '100%' },
+    }),
   },
   webPhoneFrame: {
     width: '100%',
