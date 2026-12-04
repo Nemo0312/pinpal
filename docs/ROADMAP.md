@@ -241,12 +241,12 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 
 ### Phase 7: Labs, vitality & level estimates
 
-- [ ] Lab and biomarker entry, per-biomarker trend chart.
-- [ ] Daily sleep and energy log with charts.
-- [ ] Script to import the SteroidPlotter sheet into a versioned reference data file (careful with thousands separators such as `1,132`, `---`/`n/a` as missing, multi-line notes), plus quality-flag extraction and attribution.
-- [ ] Optional per-item estimate parameters (half-life, Tmax, bioavailability), filled from the reference list or entered by hand.
-- [ ] Pure estimation engine (superposition of doses, optional absorption) with unit tests against hand-calculated values.
-- [ ] Estimate graph: logged doses solid, projected regimen dashed, "Estimate" labelling, model and parameters shown, lab points on the same timeline.
+- [x] Lab and biomarker entry (26 built-in biomarkers, custom ones, the lab's printed ranges), per-biomarker history and trend chart.
+- [x] Daily sleep and energy log on Today (plus custom daily fields), charted on Progress.
+- [x] `npm run import:pk` imports the SteroidPlotter sheet (CSV export, RFC 4180 parsing, missing values kept empty) into `src/domain/reference/pkReference.json` with quality flags and attribution; 65 entries.
+- [x] Optional per-item estimate parameters (half-life, time to peak, bioavailability), copied from the reference list or entered by hand.
+- [x] Pure estimation engine: one compartment, Bateman absorption solved from Tmax (both branches), superposition; tested against hand calculations and the steady-state formula.
+- [x] Estimate graph: logged doses solid, schedule projection dashed, "Estimate" labels, model and parameters shown, lab dates marked on the time axis (one y-axis, no overlaid lab values).
 
 ### Phase 8: Planning, review & migration
 

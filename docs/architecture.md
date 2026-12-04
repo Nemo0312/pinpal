@@ -72,6 +72,11 @@ database layer trivial.
 - `ics.ts` — neutral calendar export (one event per date and time, stable UIDs).
 - `training.ts` — week dates, per-date overrides on top of the block's weekly patterns
   (`applyDayOverride`), exercise history from workout logs, set summaries and best sets.
+- `pkEstimate.ts` — level estimates: one-compartment model, first-order elimination, optional
+  first-order absorption with the rate solved from the time to peak, doses superposed. Output is an
+  amount in the dose unit, never a concentration.
+- `reference/pkReference.*` — the SteroidPlotter reference values (generated JSON, validated on
+  load). Regenerate with `npm run import:pk`; never edit the JSON by hand.
 - `nutrition.ts` — macro arithmetic (portions, kcal at 4/4/9 when not given), the day's planned
   meals (block meals plus per-date swaps), eaten totals from meal logs, and substitutions.
 - `foodSeeds.ts` — built-in foods from the user's substitutions reference (USDA values).

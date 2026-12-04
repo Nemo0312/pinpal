@@ -66,6 +66,18 @@ export const itemSchema = z
     kind: itemKindSchema,
     route: itemRouteSchema,
     strength: itemStrengthSchema.optional(),
+    /** Opt-in level estimate parameters, entered by hand or copied from the reference list. */
+    estimate: z
+      .object({
+        halfLifeDays: z.number().finite().positive().max(365),
+        /** Time to peak after a dose; enables the absorption phase. */
+        tmaxDays: z.number().finite().positive().max(120).optional(),
+        /** Fraction of a dose that reaches circulation, 0–1. */
+        bioavailability: z.number().finite().positive().max(1).optional(),
+        /** The reference entry the values were copied from, if any. */
+        referenceId: z.string().max(120).optional(),
+      })
+      .optional(),
     notes: notesSchema,
   })
   .refine((item) => item.route !== 'injection' || !item.strength || item.strength.per === 'mL', {

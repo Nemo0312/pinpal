@@ -14,7 +14,8 @@
     "typecheck": "tsc -b",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "import:pk": "node scripts/import-pk-reference.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",

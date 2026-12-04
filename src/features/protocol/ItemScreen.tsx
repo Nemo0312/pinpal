@@ -33,6 +33,7 @@ import {
 import { ItemDialog } from './ItemDialog';
 import { LogDoseDialog } from './LogDoseDialog';
 import { RegimenDialog } from './RegimenDialog';
+import { EstimateSection } from './EstimateSection';
 import { StockSection } from './StockSection';
 import { useEffectiveDoseLogs, useNameLookup } from './usePlanContext';
 
@@ -263,6 +264,8 @@ export function ItemScreen(): React.JSX.Element {
         </section>
 
         <StockSection item={item} />
+
+        <EstimateSection item={item} />
 
         <section aria-labelledby="history-heading" className="grid gap-3">
           <h2 id="history-heading" className="font-medium">

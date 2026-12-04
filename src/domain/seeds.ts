@@ -1,5 +1,5 @@
 // Built-in library entries created with a new vault. Users can add custom ones alongside.
-import type { BlockType, DayType, Exercise } from './library';
+import type { Biomarker, BlockType, DayType, Exercise } from './library';
 
 type Category = BlockType['category'];
 
@@ -129,4 +129,48 @@ export function builtInExercises(now: string, newId: () => string): Exercise[] {
       updatedAt: now,
     });
   return [...STRENGTH.map(make('strength')), ...CARDIO.map(make('cardio'))];
+}
+
+/**
+ * Common lab markers with typical US units. No reference ranges: those differ between labs and
+ * are copied from each report when results are entered.
+ */
+const BIOMARKERS: ReadonlyArray<[name: string, unit: string]> = [
+  ['Total testosterone', 'ng/dL'],
+  ['Free testosterone', 'pg/mL'],
+  ['Estradiol (E2)', 'pg/mL'],
+  ['SHBG', 'nmol/L'],
+  ['LH', 'mIU/mL'],
+  ['FSH', 'mIU/mL'],
+  ['Prolactin', 'ng/mL'],
+  ['IGF-1', 'ng/mL'],
+  ['TSH', 'mIU/L'],
+  ['Free T4', 'ng/dL'],
+  ['Hematocrit', '%'],
+  ['Hemoglobin', 'g/dL'],
+  ['Red blood cells', 'M/uL'],
+  ['Platelets', 'K/uL'],
+  ['ALT', 'U/L'],
+  ['AST', 'U/L'],
+  ['Creatinine', 'mg/dL'],
+  ['eGFR', 'mL/min/1.73m2'],
+  ['Total cholesterol', 'mg/dL'],
+  ['HDL', 'mg/dL'],
+  ['LDL', 'mg/dL'],
+  ['Triglycerides', 'mg/dL'],
+  ['Fasting glucose', 'mg/dL'],
+  ['HbA1c', '%'],
+  ['PSA', 'ng/mL'],
+  ['Vitamin D (25-OH)', 'ng/mL'],
+];
+
+export function builtInBiomarkers(now: string, newId: () => string): Biomarker[] {
+  return BIOMARKERS.map(([name, unit]) => ({
+    id: newId(),
+    name,
+    unit,
+    isCustom: false,
+    createdAt: now,
+    updatedAt: now,
+  }));
 }

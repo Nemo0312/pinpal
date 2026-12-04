@@ -74,6 +74,12 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
           }),
         },
         {
+          path: 'progress/biomarkers/:biomarkerId',
+          lazy: async () => ({
+            Component: (await import('@/features/labs/BiomarkerScreen')).BiomarkerScreen,
+          }),
+        },
+        {
           path: 'more',
           lazy: async () => ({
             Component: (await import('@/features/more/MoreScreen')).MoreScreen,

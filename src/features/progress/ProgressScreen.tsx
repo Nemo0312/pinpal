@@ -24,26 +24,26 @@ import {
 } from '@/components/ui/select';
 import {
   checkInSeries,
+  dailySeries,
   convertMass,
   formatNumber,
   seriesChange,
   type CheckIn,
   type CheckInMetric,
+  type DailyMetric,
   type TrackingField,
 } from '@/domain';
 import { errorMessage } from '@/lib/errors';
 import { appStore, selectSettings, useAppStore } from '@/store';
 import { useCollection } from '@/store/hooks';
+import { LabsSection } from '@/features/labs/LabsSection';
 import { CheckInDialog } from './CheckInDialog';
 import { AddPhotosDialog, CompareDialog, PhotoGallery } from './photos';
 import { TrendChart } from './TrendChart';
 
-interface MetricOption {
-  key: string;
-  label: string;
-  unit: string;
-  metric: CheckInMetric;
-}
+type MetricOption = { key: string; label: string; unit: string } & (
+  { source: 'checkIn'; metric: CheckInMetric } | { source: 'daily'; metric: DailyMetric }
+);
 
 function formatFieldValue(field: TrackingField, value: CheckIn['customValues'][string]): string {
   if (typeof value === 'boolean') {
@@ -138,7 +138,16 @@ export function ProgressScreen(): React.JSX.Element {
   const massUnit = useAppStore((s) => selectSettings(s).massUnit);
   const checkIns = useCollection('checkIns');
   const photos = useCollection('photos');
-  const fields = useCollection('trackingFields').filter((f) => f.scope === 'checkIn');
+  const trackingFields = useCollection('trackingFields');
+  const dailyLogs = useCollection('dailyLogs');
+  const fields = useMemo(
+    () => trackingFields.filter((f) => f.scope === 'checkIn'),
+    [trackingFields],
+  );
+  const dailyFields = useMemo(
+    () => trackingFields.filter((f) => f.scope === 'daily' && !f.archivedAt),
+    [trackingFields],
+  );
 
   const metrics: MetricOption[] = useMemo(
     () => [
@@ -146,26 +155,67 @@ export function ProgressScreen(): React.JSX.Element {
         key: 'weight',
         label: 'Weight',
         unit: massUnit,
+        source: 'checkIn',
         metric: { kind: 'weight', unit: massUnit },
       },
-      { key: 'bodyFat', label: 'Body fat', unit: '%', metric: { kind: 'bodyFat' } },
+      {
+        key: 'bodyFat',
+        label: 'Body fat',
+        unit: '%',
+        source: 'checkIn',
+        metric: { kind: 'bodyFat' },
+      },
       ...fields
         .filter((f) => f.valueType === 'number' || f.valueType === 'scale')
-        .map((f) => ({
+        .map((f): MetricOption => ({
           key: f.id,
           label: f.name,
           unit:
             f.valueType === 'number'
               ? (f.unit ?? '')
               : `of ${f.valueType === 'scale' ? f.max : ''}`,
-          metric: { kind: 'field', fieldId: f.id } as const,
+          source: 'checkIn',
+          metric: { kind: 'field', fieldId: f.id },
+        })),
+      {
+        key: 'sleepHours',
+        label: 'Sleep',
+        unit: 'h',
+        source: 'daily',
+        metric: { kind: 'sleepHours' },
+      },
+      {
+        key: 'sleepQuality',
+        label: 'Sleep quality',
+        unit: 'of 5',
+        source: 'daily',
+        metric: { kind: 'sleepQuality' },
+      },
+      { key: 'energy', label: 'Energy', unit: 'of 5', source: 'daily', metric: { kind: 'energy' } },
+      ...dailyFields
+        .filter((f) => f.valueType === 'number' || f.valueType === 'scale')
+        .map((f): MetricOption => ({
+          key: f.id,
+          label: f.name,
+          unit:
+            f.valueType === 'number'
+              ? (f.unit ?? '')
+              : `of ${f.valueType === 'scale' ? f.max : ''}`,
+          source: 'daily',
+          metric: { kind: 'dailyField', fieldId: f.id },
         })),
     ],
-    [fields, massUnit],
+    [fields, dailyFields, massUnit],
   );
   const [metricKey, setMetricKey] = useState('weight');
   const selected = metrics.find((m) => m.key === metricKey) ?? metrics[0]!;
-  const points = useMemo(() => checkInSeries(checkIns, selected.metric), [checkIns, selected]);
+  const points = useMemo(
+    () =>
+      selected.source === 'checkIn'
+        ? checkInSeries(checkIns, selected.metric)
+        : dailySeries(dailyLogs, selected.metric),
+    [checkIns, dailyLogs, selected],
+  );
   const change = seriesChange(points);
   const sorted = useMemo(
     () => checkIns.toSorted((a, b) => b.date.localeCompare(a.date)),
@@ -247,6 +297,8 @@ export function ProgressScreen(): React.JSX.Element {
             </ul>
           )}
         </section>
+
+        <LabsSection />
 
         <section aria-labelledby="photos-heading" className="grid gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">

@@ -41,6 +41,7 @@ npm run typecheck      # tsc -b
 npm test               # Vitest unit tests (jsdom)
 npm test -- src/domain # a subset
 npm run e2e            # Playwright (builds and serves on :4173)
+npm run import:pk      # re-import the SteroidPlotter PK reference sheet
 ```
 
 ## Stack

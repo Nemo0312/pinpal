@@ -41,6 +41,7 @@ import { useCollection } from '@/store/hooks';
 import { MacroTable } from '@/features/nutrition/MacroTable';
 import { targetTotals } from '@/features/nutrition/macros';
 import { useDayNutrition } from '@/features/nutrition/useDayNutrition';
+import { DailyLogCard } from './DailyLogCard';
 import { DoseRow, type DoseRowData } from './DoseRow';
 import { MealRow } from './MealRow';
 import { buildTimeline } from './timeline';
@@ -331,6 +332,10 @@ export function TodayScreen(): React.JSX.Element {
           )}
         </div>
       )}
+
+      <div className="mt-8">
+        <DailyLogCard date={today} />
+      </div>
     </>
   );
 }

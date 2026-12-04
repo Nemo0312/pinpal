@@ -1,6 +1,6 @@
 // Turning check-ins into chart series. Data only: no targets, ranges or judgements.
 import type { MassUnit } from './common';
-import type { CheckIn } from './logs';
+import type { BiomarkerResult, CheckIn, DailyLog, LabEvent } from './logs';
 import { convertMass } from './units';
 
 export type CheckInMetric =
@@ -65,4 +65,65 @@ export function seriesChange(
     return undefined;
   }
   return { from, to, delta: to.value - from.value };
+}
+
+// --- Daily log ------------------------------------------------------------------
+
+export type DailyMetric =
+  | { kind: 'sleepHours' }
+  | { kind: 'sleepQuality' }
+  | { kind: 'energy' }
+  | { kind: 'dailyField'; fieldId: string };
+
+export function dailySeries(logs: readonly DailyLog[], metric: DailyMetric): SeriesPoint[] {
+  return logs
+    .flatMap((log) => {
+      let value: unknown;
+      switch (metric.kind) {
+        case 'sleepHours':
+          value = log.sleepHours;
+          break;
+        case 'sleepQuality':
+          value = log.sleepQuality;
+          break;
+        case 'energy':
+          value = log.energy;
+          break;
+        case 'dailyField':
+          value = log.customValues[metric.fieldId];
+          break;
+      }
+      return typeof value === 'number' ? [{ date: log.date, value }] : [];
+    })
+    .toSorted((a, b) => a.date.localeCompare(b.date));
+}
+
+// --- Labs -----------------------------------------------------------------------
+
+export interface BiomarkerPoint extends SeriesPoint {
+  result: BiomarkerResult;
+  lab: LabEvent;
+}
+
+/**
+ * A biomarker's results over time, oldest first. Only results in the most recent result's unit
+ * are charted together; the rest are counted so the screen can say so.
+ */
+export function biomarkerSeries(
+  results: readonly BiomarkerResult[],
+  labs: readonly LabEvent[],
+  biomarkerId: string,
+): { unit?: string; points: BiomarkerPoint[]; otherUnits: number } {
+  const labById = new Map(labs.map((l) => [l.id, l]));
+  const all = results
+    .flatMap((result) => {
+      const lab = labById.get(result.labEventId);
+      return result.biomarkerId === biomarkerId && lab
+        ? [{ date: lab.date, value: result.value, result, lab }]
+        : [];
+    })
+    .toSorted((a, b) => a.date.localeCompare(b.date));
+  const unit = all.at(-1)?.result.unit;
+  const points = all.filter((p) => p.result.unit === unit);
+  return { ...(unit ? { unit } : {}), points, otherUnits: all.length - points.length };
 }

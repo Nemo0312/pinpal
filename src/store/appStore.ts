@@ -15,6 +15,7 @@ import {
 import type { AppDatabase } from '@/db/database';
 import { EncryptedRepository, type LoadIssue } from '@/db/repository';
 import {
+  builtInBiomarkers,
   builtInBlockTypes,
   builtInDayTypes,
   builtInExercises,
@@ -141,6 +142,16 @@ export function createAppStore(db: AppDatabase, options: AppStoreOptions = {}): 
       for (const food of builtInFoods(stamp, newId)) {
         if (!existingFoods.has(food.name.toLowerCase())) {
           data.foods[food.id] = await repo.put('foods', food);
+        }
+      }
+      const existingBiomarkers = new Set(
+        Object.values(data.biomarkers)
+          .filter((b) => !b.isCustom)
+          .map((b) => b.name.toLowerCase()),
+      );
+      for (const biomarker of builtInBiomarkers(stamp, newId)) {
+        if (!existingBiomarkers.has(biomarker.name.toLowerCase())) {
+          data.biomarkers[biomarker.id] = await repo.put('biomarkers', biomarker);
         }
       }
     }
