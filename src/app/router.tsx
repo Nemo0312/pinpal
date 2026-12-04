@@ -1,0 +1,88 @@
+// Screens load on demand so the lock screen stays light.
+import { createBrowserRouter, Navigate } from 'react-router';
+import { AppShell } from './AppShell';
+
+type Route = Parameters<typeof createBrowserRouter>[0][number];
+
+function comingSoon(path: string, title: string, phase: number, summary: string): Route {
+  return {
+    path,
+    lazy: async () => {
+      const { ComingSoon } = await import('@/features/placeholder/ComingSoon');
+      return { element: <ComingSoon title={title} phase={phase} summary={summary} /> };
+    },
+  };
+}
+
+export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
+  return createBrowserRouter([
+    {
+      element: <AppShell />,
+      children: [
+        {
+          index: true,
+          lazy: async () => ({
+            Component: (await import('@/features/today/TodayScreen')).TodayScreen,
+          }),
+        },
+        comingSoon(
+          'protocol',
+          'Protocol',
+          2,
+          'Compounds, medications and supplements, with regimens, dose logging and stock.',
+        ),
+        comingSoon(
+          'training',
+          'Training',
+          4,
+          'Workout templates, set logging, history and cardio.',
+        ),
+        comingSoon(
+          'nutrition',
+          'Nutrition',
+          5,
+          'Foods, meals, macro targets and the substitution calculator.',
+        ),
+        comingSoon('progress', 'Progress', 3, 'Check-ins, progress photos and weight trends.'),
+        {
+          path: 'more',
+          lazy: async () => ({
+            Component: (await import('@/features/more/MoreScreen')).MoreScreen,
+          }),
+        },
+        {
+          path: 'more/plans',
+          lazy: async () => ({
+            Component: (await import('@/features/plans/PlanBlocksScreen')).PlanBlocksScreen,
+          }),
+        },
+        {
+          path: 'more/tracking-fields',
+          lazy: async () => ({
+            Component: (await import('@/features/tracking/TrackingFieldsScreen'))
+              .TrackingFieldsScreen,
+          }),
+        },
+        {
+          path: 'more/backup',
+          lazy: async () => ({
+            Component: (await import('@/features/backup/BackupScreen')).BackupScreen,
+          }),
+        },
+        {
+          path: 'more/settings',
+          lazy: async () => ({
+            Component: (await import('@/features/settings/SettingsScreen')).SettingsScreen,
+          }),
+        },
+        {
+          path: 'more/about',
+          lazy: async () => ({
+            Component: (await import('@/features/about/AboutScreen')).AboutScreen,
+          }),
+        },
+        { path: '*', element: <Navigate to="/" replace /> },
+      ],
+    },
+  ]);
+}

@@ -10,7 +10,8 @@
         "allowConstantExport": true
       }
     ],
-    "typescript/no-explicit-any": "error"
+    "typescript/no-explicit-any": "error",
+    "vitest/require-to-throw-message": "off"
   },
   "overrides": [
     {

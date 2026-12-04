@@ -187,16 +187,16 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 
 ### Phase 1: Foundation
 
-- [ ] Crypto module: key derivation from the passphrase, AES-GCM encrypt/decrypt, tests.
-- [ ] Dexie database storing encrypted blobs, with schema versioning.
-- [ ] In-memory Zustand store: load and decrypt on unlock, encrypt and save on every write.
-- [ ] Screens: first-run passphrase setup, unlock, auto-lock.
-- [ ] Encrypted backup export/import with a round-trip test, plus the backup reminder.
-- [ ] PWA manifest and service worker, persistent-storage request, offline check.
-- [ ] App shell: navigation (Today, Protocol, Training, Nutrition, Progress, More), settings and units.
-- [ ] Reusable picker component with "Add custom…" built in, used by every library.
-- [ ] Plan blocks: start date + user-chosen length, extend or end early.
-- [ ] Custom tracking fields: definition editor (name, unit, type) and rendering in forms, charts and exports.
+- [x] Crypto module: key derivation from the passphrase, AES-GCM encrypt/decrypt, tests.
+- [x] Dexie database storing encrypted blobs, with schema versioning.
+- [x] In-memory Zustand store: load and decrypt on unlock, encrypt and save on every write.
+- [x] Screens: first-run passphrase setup, unlock, auto-lock.
+- [x] Encrypted backup export/import with a round-trip test, plus the backup reminder.
+- [x] PWA manifest and service worker, persistent-storage request, offline check.
+- [x] App shell: navigation (Today, Protocol, Training, Nutrition, Progress, More), settings and units.
+- [x] Reusable picker component with "Add custom…" built in (`LibraryPicker`), ready for every library from Phase 2 on.
+- [x] Plan blocks: start date + user-chosen length, extend or end early.
+- [x] Custom tracking fields: definition editor (name, unit, type) and form rendering (`TrackingFieldInput`). Charts and exports pick them up when those are built (Phases 3, 7 and 9).
 
 ### Phase 2: Protocol + Today (MVP: replaces the old PinPal core)
 

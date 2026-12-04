@@ -1,0 +1,27 @@
+import { expect, type Page } from '@playwright/test';
+
+export const PASSPHRASE = 'correct horse battery staple';
+
+export async function createVault(page: Page, passphrase = PASSPHRASE): Promise<void> {
+  await page.goto('/');
+  await expect(page.getByText('Create your passphrase')).toBeVisible();
+  await page.getByLabel('Passphrase', { exact: true }).fill(passphrase);
+  await page.getByLabel('Confirm passphrase').fill(passphrase);
+  await page.getByLabel(/I understand/).check();
+  await page.getByRole('button', { name: 'Create and open' }).click();
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+}
+
+export async function unlock(page: Page, passphrase = PASSPHRASE): Promise<void> {
+  await page.getByLabel('Passphrase').fill(passphrase);
+  await page.getByRole('button', { name: 'Unlock' }).click();
+}
+
+export async function createPlanBlock(page: Page, name: string): Promise<void> {
+  await page.getByRole('link', { name: 'More' }).click();
+  await page.getByRole('link', { name: /Plan blocks/ }).click();
+  await page.getByRole('button', { name: 'New block' }).click();
+  await page.getByLabel('Name').fill(name);
+  await page.getByRole('button', { name: 'Create block' }).click();
+  await expect(page.getByText(name, { exact: true })).toBeVisible();
+}

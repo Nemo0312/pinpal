@@ -14,10 +14,25 @@ store/ (Zustand)  ◄── decrypted, in-memory copy of all data after unlock
    ▼
 db/ (Dexie → IndexedDB)  ◄── stores only { id, encrypted blob } per record
    ▲
-crypto/ (Web Crypto)  ◄── passphrase → key (PBKDF2), AES-GCM per record
+crypto/ (Web Crypto)  ◄── passphrase → KEK (PBKDF2) → unwraps the data key → AES-GCM per record
 
 domain/  ◄── Zod schemas + pure functions, used by every layer above
 ```
+
+### Encryption
+
+- **Envelope encryption.** A random 256-bit AES-GCM data key (DEK) encrypts records. It is stored
+  only wrapped by a key-encryption key derived from the passphrase (PBKDF2-SHA256, 600,000
+  iterations, random salt; the parameters live in the vault metadata so they can be raised).
+  Changing the passphrase re-wraps the DEK; records are not re-encrypted.
+- **Non-extractable keys.** Once unlocked, the DEK is a non-extractable `CryptoKey` held in a
+  closure inside the store, never in inspectable state. Locking drops it and all decrypted data.
+- **Per-record AES-GCM** with a fresh 96-bit IV, and `collection:id` as additional authenticated
+  data, so ciphertext can't be swapped between records undetected.
+- **What stays readable in IndexedDB:** collection names, record ids and counts. Everything else,
+  including names, dates and doses, is ciphertext.
+- **Auto-lock** after the user-chosen idle time, also checked when the tab returns from the
+  background.
 
 ### Why everything is decrypted into memory
 
@@ -61,7 +76,10 @@ file (neutral event titles) so the user's calendar app does the reminding.
 
 ## Backups, export and sharing
 
-- **Backup:** encrypted file export/import, the only way to move devices or recover data.
+- **Backup:** a JSON file holding the wrapped data key and every encrypted row, copied as-is.
+  It opens only with the passphrase that was current when it was made. Restoring decrypts and
+  validates every record first, then replaces all local data in one transaction, and the app
+  unlocks with the backup's passphrase.
 - **Quick export:** PDF / CSV / JSON / Markdown / `.ics`, unencrypted, behind a warning.
 - **Email:** the Web Share API opens the device's mail app with the file attached; where that's
   unsupported, the file downloads and a `mailto:` draft opens.
