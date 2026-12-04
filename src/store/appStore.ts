@@ -18,6 +18,7 @@ import {
   builtInBlockTypes,
   builtInDayTypes,
   builtInExercises,
+  builtInFoods,
   createDefaultSettings,
   DEFAULT_OVERDUE_AFTER_MINUTES,
   SETTINGS_ID,
@@ -130,6 +131,16 @@ export function createAppStore(db: AppDatabase, options: AppStoreOptions = {}): 
       for (const exercise of builtInExercises(stamp, newId)) {
         if (!existing.has(exercise.name.toLowerCase())) {
           data.exercises[exercise.id] = await repo.put('exercises', exercise);
+        }
+      }
+      const existingFoods = new Set(
+        Object.values(data.foods)
+          .filter((f) => !f.isCustom)
+          .map((f) => f.name.toLowerCase()),
+      );
+      for (const food of builtInFoods(stamp, newId)) {
+        if (!existingFoods.has(food.name.toLowerCase())) {
+          data.foods[food.id] = await repo.put('foods', food);
         }
       }
     }

@@ -41,6 +41,7 @@ export type PlanBlock = z.infer<typeof planBlockSchema>;
 export const plannedMealSchema = z.object({
   /** Time block (from the day type's schedule template) the meal belongs to. */
   timeBlockId: idSchema,
+  /** The meal for this date instead of the block's usual one. */
   mealTemplateId: idSchema,
   /** Replaces the template's foods for this day only, e.g. a different fruit. */
   overrides: z.array(foodPortionSchema).min(1).optional(),

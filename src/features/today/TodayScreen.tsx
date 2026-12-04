@@ -38,7 +38,11 @@ import {
 import { useNow } from '@/lib/useToday';
 import { overdueAfterMinutes, selectSettings, useAppStore } from '@/store';
 import { useCollection } from '@/store/hooks';
+import { MacroTable } from '@/features/nutrition/MacroTable';
+import { targetTotals } from '@/features/nutrition/macros';
+import { useDayNutrition } from '@/features/nutrition/useDayNutrition';
 import { DoseRow, type DoseRowData } from './DoseRow';
+import { MealRow } from './MealRow';
 import { buildTimeline } from './timeline';
 
 function LoadIssuesAlert(): React.JSX.Element | null {
@@ -70,6 +74,7 @@ export function TodayScreen(): React.JSX.Element {
   const blockTypeName = useNameLookup('blockTypes');
   const workoutName = useWorkoutName();
   const workoutLogs = useCollection('workoutLogs');
+  const nutrition = useDayNutrition(today);
 
   const itemById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   const block = blockCovering(today, context.planBlocks);
@@ -105,7 +110,10 @@ export function TodayScreen(): React.JSX.Element {
   const unscheduledToday = logs.filter(
     (l) => !l.scheduledFor && localDateOf(l.takenAt) === today && itemById.has(l.itemId),
   );
-  const nothingSetUp = context.regimens.length === 0;
+  const nothingSetUp = context.regimens.length === 0 && nutrition.planned.length === 0;
+  const mealFor = (timeBlockId: string) =>
+    nutrition.planned.find((p) => p.timeBlockId === timeBlockId);
+  const targets = targetTotals(nutrition.dayType);
 
   return (
     <>
@@ -175,12 +183,22 @@ export function TodayScreen(): React.JSX.Element {
         </div>
       )}
 
+      {(nutrition.planned.length > 0 || targets) && (
+        <section aria-label="Nutrition today" className="mb-6 rounded-xl border px-4 py-3">
+          <MacroTable
+            target={targets}
+            planned={nutrition.plannedTotals}
+            eaten={nutrition.eatenTotals}
+          />
+        </section>
+      )}
+
       {nothingSetUp ? (
         <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
           <p className="font-medium text-foreground">Nothing scheduled yet</p>
           <p className="mt-1">
-            Add compounds, medications or supplements and give them a schedule. Their doses show up
-            here to tick off.
+            Add compounds, medications or supplements with a schedule, or give your time blocks a
+            meal. They show up here to tick off.
           </p>
           <Button asChild size="sm" className="mt-3">
             <Link to="/protocol">Go to Protocol</Link>
@@ -198,7 +216,7 @@ export function TodayScreen(): React.JSX.Element {
                   <span className="pt-3 text-sm text-muted-foreground tabular-nums">
                     {entry.time}
                   </span>
-                  {entry.kind === 'block' && entry.rows.length === 0 ? (
+                  {entry.kind === 'block' && entry.rows.length === 0 && !mealFor(entry.key) ? (
                     <p className="border-l-2 py-3 pl-3 text-sm text-muted-foreground">
                       {blockTypeName(entry.blockTypeId) ?? 'Block'}
                       {entry.end && ` until ${entry.end}`}
@@ -218,6 +236,17 @@ export function TodayScreen(): React.JSX.Element {
                         </p>
                       )}
                       <ul className="divide-y rounded-xl border">
+                        {entry.kind === 'block' &&
+                          (() => {
+                            const planned = mealFor(entry.key);
+                            return planned ? (
+                              <MealRow
+                                date={today}
+                                planned={planned}
+                                log={nutrition.logs.find((l) => l.timeBlockId === entry.key)}
+                              />
+                            ) : null;
+                          })()}
                         {entry.rows.map((row) => (
                           <DoseRow key={`${row.dose.regimenId}-${row.dose.slot}`} row={row} />
                         ))}

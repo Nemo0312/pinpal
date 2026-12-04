@@ -29,8 +29,13 @@ export const foodBasisSchema = z.enum(['raw', 'cooked', 'dry', 'asPackaged', 'ed
 
 export const foodSchema = z.object({
   ...libraryEntryShape,
+  /** Grouping in the food list, e.g. "Proteins" or "Fruit". */
+  category: z.string().trim().max(40).optional(),
   basis: foodBasisSchema,
+  /** Macros per 100 g of the food in its basis state. kcal falls back to 4/4/9 when absent. */
   per100g: macrosSchema,
+  /** The source values were thin or conflicting; show them as estimates. */
+  isEstimate: z.boolean().optional(),
   /** Cooked weight ÷ raw (or dry) weight, e.g. 0.75 for chicken, ~3 for dry rice. */
   cookedYield: z.number().finite().positive().max(10).optional(),
   /** Multiplier on the buy amount for peel, core or shrinkage, e.g. 1.25 for oranges. */
@@ -202,6 +207,8 @@ export const timeBlockSchema = z
     start: timeOfDaySchema,
     end: timeOfDaySchema.optional(),
     label: z.string().trim().max(80).optional(),
+    /** The meal usually eaten in this block; a date can swap it via its planned day. */
+    mealTemplateId: idSchema.optional(),
   })
   .refine((b) => b.end === undefined || b.start < b.end, {
     message: 'Block must end after it starts',

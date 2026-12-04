@@ -26,6 +26,8 @@ export function weekDates(date: string, weekStartsOn: number): string[] {
 export interface DayOverrideChange {
   dayTypeId?: string | null;
   workout?: string | 'none' | null;
+  /** Replaces this date's meal swaps (an empty list means every block has its usual meal). */
+  meals?: PlannedDay['meals'];
 }
 
 /** The planned-day record after a change, or null when nothing is overridden any more. */
@@ -59,6 +61,9 @@ export function applyDayOverride(
     } else if (change.workout !== null) {
       next.workoutTemplateId = change.workout;
     }
+  }
+  if (change.meals !== undefined) {
+    next.meals = change.meals;
   }
   const empty =
     !next.dayTypeId &&

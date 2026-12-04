@@ -16,6 +16,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   dayTypeSchema,
   scheduleTemplateSchema,
   timeBlockSchema,
@@ -264,6 +271,34 @@ function AddBlockDialog({
   );
 }
 
+const NO_MEAL = 'none';
+
+async function setBlockMeal(
+  template: ScheduleTemplate,
+  blockId: string,
+  mealTemplateId: string,
+): Promise<void> {
+  const blocks = template.blocks.map((b) => {
+    if (b.id !== blockId) {
+      return b;
+    }
+    const next = { ...b };
+    if (mealTemplateId === NO_MEAL) {
+      delete next.mealTemplateId;
+    } else {
+      next.mealTemplateId = mealTemplateId;
+    }
+    return next;
+  });
+  try {
+    await appStore
+      .getState()
+      .save('scheduleTemplates', { ...template, blocks, updatedAt: new Date().toISOString() });
+  } catch (e) {
+    toast.error(errorMessage(e));
+  }
+}
+
 async function removeBlock(template: ScheduleTemplate, blockId: string): Promise<void> {
   try {
     const blocks = template.blocks.filter((b) => b.id !== blockId);
@@ -298,6 +333,7 @@ export function ScheduleScreen(): React.JSX.Element {
   const dayTypes = useCollection('dayTypes');
   const blockTypes = useCollection('blockTypes');
   const templates = useCollection('scheduleTemplates');
+  const meals = useCollection('mealTemplates').filter((m) => !m.archivedAt);
   const blockName = useMemo(() => new Map(blockTypes.map((b) => [b.id, b.name])), [blockTypes]);
   const sorted = useMemo(
     () =>
@@ -353,7 +389,7 @@ export function ScheduleScreen(): React.JSX.Element {
               ) : (
                 <ul className="divide-y text-sm">
                   {blocks.map((block) => (
-                    <li key={block.id} className="flex items-center gap-3 py-2">
+                    <li key={block.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
                       <span className="w-24 shrink-0 text-muted-foreground tabular-nums">
                         {block.start}
                         {block.end && `–${block.end}`}
@@ -364,6 +400,28 @@ export function ScheduleScreen(): React.JSX.Element {
                           <span className="text-muted-foreground"> · {block.label}</span>
                         )}
                       </span>
+                      {template && (meals.length > 0 || block.mealTemplateId) && (
+                        <Select
+                          value={block.mealTemplateId ?? NO_MEAL}
+                          onValueChange={(v) => void setBlockMeal(template, block.id, v)}
+                        >
+                          <SelectTrigger
+                            size="sm"
+                            className="w-40"
+                            aria-label={`Meal at ${block.start}`}
+                          >
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value={NO_MEAL}>No meal</SelectItem>
+                            {meals.map((m) => (
+                              <SelectItem key={m.id} value={m.id}>
+                                {m.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
                       <Button
                         variant="ghost"
                         size="sm"

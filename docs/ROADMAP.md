@@ -225,11 +225,11 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 
 ### Phase 5: Nutrition
 
-- [ ] Food database and seed from `substitutions.md`.
-- [ ] Meal template builder with live macro totals.
-- [ ] Day-type macro targets and day plans attached to time blocks.
-- [ ] Eaten log and deviations.
-- [ ] Substitution calculator.
+- [x] Food database seeded from `substitutions.md` (88 foods with categories, cooked/dry basis, estimate flags, and cooked yields / buy-extra factors / fridge life for Phase 6), custom foods, added to existing vaults by name.
+- [x] Meal template builder with live macro totals.
+- [x] Day-type macro targets and eating windows; each time block has a usual meal, swappable per date in the week planner (copied forward with the week).
+- [x] Meals on Today: eaten, skipped, or changed (adjusted foods and/or a note), with target / planned / eaten totals.
+- [x] Substitution calculator matching protein, carbs, fat or calories, with the difference in the other macros.
 
 ### Phase 6: Meal prep & groceries
 

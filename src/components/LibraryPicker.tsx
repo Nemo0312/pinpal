@@ -30,8 +30,9 @@ export interface LibraryPickerProps<T extends LibraryOption> {
   options: readonly T[];
   value: string | undefined;
   onChange: (id: string) => void;
-  /** Creates and persists a custom entry with the typed name. */
-  onCreateCustom: (name: string) => Promise<T>;
+  /** Creates and persists a custom entry with the typed name. Leave out when a name alone
+   * isn't enough (e.g. foods need macros); the picker then only searches. */
+  onCreateCustom?: (name: string) => Promise<T>;
   placeholder?: string;
   id?: string;
 }
@@ -61,7 +62,7 @@ export function LibraryPicker<T extends LibraryOption>({
     [options, query, value],
   );
   const exactMatch = options.some((o) => !o.archivedAt && o.name.toLowerCase() === query);
-  const canCreate = query.length > 0 && !exactMatch;
+  const canCreate = onCreateCustom !== undefined && query.length > 0 && !exactMatch;
 
   function choose(optionId: string): void {
     onChange(optionId);
@@ -70,6 +71,9 @@ export function LibraryPicker<T extends LibraryOption>({
   }
 
   async function createCustom(): Promise<void> {
+    if (!onCreateCustom) {
+      return;
+    }
     setCreating(true);
     try {
       const created = await onCreateCustom(search.trim());
@@ -107,7 +111,11 @@ export function LibraryPicker<T extends LibraryOption>({
             onValueChange={setSearch}
           />
           <CommandList>
-            {!canCreate && <CommandEmpty>Nothing here yet. Type a name to add one.</CommandEmpty>}
+            {!canCreate && (
+              <CommandEmpty>
+                {onCreateCustom ? 'Nothing here yet. Type a name to add one.' : 'No matches.'}
+              </CommandEmpty>
+            )}
             {visible.length > 0 && (
               <CommandGroup>
                 {visible.map((option) => (

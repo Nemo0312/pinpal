@@ -12,3 +12,5 @@ export * from './ics';
 export * from './time';
 export * from './progress';
 export * from './training';
+export * from './nutrition';
+export * from './foodSeeds';

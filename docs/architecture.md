@@ -72,8 +72,11 @@ database layer trivial.
 - `ics.ts` — neutral calendar export (one event per date and time, stable UIDs).
 - `training.ts` — week dates, per-date overrides on top of the block's weekly patterns
   (`applyDayOverride`), exercise history from workout logs, set summaries and best sets.
-- `seeds.ts` — built-in library entries. Built-in exercises missing from a vault (matched by
-  name) are added on unlock, so later additions reach existing vaults.
+- `nutrition.ts` — macro arithmetic (portions, kcal at 4/4/9 when not given), the day's planned
+  meals (block meals plus per-date swaps), eaten totals from meal logs, and substitutions.
+- `foodSeeds.ts` — built-in foods from the user's substitutions reference (USDA values).
+- `seeds.ts` — built-in library entries. Built-in exercises and foods missing from a vault (matched
+  by name) are added on unlock, so later additions reach existing vaults.
 
 ### Relationships
 

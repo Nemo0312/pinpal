@@ -2,18 +2,6 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import { AppShell } from './AppShell';
 
-type Route = Parameters<typeof createBrowserRouter>[0][number];
-
-function comingSoon(path: string, title: string, phase: number, summary: string): Route {
-  return {
-    path,
-    lazy: async () => {
-      const { ComingSoon } = await import('@/features/placeholder/ComingSoon');
-      return { element: <ComingSoon title={title} phase={phase} summary={summary} /> };
-    },
-  };
-}
-
 export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
   return createBrowserRouter([
     {
@@ -61,12 +49,18 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
             Component: (await import('@/features/training/WorkoutLogScreen')).WorkoutLogScreen,
           }),
         },
-        comingSoon(
-          'nutrition',
-          'Nutrition',
-          5,
-          'Foods, meals, macro targets and the substitution calculator.',
-        ),
+        {
+          path: 'nutrition',
+          lazy: async () => ({
+            Component: (await import('@/features/nutrition/NutritionScreen')).NutritionScreen,
+          }),
+        },
+        {
+          path: 'nutrition/foods',
+          lazy: async () => ({
+            Component: (await import('@/features/nutrition/FoodsScreen')).FoodsScreen,
+          }),
+        },
         {
           path: 'progress',
           lazy: async () => ({
