@@ -110,6 +110,23 @@ file (neutral event titles) so the user's calendar app does the reminding.
 - **Email:** the Web Share API opens the device's mail app with the file attached; where that's
   unsupported, the file downloads and a `mailto:` draft opens.
 
+## Optional AI shopping helper
+
+The only feature that can make a network request with user data, and only when the user turns it
+on and confirms each request.
+
+- **Setup:** Settings → AI shopping helper. The user's Anthropic API key and model name are stored
+  in the encrypted settings record (so also in encrypted backups). Default model `claude-opus-5-5`.
+- **Payload:** `buildShoppingRequest` maps the week's grocery lines to `{ food, category, grams,
+form, checkStockOnly }`. No meal names, dates, day types, doses, body data or notes. The
+  Groceries screen shows this exact JSON before sending.
+- **Request:** `@anthropic-ai/sdk` in the browser (`dangerouslyAllowBrowser`, the key is the
+  user's own), `client.beta.messages.parse` with a Zod output schema, `effort: "low"`, and
+  `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`) so a classifier decline retries on
+  the recommended fallback model. Refusals and cut-offs surface as plain messages.
+- **Result:** saved in the week's `shoppingLists` record next to the tick-off state, labelled with
+  the model that made it. The exact grocery list stays the source of truth.
+
 ## Storage durability
 
 Browsers may evict site data. The app requests persistent storage

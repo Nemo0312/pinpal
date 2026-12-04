@@ -9,11 +9,12 @@ The training repo is mostly written-out _plans_. Only 1 of 11 weekly weigh-ins w
 
 ## Ground rules (carried over from both projects)
 
-- **Local-only.** Data is encrypted in the browser with a passphrase. There is no backend, no analytics and no accounts.
+- **Local-only.** Data is encrypted in the browser with a passphrase. There is no backend, no analytics and no accounts. The one exception is the opt-in AI shopping helper below, which sends only grocery totals, and only when the user confirms.
 - **Backups are files.** Encrypted export/import is the only way to move data or recover from loss.
 - **Record, don't advise.** The app stores the protocols, targets and plans the user enters. It only does arithmetic on them (mg → mL, weekly ÷ days, grams for an equal-protein swap). It never suggests or changes a dose or a nutrition target. The one exception is **opt-in level estimates** (feature 13): modelled only from parameters the user enters, always labelled as estimates, with no target ranges or advice.
 - **Discreet reminders.** Calendar exports and the lock screen never show substance names or doses.
-- **No AI.** Users build their own plans in the app by picking from built-in option lists (exercises, foods, frequencies, time blocks, day types). Nothing is generated for them.
+- **No AI in planning.** Users build their own plans in the app by picking from built-in option lists (exercises, foods, frequencies, time blocks, day types). Nothing is generated for them.
+- **Optional AI shopping helper.** Off by default. With the user's own Anthropic API key (stored encrypted in the vault), Claude can turn the app's exact grocery totals into a store-ready list. The request holds only food names, categories, grams and buy form; the user sees exactly what will be sent and confirms each time. Nothing else from the vault is ever sent.
 - **Custom everything.** Every built-in list can be extended by the user: exercises, foods, meals, compounds/supplements, time-block types, day types, biomarkers, check-in measurements and daily metrics. Custom entries work exactly like built-in ones (pickers, logs, charts, exports).
 - **User-chosen plan length.** Plans are built for a block whose length the user picks (e.g. 4, 8, 12 weeks, or a custom number of weeks).
 - **Data, not suggestions.** Trends and totals are shown; the app never proposes plan changes (no automatic carb or dose adjustments). Suggestions only come from a person the user chose (coach review, feature 14), and the user accepts or rejects each one.
@@ -233,9 +234,10 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 
 ### Phase 6: Meal prep & groceries
 
-- [ ] Weekly batch totals per meal.
-- [ ] Grocery list generator: yields, raw weights, "buy extra" factors, unit conversion.
-- [ ] Prep-session planner with fridge-life and freeze flags.
+- [x] Weekly batch totals per meal.
+- [x] Grocery list generator: cooked-to-dry/raw conversion via yields, "buy extra" factors for peel, grams and lb, pantry items listed as "check at home", tick-off state saved per week.
+- [x] Prep-session planner: choose prep days, each date covered by the latest prep day before it, portions past a food's fridge life flagged to freeze.
+- [x] Optional AI shopping helper (Claude, user's own key): preview of the exact payload, confirm, store list saved with the week.
 
 ### Phase 7: Labs, vitality & level estimates
 
@@ -278,7 +280,8 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 - **Plan length:** chosen by the user per block.
 - **Migration:** the user picks the week range and the level of detail at import time.
 - **Sharing:** no live sharing. Quick export in several formats, emailed through the device's mail app.
-- **Plans:** built by the user in the app from limited options. No AI.
+- **Plans:** built by the user in the app from limited options. No AI in planning.
+- **AI shopping helper (2026-12-04):** optional, user's own key, grocery totals only, confirm before each request.
 - **Nutrition:** the app only shows data; it never suggests adjustments.
 - **Level estimates:** included as an opt-in estimate graph. Parameters come from the SteroidPlotter reference sheet (editable defaults with sources and quality flags) or are entered by hand. No interaction checker.
 - **Coach mode:** done through review files that go back and forth by email, not live access.

@@ -21,6 +21,7 @@ import {
   type PersistenceStatus,
 } from '@/lib/persistentStorage';
 import { appStore, selectSettings, useAppStore } from '@/store';
+import { AiSettingsCard } from './AiSettingsCard';
 
 const AUTO_LOCK_OPTIONS = [1, 2, 5, 10, 15, 30, 60];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -241,6 +242,7 @@ export function SettingsScreen(): React.JSX.Element {
         </Card>
         <ChangePassphraseCard />
         <StorageCard />
+        <AiSettingsCard />
       </div>
     </>
   );

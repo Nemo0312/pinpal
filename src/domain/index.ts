@@ -14,3 +14,4 @@ export * from './progress';
 export * from './training';
 export * from './nutrition';
 export * from './foodSeeds';
+export * from './mealPrep';

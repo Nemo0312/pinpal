@@ -12,7 +12,10 @@ It replaces two older projects: the React Native "PinPal" injection tracker (arc
 
 ## Non-negotiable rules
 
-- **Local-only.** No backend, no network requests for user data, no analytics, no accounts.
+- **Local-only.** No backend, no network requests for user data, no analytics, no accounts. Sole
+  exception: the opt-in AI shopping helper (`src/lib/ai/`), which sends only the payload built by
+  `buildShoppingRequest` (food names, categories, grams, buy form) after the user confirms it.
+  Never widen that payload.
   Data lives in the browser, encrypted with a key derived from the user's passphrase.
 - **Record, don't advise.** Store what the user enters. Only do arithmetic on it
   (mg → mL, weekly ÷ days, equal-protein swaps). Never suggest, adjust or warn about doses,
@@ -20,7 +23,8 @@ It replaces two older projects: the React Native "PinPal" injection tracker (arc
   Two deliberate exceptions: (1) opt-in **level estimates** computed only from parameters the
   user enters or picks from the cited reference list, always labelled "Estimate", with no target ranges or alerts; (2) **coach review**
   suggestions, which come from a person the user chose and are accepted or rejected one by one.
-- **No AI features.** Users build plans themselves from option lists.
+- **No AI in planning.** Users build plans themselves from option lists. AI is only the optional
+  shopping helper (Claude via `@anthropic-ai/sdk`, user's own key, `claude-opus-5-5` default).
 - **Custom everything.** Every built-in list (exercises, foods, items, block types, day types,
   biomarkers, tracking fields) must accept user-created entries that behave like built-ins.
 - **Discreet outputs.** Calendar exports, notifications and the lock screen never show

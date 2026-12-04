@@ -21,6 +21,7 @@ import {
   regimenSchema,
   scheduleTemplateSchema,
   settingsSchema,
+  shoppingListSchema,
   stockSchema,
   trackingFieldSchema,
   workoutLogSchema,
@@ -55,6 +56,7 @@ export const COLLECTIONS = {
   labEvents: labEventSchema,
   biomarkerResults: biomarkerResultSchema,
   dailyLogs: dailyLogSchema,
+  shoppingLists: shoppingListSchema,
 } as const;
 
 export type CollectionName = keyof typeof COLLECTIONS;

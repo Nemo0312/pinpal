@@ -14,6 +14,17 @@ export const settingsSchema = z.object({
   /** How long after its time a dose counts as overdue rather than due. Default 60. */
   overdueAfterMinutes: z.int().min(5).max(1440).optional(),
   lastBackupAt: isoDateTimeSchema.optional(),
+  /**
+   * Optional AI helper for shopping lists. Off unless configured. The key is stored only in
+   * this encrypted record (and therefore in encrypted backups).
+   */
+  ai: z
+    .object({
+      provider: z.literal('anthropic'),
+      apiKey: z.string().trim().min(1).max(500),
+      model: z.string().trim().min(1).max(100),
+    })
+    .optional(),
   ...timestampsShape,
 });
 export type Settings = z.infer<typeof settingsSchema>;

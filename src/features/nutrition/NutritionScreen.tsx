@@ -182,9 +182,14 @@ export function NutritionScreen(): React.JSX.Element {
       <PageHeader
         title="Nutrition"
         actions={
-          <Button asChild variant="outline">
-            <Link to="/nutrition/foods">Foods</Link>
-          </Button>
+          <>
+            <Button asChild variant="outline">
+              <Link to="/nutrition/groceries">Groceries & prep</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link to="/nutrition/foods">Foods</Link>
+            </Button>
+          </>
         }
       />
       <div className="grid gap-8">

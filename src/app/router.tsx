@@ -56,6 +56,12 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
           }),
         },
         {
+          path: 'nutrition/groceries',
+          lazy: async () => ({
+            Component: (await import('@/features/nutrition/GroceriesScreen')).GroceriesScreen,
+          }),
+        },
+        {
           path: 'nutrition/foods',
           lazy: async () => ({
             Component: (await import('@/features/nutrition/FoodsScreen')).FoodsScreen,

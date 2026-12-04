@@ -42,6 +42,8 @@ export const foodSchema = z.object({
   buyExtraFactor: z.number().finite().min(1).max(10).optional(),
   /** How many days a cooked portion keeps in the fridge, for prep-session planning. */
   fridgeLifeDays: z.int().min(0).max(30).optional(),
+  /** Kept in stock (powders, oils, oats): listed as "check stock" rather than "buy". */
+  pantry: z.boolean().optional(),
   notes: notesSchema,
 });
 export type Food = z.infer<typeof foodSchema>;

@@ -34,6 +34,7 @@ interface Draft {
   fat: string;
   kcal: string;
   isEstimate: boolean;
+  pantry: boolean;
   notes: string;
 }
 
@@ -47,6 +48,7 @@ function draftFrom(food?: Food, name = ''): Draft {
     fat: food ? String(food.per100g.fat) : '',
     kcal: food?.per100g.kcal !== undefined ? String(food.per100g.kcal) : '',
     isEstimate: food?.isEstimate ?? false,
+    pantry: food?.pantry ?? false,
     notes: food?.notes ?? '',
   };
 }
@@ -83,6 +85,7 @@ export function FoodDialog({ food, trigger, onSaved }: FoodDialogProps): React.J
         ...(draft.kcal.trim() ? { kcal: Number(draft.kcal) } : {}),
       },
       isEstimate: draft.isEstimate || undefined,
+      pantry: draft.pantry || undefined,
       notes: draft.notes.trim() || undefined,
       createdAt: food?.createdAt ?? now,
       updatedAt: now,
@@ -207,6 +210,16 @@ export function FoodDialog({ food, trigger, onSaved }: FoodDialogProps): React.J
             />
             <Label htmlFor="food-estimate" className="font-normal">
               These values are an estimate
+            </Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="food-pantry"
+              checked={draft.pantry}
+              onCheckedChange={(c) => update({ pantry: c === true })}
+            />
+            <Label htmlFor="food-pantry" className="font-normal">
+              Pantry item: check stock at home instead of buying weekly
             </Label>
           </div>
           <div className="grid gap-2">

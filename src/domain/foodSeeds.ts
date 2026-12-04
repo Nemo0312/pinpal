@@ -18,6 +18,7 @@ interface FoodSeed {
   /** Extra to buy for peel, core or trimming. */
   buyExtraFactor?: number;
   fridgeLifeDays?: number;
+  pantry?: boolean;
   notes?: string;
 }
 
@@ -277,6 +278,7 @@ const FOODS: readonly FoodSeed[] = [
     protein: 84.1,
     fat: 0.05,
     carbs: 7.2,
+    pantry: true,
   },
   {
     name: 'Whey protein isolate',
@@ -286,8 +288,18 @@ const FOODS: readonly FoodSeed[] = [
     fat: 1.5,
     carbs: 2,
     est: true,
+    pantry: true,
   },
-  { name: 'Casein protein', category: P, basis: 'dry', protein: 75, fat: 1.5, carbs: 6, est: true },
+  {
+    name: 'Casein protein',
+    category: P,
+    basis: 'dry',
+    protein: 75,
+    fat: 1.5,
+    carbs: 6,
+    est: true,
+    pantry: true,
+  },
   // Fruit (raw, edible weight)
   {
     name: 'Banana',
@@ -444,7 +456,15 @@ const FOODS: readonly FoodSeed[] = [
     carbs: 21.3,
     fridgeLifeDays: 4,
   },
-  { name: 'Cream of rice', category: CARBS, basis: 'dry', protein: 6.3, fat: 0.5, carbs: 82.4 },
+  {
+    name: 'Cream of rice',
+    category: CARBS,
+    basis: 'dry',
+    protein: 6.3,
+    fat: 0.5,
+    carbs: 82.4,
+    pantry: true,
+  },
   {
     name: 'Cream of wheat (farina)',
     category: CARBS,
@@ -452,8 +472,17 @@ const FOODS: readonly FoodSeed[] = [
     protein: 11.6,
     fat: 1.4,
     carbs: 73.2,
+    pantry: true,
   },
-  { name: 'Rolled oats', category: CARBS, basis: 'dry', protein: 13.2, fat: 6.9, carbs: 67.7 },
+  {
+    name: 'Rolled oats',
+    category: CARBS,
+    basis: 'dry',
+    protein: 13.2,
+    fat: 6.9,
+    carbs: 67.7,
+    pantry: true,
+  },
   {
     name: 'Frozen hash browns',
     category: CARBS,
@@ -612,8 +641,24 @@ const FOODS: readonly FoodSeed[] = [
     carbs: 2.7,
   },
   // Fats
-  { name: 'Olive oil', category: FATS, basis: 'asPackaged', protein: 0, fat: 100, carbs: 0 },
-  { name: 'Avocado oil', category: FATS, basis: 'asPackaged', protein: 0, fat: 100, carbs: 0 },
+  {
+    name: 'Olive oil',
+    category: FATS,
+    basis: 'asPackaged',
+    protein: 0,
+    fat: 100,
+    carbs: 0,
+    pantry: true,
+  },
+  {
+    name: 'Avocado oil',
+    category: FATS,
+    basis: 'asPackaged',
+    protein: 0,
+    fat: 100,
+    carbs: 0,
+    pantry: true,
+  },
   {
     name: 'Avocado',
     category: FATS,
@@ -651,7 +696,15 @@ const FOODS: readonly FoodSeed[] = [
   },
   { name: 'Cashews', category: FATS, basis: 'asPackaged', protein: 18.2, fat: 43.9, carbs: 30.2 },
   // Fast sugars
-  { name: 'Dextrose', category: SUGARS, basis: 'dry', protein: 0, fat: 0, carbs: 100 },
+  {
+    name: 'Dextrose',
+    category: SUGARS,
+    basis: 'dry',
+    protein: 0,
+    fat: 0,
+    carbs: 100,
+    pantry: true,
+  },
   {
     name: 'Maltodextrin',
     category: SUGARS,
@@ -660,9 +713,26 @@ const FOODS: readonly FoodSeed[] = [
     fat: 0,
     carbs: 96,
     est: true,
+    pantry: true,
   },
-  { name: 'Honey', category: SUGARS, basis: 'asPackaged', protein: 0.3, fat: 0, carbs: 82.4 },
-  { name: 'Table sugar', category: SUGARS, basis: 'dry', protein: 0, fat: 0, carbs: 100 },
+  {
+    name: 'Honey',
+    category: SUGARS,
+    basis: 'asPackaged',
+    protein: 0.3,
+    fat: 0,
+    carbs: 82.4,
+    pantry: true,
+  },
+  {
+    name: 'Table sugar',
+    category: SUGARS,
+    basis: 'dry',
+    protein: 0,
+    fat: 0,
+    carbs: 100,
+    pantry: true,
+  },
 ];
 
 export function builtInFoods(now: string, newId: () => string): Food[] {
@@ -676,6 +746,7 @@ export function builtInFoods(now: string, newId: () => string): Food[] {
     ...(f.cookedYield ? { cookedYield: f.cookedYield } : {}),
     ...(f.buyExtraFactor ? { buyExtraFactor: f.buyExtraFactor } : {}),
     ...(f.fridgeLifeDays ? { fridgeLifeDays: f.fridgeLifeDays } : {}),
+    ...(f.pantry ? { pantry: true } : {}),
     ...(f.notes ? { notes: f.notes } : {}),
     isCustom: false,
     createdAt: now,

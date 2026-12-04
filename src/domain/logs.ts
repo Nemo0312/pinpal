@@ -189,3 +189,27 @@ export const dailyLogSchema = z.object({
   ...timestampsShape,
 });
 export type DailyLog = z.infer<typeof dailyLogSchema>;
+
+/** A week's shopping list state: what's been ticked off, and any AI-made list kept with it. */
+export const shoppingListSchema = z.object({
+  /** The week's first date (YYYY-MM-DD) doubles as the id, one list per week. */
+  id: isoDateSchema,
+  checkedFoodIds: z.array(idSchema),
+  aiList: z
+    .object({
+      model: z.string(),
+      createdAt: isoDateTimeSchema,
+      sections: z.array(
+        z.object({
+          title: z.string(),
+          items: z.array(
+            z.object({ name: z.string(), quantity: z.string(), note: z.string().optional() }),
+          ),
+        }),
+      ),
+      notes: z.array(z.string()),
+    })
+    .optional(),
+  ...timestampsShape,
+});
+export type ShoppingList = z.infer<typeof shoppingListSchema>;
