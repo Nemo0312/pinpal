@@ -18,7 +18,7 @@ It replaces two older projects: the React Native "PinPal" injection tracker (arc
   (mg → mL, weekly ÷ days, equal-protein swaps). Never suggest, adjust or warn about doses,
   and never suggest nutrition or training changes. Show data, not recommendations.
   Two deliberate exceptions: (1) opt-in **level estimates** computed only from parameters the
-  user enters, always labelled "Estimate", with no target ranges or alerts; (2) **coach review**
+  user enters or picks from the cited reference list, always labelled "Estimate", with no target ranges or alerts; (2) **coach review**
   suggestions, which come from a person the user chose and are accepted or rejected one by one.
 - **No AI features.** Users build plans themselves from option lists.
 - **Custom everything.** Every built-in list (exercises, foods, items, block types, day types,

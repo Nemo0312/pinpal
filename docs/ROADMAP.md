@@ -137,10 +137,16 @@ _This replaces PinPal's "injectables" with one item model that covers every rout
 
 ### 13. Level estimates (pharmacokinetics graph)
 
-- **Opt-in per item.** The user enters the item's half-life (and, optionally, an absorption time for slower-release forms such as long esters). Nothing is pre-filled by the app.
+- **Opt-in per item.** Turned on per item. Parameters come from the reference list below or are entered by hand, and can always be edited.
+- **Reference list:** a built-in, read-only snapshot of the "SteroidPlotter Data" sheet ([source](https://docs.google.com/spreadsheets/d/1Hrbw5eXb8bw1YfZZmBHHS3IY_j95V5DJsc6-piO__Ns), 65 compound/ester rows across steroids, peptides, pharmaceuticals and SARMs, last modified 2025-09-03). Each row has the half-life, time to peak (Tmax), peak (Cmax), bioavailability, the model type and source links.
+  - Picking a row copies its values onto the item as editable defaults, with the source shown.
+  - **Quality flags** are shown next to the values, taken from the sheet's notes: animal study (horses, dogs), AI-estimated values, "no high-quality sources", values adjusted with a multiplier, settings cloned from another compound, and missing values.
+  - Missing values (`---`, `n/a`) stay empty and are never guessed.
+  - The snapshot is a data file in the repo, re-imported by a script when the sheet is updated, and credited to its author.
+  - It contains no interaction data, and the app adds no interaction checker.
 - **Graph:** estimated amount in the body over time, built from the actual dose logs (solid line) and projected forward from active regimens (dashed line). Shown per item, with a combined view for items sharing a unit.
-- **Model:** one-compartment, first-order elimination (each dose decays by half every half-life, and doses add up), with optional first-order absorption. The model and the parameters used are shown under the graph.
-- **Clearly an estimate:** labelled "Estimate" everywhere, with a note that real levels vary by person and only a lab test measures them. It shows amount (e.g. mg), not blood concentration, since that needs data the app doesn't have.
+- **Model:** one-compartment, first-order elimination (each dose decays by half every half-life, and doses add up). Where Tmax is known, first-order absorption is added, with the absorption rate solved from Tmax and the half-life. Bioavailability, when known, scales each dose. The model and the parameters used are shown under the graph.
+- **Clearly an estimate:** labelled "Estimate" everywhere, with a note that real levels vary by person and only a lab test measures them. It shows amount (e.g. mg), not blood concentration: the sheet's Cmax values use different units per compound with no stated dose basis, so they're kept for reference only and not used in the graph.
 - **No interpretation:** no target ranges, no "too high/low" markers, no alerts. Lab results can be shown on the same timeline as separate points, without comparison or commentary.
 
 ### 14. Coach review (via files)
@@ -233,7 +239,8 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 
 - [ ] Lab and biomarker entry, per-biomarker trend chart.
 - [ ] Daily sleep and energy log with charts.
-- [ ] Optional per-item estimate parameters (half-life, absorption time).
+- [ ] Script to import the SteroidPlotter sheet into a versioned reference data file (careful with thousands separators such as `1,132`, `---`/`n/a` as missing, multi-line notes), plus quality-flag extraction and attribution.
+- [ ] Optional per-item estimate parameters (half-life, Tmax, bioavailability), filled from the reference list or entered by hand.
 - [ ] Pure estimation engine (superposition of doses, optional absorption) with unit tests against hand-calculated values.
 - [ ] Estimate graph: logged doses solid, projected regimen dashed, "Estimate" labelling, model and parameters shown, lab points on the same timeline.
 
@@ -271,9 +278,9 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 - **Sharing:** no live sharing. Quick export in several formats, emailed through the device's mail app.
 - **Plans:** built by the user in the app from limited options. No AI.
 - **Nutrition:** the app only shows data; it never suggests adjustments.
-- **Level estimates:** included as an opt-in estimate graph from user-entered half-lives.
+- **Level estimates:** included as an opt-in estimate graph. Parameters come from the SteroidPlotter reference sheet (editable defaults with sources and quality flags) or are entered by hand. No interaction checker.
 - **Coach mode:** done through review files that go back and forth by email, not live access.
 
 ## Open questions
 
-1. **Drug reference data.** `notes.md` mentions a database of drugs and their interactions. Recommendation: no built-in interaction checker, because interaction warnings are medical advice and need a vetted, maintained source. Half-lives stay user-entered (custom-friendly). A built-in, editable list of reference half-lives with cited sources could be added later if wanted.
+1. **Permission for the reference sheet.** It's owned by someone else (the SteroidPlotter author) and shared as view-only. Using it privately is fine; if the app is ever published, credit the author and ask for permission to redistribute the data.
