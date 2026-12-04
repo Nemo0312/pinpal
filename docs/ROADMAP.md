@@ -1,0 +1,251 @@
+# RowSpam's Planner: Feature & Task List
+
+RowSpam's Planner (formerly PinPal) is one private, offline web app combining:
+
+- **PinPal**: injection tracking, schedules, volume usage, labs/biomarkers.
+- **training** repo: week-by-week training, nutrition, meal prep, grocery lists, compounds and supplements, daily time blocks, body stats and progress photos.
+
+The training repo is mostly written-out _plans_. Only 1 of 11 weekly weigh-ins was filled in, and the training pages have no sets recorded. So the main thing the new app has to get right is **making it fast to log what you actually did against the plan**, not just storing more plans.
+
+## Ground rules (carried over from both projects)
+
+- **Local-only.** Data is encrypted in the browser with a passphrase. There is no backend, no analytics and no accounts.
+- **Backups are files.** Encrypted export/import is the only way to move data or recover from loss.
+- **Record, don't advise.** The app stores the protocols, targets and plans the user enters. It only does arithmetic on them (mg → mL, weekly ÷ days, grams for an equal-protein swap). It never suggests or changes a dose or a nutrition target.
+- **Discreet reminders.** Calendar exports and the lock screen never show substance names or doses.
+- **No AI.** Users build their own plans in the app by picking from built-in option lists (exercises, foods, frequencies, time blocks, day types). Nothing is generated for them.
+- **Custom everything.** Every built-in list can be extended by the user: exercises, foods, meals, compounds/supplements, time-block types, day types, biomarkers, check-in measurements and daily metrics. Custom entries work exactly like built-in ones (pickers, logs, charts, exports).
+- **User-chosen plan length.** Plans are built for a block whose length the user picks (e.g. 4, 8, 12 weeks, or a custom number of weeks).
+- **Data, not suggestions.** Trends and totals are shown; the app never proposes plan changes (no automatic carb or dose adjustments).
+
+---
+
+## Features
+
+### 1. Platform
+
+- Passphrase setup and unlock, with auto-lock after inactivity. A clear warning that a lost passphrase means lost data.
+- Encrypted storage in IndexedDB (via Dexie). Data is decrypted into memory after unlock.
+- Encrypted backup export/import, plus a reminder to back up (e.g. "last backup 9 days ago").
+- Installable offline web app (PWA). Asks the browser for persistent storage so data isn't silently cleared.
+- Settings: units (kg/lb, g/oz), week start day, default time slots, auto-lock time.
+
+### 2. Today (home screen)
+
+- The day's timeline, built from the day type (training or rest) and its time blocks: wake, cardio, meals, shakes, gym, injection, bed.
+- Each block shows what's attached to it: meal, supplements, injection, workout.
+- One tap marks an item done and writes the log entry. Longer press edits the dose, time or amount.
+- Items show as due, overdue (past the grace window) or done. "As needed" items get a quick-log button.
+- A daily progress bar showing how much is done.
+
+### 3. Protocol: compounds, medications, supplements
+
+_This replaces PinPal's "injectables" with one item model that covers every route._
+
+- **Items:**
+  - Name and kind: compound, medication or supplement.
+  - Route: injection, oral or topical.
+  - Strength: concentration for injectables (e.g. 200 mg/mL), per-capsule amount for oral items.
+- **Regimens** (dose plus frequency):
+  - Frequencies: daily, every other day, training days only, rest days only, N times a day, as needed, or a custom rule (RRULE).
+  - Weekly totals can be split across days, e.g. 400 mg/wk ÷ 7.
+  - Doses can be linked to a time block, e.g. "Vitamin C dose 1/2 with mid-morning shake".
+- **Dose log:** dose, time, and the calculated injection volume in mL for injectables. Optionally the injection site. Entries can't be edited once saved; corrections are added as new entries.
+- **Stock:** vials and bottles (size, date opened). Shows remaining amount and estimated days left based on logged use.
+- **Protocol history:** what the regimen was during any given week.
+
+### 4. Training
+
+- **Exercises:** an exercise library, plus workout templates for each split day (e.g. Push with chest focus) with exercise slots and alternatives ("Flat or incline press").
+- **Weekly plan:** which day is which workout or rest. Copy last week's plan forward.
+- **Workout logging:**
+  - Record sets × reps × weight, with last session's numbers shown next to each exercise.
+  - A rest timer is optional.
+- **History:** per-exercise history, best sets (PRs) and a volume chart.
+- **Cardio log:** type, duration, speed, fasted yes/no.
+
+### 5. Nutrition
+
+- **Food database** with per-100g macros and raw/cooked/dry status, seeded from `substitutions.md`. Cooked-yield factors (e.g. chicken ≈ 75%) are stored per food.
+- **Meals:** templates built from foods and grams (e.g. "Breakfast (fixed)", "Pre-workout shake"). They can be varied by day (which fruit, which carb).
+- **Targets:** day types with macro targets (training vs rest), plus an optional eating window (e.g. a rest-day eating window of 12:00–21:30).
+- **Day plans:** meals assigned to time blocks, with planned vs target macros for the day.
+- **Eaten log:** tick a meal as eaten, or record a deviation such as a cheat meal or an amount change.
+- **Substitution calculator:** pick a food to swap out and a replacement. It shows grams for equal protein (or carbs) and the change in fat and calories.
+
+### 6. Meal prep & groceries
+
+- **Weekly totals:** the week's meal plan turned into batch totals per meal, i.e. portions × servings.
+- **Grocery list:**
+  - Generated in raw/purchase weight, with cooked → raw yield conversion and g ↔ lb.
+  - "Buy extra" factors for peel, core and leafy-green shrinkage.
+- **Prep sessions:** split the cooking into sessions by fridge life (e.g. Sun covers Mon–Wed, Wed covers Thu–Sun). Flag portions to freeze.
+- **Pantry:** a stock checklist for powders and pantry items.
+
+### 7. Body & progress
+
+- **Check-ins:** weight and body fat, plus optional measurements and notes.
+- **Progress photos:**
+  - Stored encrypted.
+  - Tagged by date, week and pose.
+  - Side-by-side compare between any two dates.
+- **Charts:** weight trend with a moving average, and check-in history.
+
+### 8. Labs & vitality
+
+- **Labs:** lab events with biomarker values, units and reference ranges, and a trend chart per biomarker. No interpretation.
+- **Vitality** (from the JENSEN kit): daily sleep (hours, quality) and energy (1–5).
+
+### 9. Weekly planning & review
+
+- **Week view:** each day's type, workout, meals and doses at a glance.
+- **Plan the next week:** clone this week, edit, publish.
+- **Weekly review:** how much of the plan was done (doses, meals, workouts), the weekly average weight and a notes field.
+
+### 10. Plan builder
+
+- Every plan is built in the app from pickers, not free text:
+  - **Training:** split days and exercise slots chosen from the built-in exercise library.
+  - **Nutrition:** meals built from the food database with gram amounts; day types with macro targets.
+  - **Protocol:** items with a strength and dose; frequency chosen from presets (daily, every other day, training days, rest days, N× a day, as needed).
+  - **Schedule:** time blocks chosen from preset block types (wake, cardio, meal, shake, gym, injection, bed) with a time.
+- **Custom entries:** any picker has an "Add custom…" option, so a missing exercise, food, block type or frequency can be created on the spot and reused later. Custom entries can be edited, archived and exported.
+- **Custom tracking fields:** users can add their own fields to check-ins and daily logs (e.g. waist measurement, resting heart rate, mood), each with a name, unit and type (number, scale, yes/no, text). They appear in charts and exports like built-in fields.
+- **Plan duration:** when starting a block, the user picks a start date and a length (preset 4 / 8 / 12 / 16 weeks or a custom number of weeks). The block can be extended or ended early.
+- Plans can be copied week to week and edited.
+
+### 11. Sharing & export
+
+- **Quick export:** one button on the week view and on Progress. Pick the sections (plan, logs, check-ins, photos, labs) and a date range, then pick a format:
+  - **PDF report:** readable summary for a coach or doctor, photos optional.
+  - **CSV:** raw logs for spreadsheets.
+  - **JSON:** full data dump (unencrypted, unlike the backup file).
+  - **Markdown:** the week in the same readable layout the old site used.
+  - **Calendar (.ics):** reminders with neutral titles.
+- **Email it:**
+  - On phones and most desktop browsers, the system share sheet (Web Share API) opens the user's mail app with the file attached.
+  - Where file sharing isn't supported, the file downloads and a pre-filled email (`mailto:` with subject and body) opens, asking the user to attach it. Browsers can't attach files to `mailto:` links.
+  - The app never sends email itself; there's no server.
+- **Privacy warning:** before any export, a clear notice that the exported file is _not_ encrypted and anyone who receives it can read it. Photos are off by default.
+
+### 12. Import
+
+- **One-time import from the `training` repo**, with the user choosing what to bring in:
+  - **Range:** which weeks to import (any span of weeks 01–12).
+  - **Detail:** full detail (training, nutrition, meal prep, schedules, protocol, notes) or essentials only (protocol, foods from `substitutions.md`, photos, stats).
+  - Anything that doesn't match a built-in option becomes a custom entry; free text that doesn't map anywhere is kept as notes.
+
+---
+
+## Data model sketch
+
+```
+Item ─< Regimen ─< DoseLog            Item ─< Stock (vial/bottle)
+DayType (training/rest) ─< TimeBlock  WeekPlan: date → DayType + WorkoutTemplate + DayNutritionPlan
+Exercise ─< WorkoutTemplate slots     WorkoutLog ─< SetLog
+Food ─< MealTemplate items            DayNutritionPlan ─< planned meals → MealLog
+CheckIn, Photo, Measurement           Lab ─< Biomarker
+VitalityLog                           Settings (single row)
+```
+
+The app works out "done vs planned" by comparing logs against the plans. It doesn't store a separate completion record.
+
+---
+
+## Task list
+
+### Phase 0: Setup
+
+- [x] Tag the old React Native code (`rn-legacy`), start a new branch and remove the React Native scaffolding.
+- [x] Scaffold Vite + React + TypeScript, Tailwind + shadcn/ui, React Router.
+- [x] Tooling: oxlint, Prettier, Vitest, Playwright, and a GitHub Actions CI pipeline (lint, typecheck, test, build).
+- [x] Rewrite `AGENTS.md` and `docs/architecture.md` for the new stack and these ground rules.
+- [x] Write Zod schemas for the full data model (`src/domain/`), including custom entries (`isCustom`, archived) and user-defined tracking fields.
+
+### Phase 1: Foundation
+
+- [ ] Crypto module: key derivation from the passphrase, AES-GCM encrypt/decrypt, tests.
+- [ ] Dexie database storing encrypted blobs, with schema versioning.
+- [ ] In-memory Zustand store: load and decrypt on unlock, encrypt and save on every write.
+- [ ] Screens: first-run passphrase setup, unlock, auto-lock.
+- [ ] Encrypted backup export/import with a round-trip test, plus the backup reminder.
+- [ ] PWA manifest and service worker, persistent-storage request, offline check.
+- [ ] App shell: navigation (Today, Protocol, Training, Nutrition, Progress, More), settings and units.
+- [ ] Reusable picker component with "Add custom…" built in, used by every library.
+- [ ] Plan blocks: start date + user-chosen length, extend or end early.
+- [ ] Custom tracking fields: definition editor (name, unit, type) and rendering in forms, charts and exports.
+
+### Phase 2: Protocol + Today (MVP: replaces the old PinPal core)
+
+- [ ] Item and regimen editors, covering all the frequency types.
+- [ ] Engine that turns regimens into dated doses for a given day or week (pure functions, well tested).
+- [ ] Dose logging with mg → mL calculation, correction entries and an optional site.
+- [ ] Stock tracking: remaining amount and days left.
+- [ ] Day types and time-block templates.
+- [ ] Today screen: timeline, check-off, due/overdue/done, as-needed quick log.
+- [ ] .ics export with neutral event titles.
+
+### Phase 3: Body & progress
+
+- [ ] Check-in form and history.
+- [ ] Encrypted photo storage (with resizing), gallery and side-by-side compare.
+- [ ] Weight trend chart.
+
+### Phase 4: Training
+
+- [ ] Exercise library and workout templates with alternatives.
+- [ ] Weekly split planner, with copy-forward.
+- [ ] Workout logger showing last session, plus a rest timer.
+- [ ] Per-exercise history, PRs, cardio log.
+
+### Phase 5: Nutrition
+
+- [ ] Food database and seed from `substitutions.md`.
+- [ ] Meal template builder with live macro totals.
+- [ ] Day-type macro targets and day plans attached to time blocks.
+- [ ] Eaten log and deviations.
+- [ ] Substitution calculator.
+
+### Phase 6: Meal prep & groceries
+
+- [ ] Weekly batch totals per meal.
+- [ ] Grocery list generator: yields, raw weights, "buy extra" factors, unit conversion.
+- [ ] Prep-session planner with fridge-life and freeze flags.
+
+### Phase 7: Labs & vitality
+
+- [ ] Lab and biomarker entry, per-biomarker trend chart.
+- [ ] Daily sleep and energy log with charts.
+
+### Phase 8: Planning, review & migration
+
+- [ ] Week view, plus clone and edit for next week.
+- [ ] Weekly review with adherence numbers.
+- [ ] Importer for the `training` repo: week-range picker, full-detail vs essentials, photos, unmatched items become custom entries.
+
+### Phase 9: Sharing & export
+
+- [ ] Export dialog: sections, date range, format, photos toggle, unencrypted-file warning.
+- [ ] PDF report generator (client-side).
+- [ ] CSV, JSON and Markdown exporters.
+- [ ] Email via the share sheet (Web Share API with files), with download + `mailto:` fallback.
+
+### Later / undecided
+
+- [ ] Optional end-to-end encrypted sync.
+
+---
+
+## Decisions (2026-12-03)
+
+- **Name:** RowSpam's Planner.
+- **Custom entries:** allowed everywhere (exercises, foods, items, blocks, biomarkers, tracking fields).
+- **Plan length:** chosen by the user per block.
+- **Migration:** the user picks the week range and the level of detail at import time.
+- **Sharing:** no live sharing. Quick export in several formats, emailed through the device's mail app.
+- **Plans:** built by the user in the app from limited options. No AI.
+- **Nutrition:** the app only shows data; it never suggests adjustments.
+
+## Open questions
+
+None at the moment.

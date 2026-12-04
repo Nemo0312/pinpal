@@ -1,0 +1,170 @@
+// What actually happened. "Done vs planned" is derived by comparing these against plans.
+import { z } from 'zod';
+import {
+  createdAtShape,
+  customValuesSchema,
+  foodPortionSchema,
+  idSchema,
+  isoDateSchema,
+  isoDateTimeSchema,
+  massSchema,
+  nameSchema,
+  notesSchema,
+  quantitySchema,
+  timestampsShape,
+  unitSchema,
+} from './common';
+
+/**
+ * Append-only: a mistake is fixed by adding a new entry that points at the
+ * original through `correctsLogId`, never by editing it.
+ */
+export const doseLogSchema = z.object({
+  id: idSchema,
+  itemId: idSchema,
+  regimenId: idSchema.optional(),
+  takenAt: isoDateTimeSchema,
+  dose: quantitySchema,
+  /** Injected volume, calculated from dose ÷ strength when the item has one. */
+  volumeMl: z.number().finite().positive().optional(),
+  site: z.string().trim().max(60).optional(),
+  correctsLogId: idSchema.optional(),
+  notes: notesSchema,
+  ...createdAtShape,
+});
+export type DoseLog = z.infer<typeof doseLogSchema>;
+
+/** A vial, bottle or tub of an item, used to estimate what's left. */
+export const stockSchema = z
+  .object({
+    id: idSchema,
+    itemId: idSchema,
+    size: quantitySchema,
+    openedOn: isoDateSchema.optional(),
+    finishedOn: isoDateSchema.optional(),
+    notes: notesSchema,
+    ...timestampsShape,
+  })
+  .refine((s) => !s.openedOn || !s.finishedOn || s.finishedOn >= s.openedOn, {
+    message: 'Stock cannot be finished before it was opened',
+    path: ['finishedOn'],
+  });
+export type Stock = z.infer<typeof stockSchema>;
+
+export const setLogSchema = z.object({
+  exerciseId: idSchema,
+  reps: z.int().min(0).max(1000),
+  load: massSchema.optional(),
+  rpe: z.number().min(1).max(10).optional(),
+  isWarmup: z.boolean().optional(),
+});
+export type SetLog = z.infer<typeof setLogSchema>;
+
+export const workoutLogSchema = z.object({
+  id: idSchema,
+  date: isoDateSchema,
+  workoutTemplateId: idSchema.optional(),
+  sets: z.array(setLogSchema),
+  notes: notesSchema,
+  ...timestampsShape,
+});
+export type WorkoutLog = z.infer<typeof workoutLogSchema>;
+
+export const cardioLogSchema = z.object({
+  id: idSchema,
+  date: isoDateSchema,
+  exerciseId: idSchema.optional(),
+  durationMin: z.number().finite().positive().max(1440),
+  speed: z.number().finite().positive().optional(),
+  fasted: z.boolean(),
+  notes: notesSchema,
+  ...timestampsShape,
+});
+export type CardioLog = z.infer<typeof cardioLogSchema>;
+
+export const mealLogSchema = z
+  .object({
+    id: idSchema,
+    date: isoDateSchema,
+    timeBlockId: idSchema.optional(),
+    mealTemplateId: idSchema.optional(),
+    status: z.enum(['eaten', 'skipped', 'changed']),
+    /** What was actually eaten when it differed from the plan. */
+    items: z.array(foodPortionSchema).optional(),
+    notes: notesSchema,
+    ...timestampsShape,
+  })
+  .refine(
+    (m) => m.status !== 'changed' || (m.items !== undefined && m.items.length > 0) || !!m.notes,
+    {
+      message: 'A changed meal needs the foods eaten or a note (e.g. "cheat meal")',
+      path: ['items'],
+    },
+  );
+export type MealLog = z.infer<typeof mealLogSchema>;
+
+export const checkInSchema = z.object({
+  id: idSchema,
+  date: isoDateSchema,
+  weight: massSchema.optional(),
+  bodyFatPct: z.number().min(0).max(100).optional(),
+  customValues: customValuesSchema,
+  notes: notesSchema,
+  ...timestampsShape,
+});
+export type CheckIn = z.infer<typeof checkInSchema>;
+
+/** Photo metadata; the encrypted image bytes are stored separately under `blobId`. */
+export const photoSchema = z.object({
+  id: idSchema,
+  takenOn: isoDateSchema,
+  pose: z.string().trim().max(40).optional(),
+  blobId: idSchema,
+  mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
+  width: z.int().positive(),
+  height: z.int().positive(),
+  notes: notesSchema,
+  ...createdAtShape,
+});
+export type Photo = z.infer<typeof photoSchema>;
+
+export const labEventSchema = z.object({
+  id: idSchema,
+  name: nameSchema,
+  date: isoDateSchema,
+  notes: notesSchema,
+  ...timestampsShape,
+});
+export type LabEvent = z.infer<typeof labEventSchema>;
+
+/** One biomarker value from a lab. The range is copied from the report, not interpreted. */
+export const biomarkerResultSchema = z
+  .object({
+    id: idSchema,
+    labEventId: idSchema,
+    biomarkerId: idSchema,
+    value: z.number().finite(),
+    unit: unitSchema,
+    refRangeMin: z.number().finite().optional(),
+    refRangeMax: z.number().finite().optional(),
+    ...createdAtShape,
+  })
+  .refine(
+    (r) =>
+      r.refRangeMin === undefined || r.refRangeMax === undefined || r.refRangeMin <= r.refRangeMax,
+    { message: 'Reference range minimum must not exceed maximum', path: ['refRangeMin'] },
+  );
+export type BiomarkerResult = z.infer<typeof biomarkerResultSchema>;
+
+/** Daily sleep, energy and any custom daily fields. */
+export const dailyLogSchema = z.object({
+  id: idSchema,
+  date: isoDateSchema,
+  sleepHours: z.number().min(0).max(24).optional(),
+  sleepQuality: z.int().min(1).max(5).optional(),
+  energy: z.int().min(1).max(5).optional(),
+  customValues: customValuesSchema,
+  notes: notesSchema,
+  ...timestampsShape,
+});
+export type DailyLog = z.infer<typeof dailyLogSchema>;

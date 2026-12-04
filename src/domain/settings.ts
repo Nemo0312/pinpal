@@ -1,0 +1,29 @@
+// Single-row app configuration.
+import { z } from 'zod';
+import { isoDateTimeSchema, massUnitSchema, timestampsShape } from './common';
+
+export const SETTINGS_ID = 'settings';
+
+export const settingsSchema = z.object({
+  id: z.literal(SETTINGS_ID),
+  massUnit: massUnitSchema,
+  foodMassUnit: z.enum(['g', 'oz']),
+  /** 0 = Sunday ... 6 = Saturday. */
+  weekStartsOn: z.int().min(0).max(6),
+  autoLockMinutes: z.int().min(1).max(240),
+  lastBackupAt: isoDateTimeSchema.optional(),
+  ...timestampsShape,
+});
+export type Settings = z.infer<typeof settingsSchema>;
+
+export function createDefaultSettings(now: string): Settings {
+  return {
+    id: SETTINGS_ID,
+    massUnit: 'lb',
+    foodMassUnit: 'g',
+    weekStartsOn: 1,
+    autoLockMinutes: 5,
+    createdAt: now,
+    updatedAt: now,
+  };
+}
