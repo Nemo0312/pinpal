@@ -11,12 +11,12 @@ The training repo is mostly written-out _plans_. Only 1 of 11 weekly weigh-ins w
 
 - **Local-only.** Data is encrypted in the browser with a passphrase. There is no backend, no analytics and no accounts.
 - **Backups are files.** Encrypted export/import is the only way to move data or recover from loss.
-- **Record, don't advise.** The app stores the protocols, targets and plans the user enters. It only does arithmetic on them (mg → mL, weekly ÷ days, grams for an equal-protein swap). It never suggests or changes a dose or a nutrition target.
+- **Record, don't advise.** The app stores the protocols, targets and plans the user enters. It only does arithmetic on them (mg → mL, weekly ÷ days, grams for an equal-protein swap). It never suggests or changes a dose or a nutrition target. The one exception is **opt-in level estimates** (feature 13): modelled only from parameters the user enters, always labelled as estimates, with no target ranges or advice.
 - **Discreet reminders.** Calendar exports and the lock screen never show substance names or doses.
 - **No AI.** Users build their own plans in the app by picking from built-in option lists (exercises, foods, frequencies, time blocks, day types). Nothing is generated for them.
 - **Custom everything.** Every built-in list can be extended by the user: exercises, foods, meals, compounds/supplements, time-block types, day types, biomarkers, check-in measurements and daily metrics. Custom entries work exactly like built-in ones (pickers, logs, charts, exports).
 - **User-chosen plan length.** Plans are built for a block whose length the user picks (e.g. 4, 8, 12 weeks, or a custom number of weeks).
-- **Data, not suggestions.** Trends and totals are shown; the app never proposes plan changes (no automatic carb or dose adjustments).
+- **Data, not suggestions.** Trends and totals are shown; the app never proposes plan changes (no automatic carb or dose adjustments). Suggestions only come from a person the user chose (coach review, feature 14), and the user accepts or rejects each one.
 
 ---
 
@@ -135,6 +135,23 @@ _This replaces PinPal's "injectables" with one item model that covers every rout
   - **Detail:** full detail (training, nutrition, meal prep, schedules, protocol, notes) or essentials only (protocol, foods from `substitutions.md`, photos, stats).
   - Anything that doesn't match a built-in option becomes a custom entry; free text that doesn't map anywhere is kept as notes.
 
+### 13. Level estimates (pharmacokinetics graph)
+
+- **Opt-in per item.** The user enters the item's half-life (and, optionally, an absorption time for slower-release forms such as long esters). Nothing is pre-filled by the app.
+- **Graph:** estimated amount in the body over time, built from the actual dose logs (solid line) and projected forward from active regimens (dashed line). Shown per item, with a combined view for items sharing a unit.
+- **Model:** one-compartment, first-order elimination (each dose decays by half every half-life, and doses add up), with optional first-order absorption. The model and the parameters used are shown under the graph.
+- **Clearly an estimate:** labelled "Estimate" everywhere, with a note that real levels vary by person and only a lab test measures them. It shows amount (e.g. mg), not blood concentration, since that needs data the app doesn't have.
+- **No interpretation:** no target ranges, no "too high/low" markers, no alerts. Lab results can be shown on the same timeline as separate points, without comparison or commentary.
+
+### 14. Coach review (via files)
+
+- **Send for review:** the user exports a review file (chosen sections and date range, optionally protected with a share password) and emails it as in feature 11.
+- **Review mode:** the coach opens the same web app and loads the file. Nothing is saved on the coach's device beyond that session, and no passphrase or account is needed.
+- **Comments:** the coach can comment on any item: a planned day, meal, exercise slot, regimen, check-in or photo.
+- **Suggested edits:** the coach can propose changes (e.g. sets, foods, grams, time blocks), shown highlighted against the current plan, like tracked changes.
+- **Send back:** the coach exports a review-response file and emails it back.
+- **Apply:** the user imports it, sees comments and highlighted suggestions in place, and accepts or rejects each one. Accepted edits go through the normal editors and validation. Reviews are kept as a history.
+
 ---
 
 ## Data model sketch
@@ -212,10 +229,13 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 - [ ] Grocery list generator: yields, raw weights, "buy extra" factors, unit conversion.
 - [ ] Prep-session planner with fridge-life and freeze flags.
 
-### Phase 7: Labs & vitality
+### Phase 7: Labs, vitality & level estimates
 
 - [ ] Lab and biomarker entry, per-biomarker trend chart.
 - [ ] Daily sleep and energy log with charts.
+- [ ] Optional per-item estimate parameters (half-life, absorption time).
+- [ ] Pure estimation engine (superposition of doses, optional absorption) with unit tests against hand-calculated values.
+- [ ] Estimate graph: logged doses solid, projected regimen dashed, "Estimate" labelling, model and parameters shown, lab points on the same timeline.
 
 ### Phase 8: Planning, review & migration
 
@@ -229,6 +249,12 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 - [ ] PDF report generator (client-side).
 - [ ] CSV, JSON and Markdown exporters.
 - [ ] Email via the share sheet (Web Share API with files), with download + `mailto:` fallback.
+
+### Phase 10: Coach review
+
+- [ ] Review file format (versioned, optionally share-password protected).
+- [ ] Review mode in the app: load a file without unlocking, browse, comment, suggest edits, export the response.
+- [ ] Import a response: show comments and highlighted suggestions in place, accept/reject each, keep review history.
 
 ### Later / undecided
 
@@ -245,7 +271,9 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 - **Sharing:** no live sharing. Quick export in several formats, emailed through the device's mail app.
 - **Plans:** built by the user in the app from limited options. No AI.
 - **Nutrition:** the app only shows data; it never suggests adjustments.
+- **Level estimates:** included as an opt-in estimate graph from user-entered half-lives.
+- **Coach mode:** done through review files that go back and forth by email, not live access.
 
 ## Open questions
 
-None at the moment.
+1. **Drug reference data.** `notes.md` mentions a database of drugs and their interactions. Recommendation: no built-in interaction checker, because interaction warnings are medical advice and need a vetted, maintained source. Half-lives stay user-entered (custom-friendly). A built-in, editable list of reference half-lives with cited sources could be added later if wanted.
