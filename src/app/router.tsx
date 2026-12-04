@@ -80,6 +80,12 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
           }),
         },
         {
+          path: 'week',
+          lazy: async () => ({
+            Component: (await import('@/features/week/WeekScreen')).WeekScreen,
+          }),
+        },
+        {
           path: 'more',
           lazy: async () => ({
             Component: (await import('@/features/more/MoreScreen')).MoreScreen,
@@ -102,6 +108,12 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
           lazy: async () => ({
             Component: (await import('@/features/tracking/TrackingFieldsScreen'))
               .TrackingFieldsScreen,
+          }),
+        },
+        {
+          path: 'more/import',
+          lazy: async () => ({
+            Component: (await import('@/features/import/ImportScreen')).ImportScreen,
           }),
         },
         {

@@ -6,6 +6,7 @@ import { appStore } from '@/store';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Today' },
+  { to: '/week', label: 'Week' },
   { to: '/protocol', label: 'Protocol' },
   { to: '/training', label: 'Training' },
   { to: '/nutrition', label: 'Nutrition' },
@@ -26,7 +27,7 @@ export function AppShell(): React.JSX.Element {
           <img src="/favicon.svg" alt="" className="size-7" />
           <span className="font-semibold">RowSpam&apos;s Planner</span>
         </div>
-        <ul className="grid grid-cols-6 md:flex md:flex-col md:gap-1 md:px-2">
+        <ul className="grid grid-cols-7 md:flex md:flex-col md:gap-1 md:px-2">
           {NAV_ITEMS.map(({ to, label }) => (
             <li key={to}>
               <NavLink

@@ -28,6 +28,8 @@ export interface DayOverrideChange {
   workout?: string | 'none' | null;
   /** Replaces this date's meal swaps (an empty list means every block has its usual meal). */
   meals?: PlannedDay['meals'];
+  /** A note for this date; null or blank removes it. */
+  notes?: string | null;
 }
 
 /** The planned-day record after a change, or null when nothing is overridden any more. */
@@ -64,6 +66,14 @@ export function applyDayOverride(
   }
   if (change.meals !== undefined) {
     next.meals = change.meals;
+  }
+  if (change.notes !== undefined) {
+    const note = change.notes?.trim();
+    if (note) {
+      next.notes = note;
+    } else {
+      delete next.notes;
+    }
   }
   const empty =
     !next.dayTypeId &&

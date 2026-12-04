@@ -19,6 +19,11 @@ const LINKS = [
     description: 'Your own fields for check-ins and daily logs',
   },
   {
+    to: '/more/import',
+    label: 'Import training log',
+    description: 'Bring in weeks from the old Markdown log',
+  },
+  {
     to: '/more/backup',
     label: 'Backup & restore',
     description: 'Encrypted backup files',

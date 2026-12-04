@@ -33,3 +33,17 @@ export async function navigate(page: Page, name: string): Promise<void> {
     .getByRole('link', { name, exact: true })
     .click();
 }
+
+/** Draws a small real image in the browser and returns it as PNG bytes. */
+export async function makePng(page: Page, color: string): Promise<Buffer> {
+  const dataUrl = await page.evaluate((fill) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 60;
+    canvas.height = 80;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = fill;
+    ctx.fillRect(0, 0, 60, 80);
+    return canvas.toDataURL('image/png');
+  }, color);
+  return Buffer.from(dataUrl.split(',')[1]!, 'base64');
+}

@@ -213,3 +213,13 @@ export const shoppingListSchema = z.object({
   ...timestampsShape,
 });
 export type ShoppingList = z.infer<typeof shoppingListSchema>;
+
+/** Notes for one week: the user's own, plus text kept from an import (old plans, recipes). */
+export const weekNoteSchema = z.object({
+  /** The week's first date doubles as the id. */
+  id: isoDateSchema,
+  notes: z.string().max(5000).optional(),
+  imported: z.string().max(200_000).optional(),
+  ...timestampsShape,
+});
+export type WeekNote = z.infer<typeof weekNoteSchema>;

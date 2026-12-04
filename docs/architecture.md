@@ -77,6 +77,8 @@ database layer trivial.
   amount in the dose unit, never a concentration.
 - `reference/pkReference.*` — the SteroidPlotter reference values (generated JSON, validated on
   load). Regenerate with `npm run import:pk`; never edit the JSON by hand.
+- `review.ts` — weekly review counts: planned doses, meals and workouts against logs for the
+  days so far, cardio totals, daily-log averages and weight change. Counts only, no scores.
 - `nutrition.ts` — macro arithmetic (portions, kcal at 4/4/9 when not given), the day's planned
   meals (block meals plus per-date swaps), eaten totals from meal logs, and substitutions.
 - `foodSeeds.ts` — built-in foods from the user's substitutions reference (USDA values).
@@ -97,6 +99,22 @@ Photo → encrypted blob
 ```
 
 "Done vs planned" is derived by comparing logs with plans and regimens; it is never stored.
+
+## Importing the old training log
+
+`src/import/trainingRepo/` reads the Markdown weekly log (folders `week-NN` with `notes.md`,
+`compounds.md`, `training.md`, `schedule.md`, `nutrition.md`, `meal-prep-guide.md` and
+`pictures/`) chosen through a folder picker. Nothing is uploaded.
+
+- `parse.ts` — tolerant parsers for each page (week titles, stats, doses and frequencies, workouts,
+  time tables, the "This week" day list). Unparseable values are kept as notes, not guessed.
+- `build.ts` — pure: parsed weeks + existing data → an `ImportPlan` of new records, a summary and
+  warnings. Items and schedules come from the last selected week; full detail adds workouts,
+  timelines, a plan block with per-date planned days, and each week's pages as imported notes.
+  Anything that exists by name (or date, for check-ins and photos) is left alone, so a second
+  import adds nothing.
+- `save.ts` — writes the plan through the store in reference order, then re-encodes and encrypts
+  photos (noted `Imported: <file>` so they aren't imported twice).
 
 ## Reminders
 

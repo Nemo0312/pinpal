@@ -77,6 +77,14 @@ describe('day overrides', () => {
     expect(next.workoutTemplateId).toBe(PULL);
     expect(next.dayTypeId).toBeUndefined();
   });
+
+  it('keeps a note on its own and drops it when cleared', () => {
+    const noted = applyDayOverride(undefined, { notes: '  Cheat meal night ' }, base)!;
+    expect(noted.notes).toBe('Cheat meal night');
+    expect(applyDayOverride(noted, { notes: ' ' }, base)).toBeNull();
+    const withWorkout = applyDayOverride(noted, { workout: PULL }, base)!;
+    expect(applyDayOverride(withWorkout, { notes: null }, base)?.notes).toBeUndefined();
+  });
 });
 
 describe('exercise history', () => {

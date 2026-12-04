@@ -1,19 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createVault, navigate, unlock } from './helpers';
-
-/** Draws a small real image in the browser and returns it as PNG bytes. */
-async function makePng(page: Page, color: string): Promise<Buffer> {
-  const dataUrl = await page.evaluate((fill) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 60;
-    canvas.height = 80;
-    const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = fill;
-    ctx.fillRect(0, 0, 60, 80);
-    return canvas.toDataURL('image/png');
-  }, color);
-  return Buffer.from(dataUrl.split(',')[1]!, 'base64');
-}
+import { createVault, makePng, navigate, unlock } from './helpers';
 
 async function addCheckIn(page: Page, date: string, weight: string, waist?: string): Promise<void> {
   await page.getByRole('button', { name: 'New check-in' }).click();

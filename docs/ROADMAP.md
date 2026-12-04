@@ -250,9 +250,15 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 
 ### Phase 8: Planning, review & migration
 
-- [ ] Week view, plus clone and edit for next week.
-- [ ] Weekly review with adherence numbers.
-- [ ] Importer for the `training` repo: week-range picker, full-detail vs essentials, photos, unmatched items become custom entries.
+- [x] Week view, plus clone and edit for next week. Each day shows its day type, workout, meals
+      (swaps marked), doses and a per-date note; days are edited in place and copied forward.
+- [x] Weekly review with adherence numbers: doses, meals, workouts, cardio, sleep and energy
+      averages and weight, counted up to today. Plain counts; nothing is scored. Week notes, with
+      imported notes kept alongside.
+- [x] Importer for the `training` repo (More → Import training log): folder picker, week-range
+      picker, essentials vs full detail, preview with notes and warnings, photos. Unmatched
+      exercises and block types become custom entries; "X or Y" slots become alternatives.
+      Importing the same weeks again adds nothing.
 
 ### Phase 9: Sharing & export
 
