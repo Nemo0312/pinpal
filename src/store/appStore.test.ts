@@ -73,6 +73,25 @@ describe('app store', () => {
     expect(Object.values(state.data.blockTypes).every((b) => !b.isCustom)).toBe(true);
   });
 
+  it('adds built-in exercises once, keeping custom ones', async () => {
+    const { db, store } = setup();
+    await store.getState().setUp(PASS);
+    const count = Object.keys(store.getState().data.exercises).length;
+    expect(count).toBeGreaterThan(50);
+    await store.getState().save('exercises', {
+      id: crypto.randomUUID(),
+      name: 'Squat',
+      kind: 'strength',
+      isCustom: true,
+      createdAt: NOW,
+      updatedAt: NOW,
+    });
+    store.getState().lock();
+    await store.getState().unlock(PASS);
+    expect(Object.keys(store.getState().data.exercises)).toHaveLength(count + 1);
+    expect(await db.records.where('collection').equals('exercises').count()).toBe(count + 1);
+  });
+
   it('stores only ciphertext in IndexedDB', async () => {
     const { db, store } = setup();
     await store.getState().setUp(PASS);

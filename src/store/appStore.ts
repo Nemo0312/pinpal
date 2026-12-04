@@ -17,6 +17,7 @@ import { EncryptedRepository, type LoadIssue } from '@/db/repository';
 import {
   builtInBlockTypes,
   builtInDayTypes,
+  builtInExercises,
   createDefaultSettings,
   DEFAULT_OVERDUE_AFTER_MINUTES,
   SETTINGS_ID,
@@ -107,8 +108,30 @@ export function createAppStore(db: AppDatabase, options: AppStoreOptions = {}): 
     async function openSession(meta: VaultMeta, key: CryptoKey): Promise<void> {
       const repo = new EncryptedRepository(db, key);
       const { data, issues } = await repo.loadAll();
+      await addMissingBuiltIns(repo, data);
       session = { repo, meta };
       set({ status: 'unlocked', data, loadIssues: issues });
+    }
+
+    /**
+     * Built-in library entries added in later versions reach existing vaults here. An entry
+     * counts as present if a built-in with the same name exists (custom ones don't count).
+     */
+    async function addMissingBuiltIns(
+      repo: EncryptedRepository,
+      data: CollectionData,
+    ): Promise<void> {
+      const stamp = now();
+      const existing = new Set(
+        Object.values(data.exercises)
+          .filter((e) => !e.isCustom)
+          .map((e) => e.name.toLowerCase()),
+      );
+      for (const exercise of builtInExercises(stamp, newId)) {
+        if (!existing.has(exercise.name.toLowerCase())) {
+          data.exercises[exercise.id] = await repo.put('exercises', exercise);
+        }
+      }
     }
 
     function applyRecord<C extends CollectionName>(

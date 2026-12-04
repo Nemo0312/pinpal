@@ -25,6 +25,8 @@ export const planBlockSchema = z
     lengthWeeks: z.int().min(1).max(MAX_PLAN_WEEKS),
     /** Default day type for each weekday; individual dates can be overridden by a PlannedDay. */
     weekPattern: z.partialRecord(weekdayKeySchema, idSchema).optional(),
+    /** Default workout template for each weekday; overridable per date. */
+    workoutPattern: z.partialRecord(weekdayKeySchema, idSchema).optional(),
     /** Set when the block is ended before its planned length. */
     endedOn: isoDateSchema.optional(),
     notes: notesSchema,
@@ -44,12 +46,17 @@ export const plannedMealSchema = z.object({
   overrides: z.array(foodPortionSchema).min(1).optional(),
 });
 
+/**
+ * Per-date overrides of the plan block's weekly patterns. Each field left out falls back to
+ * the pattern; `noWorkout` forces a day without a workout even if the pattern has one.
+ */
 export const plannedDaySchema = z.object({
   id: idSchema,
   planBlockId: idSchema,
   date: isoDateSchema,
-  dayTypeId: idSchema,
+  dayTypeId: idSchema.optional(),
   workoutTemplateId: idSchema.optional(),
+  noWorkout: z.literal(true).optional(),
   meals: z.array(plannedMealSchema),
   notes: notesSchema,
   ...timestampsShape,

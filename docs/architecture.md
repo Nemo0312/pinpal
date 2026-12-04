@@ -70,6 +70,10 @@ database layer trivial.
   U-100 units; other units must match exactly.
 - `stock.ts` — container levels from logged doses and days left from the planned schedule.
 - `ics.ts` — neutral calendar export (one event per date and time, stable UIDs).
+- `training.ts` — week dates, per-date overrides on top of the block's weekly patterns
+  (`applyDayOverride`), exercise history from workout logs, set summaries and best sets.
+- `seeds.ts` — built-in library entries. Built-in exercises missing from a vault (matched by
+  name) are added on unlock, so later additions reach existing vaults.
 
 ### Relationships
 

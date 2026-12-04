@@ -20,12 +20,30 @@ export function dayTypeFor(
   plannedDays: readonly PlannedDay[],
 ): string | undefined {
   const override = plannedDays.find((d) => d.date === date);
-  if (override) {
+  if (override?.dayTypeId) {
     return override.dayTypeId;
   }
-  const block = blockCovering(date, planBlocks);
-  const weekday = String(getDay(parseISO(date))) as `${0 | 1 | 2 | 3 | 4 | 5 | 6}`;
-  return block?.weekPattern?.[weekday];
+  return blockCovering(date, planBlocks)?.weekPattern?.[weekdayKey(date)];
+}
+
+/** The workout planned for a date: a per-date override wins, else the block's pattern. */
+export function workoutFor(
+  date: string,
+  planBlocks: readonly PlanBlock[],
+  plannedDays: readonly PlannedDay[],
+): string | undefined {
+  const override = plannedDays.find((d) => d.date === date);
+  if (override?.noWorkout) {
+    return undefined;
+  }
+  if (override?.workoutTemplateId) {
+    return override.workoutTemplateId;
+  }
+  return blockCovering(date, planBlocks)?.workoutPattern?.[weekdayKey(date)];
+}
+
+export function weekdayKey(date: string): `${0 | 1 | 2 | 3 | 4 | 5 | 6}` {
+  return String(getDay(parseISO(date))) as `${0 | 1 | 2 | 3 | 4 | 5 | 6}`;
 }
 
 export function blockCovering(

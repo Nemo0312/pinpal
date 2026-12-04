@@ -53,9 +53,16 @@ export interface TrendChartProps {
   label: string;
   unit: string;
   points: readonly SeriesPoint[];
+  /** What each dot is, e.g. "Check-ins" or "Sessions". */
+  pointLabel?: string;
 }
 
-export function TrendChart({ label, unit, points }: TrendChartProps): React.JSX.Element {
+export function TrendChart({
+  label,
+  unit,
+  points,
+  pointLabel = 'Check-ins',
+}: TrendChartProps): React.JSX.Element {
   const rows: Row[] = useMemo(() => {
     const averages = trailingAverage(points, AVERAGE_WINDOW);
     return points.map((p, i) => {
@@ -78,7 +85,7 @@ export function TrendChart({ label, unit, points }: TrendChartProps): React.JSX.
         <div className="flex flex-wrap gap-4 text-xs text-muted-foreground" aria-hidden>
           <span className="flex items-center gap-1.5">
             <span className="size-2 rounded-full bg-muted-foreground" />
-            Check-ins
+            {pointLabel}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-0.5 w-4 rounded-full bg-foreground" />
@@ -90,7 +97,7 @@ export function TrendChart({ label, unit, points }: TrendChartProps): React.JSX.
         role="img"
         aria-label={
           first && last
-            ? `${label} from ${formatNumber(first.value, 1)} ${unit} on ${first.date} to ${formatNumber(last.value, 1)} ${unit} on ${last.date}, ${points.length} check-ins`
+            ? `${label} from ${formatNumber(first.value, 1)} ${unit} on ${first.date} to ${formatNumber(last.value, 1)} ${unit} on ${last.date}, ${points.length} ${pointLabel.toLowerCase()}`
             : label
         }
         className="h-56 w-full"
@@ -125,7 +132,7 @@ export function TrendChart({ label, unit, points }: TrendChartProps): React.JSX.
             />
             <Line
               dataKey="value"
-              name="Check-ins"
+              name={pointLabel}
               stroke="var(--muted-foreground)"
               strokeOpacity={0.35}
               strokeWidth={1.5}

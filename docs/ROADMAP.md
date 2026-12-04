@@ -218,10 +218,10 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 
 ### Phase 4: Training
 
-- [ ] Exercise library and workout templates with alternatives.
-- [ ] Weekly split planner, with copy-forward.
-- [ ] Workout logger showing last session, plus a rest timer.
-- [ ] Per-exercise history, PRs, cardio log.
+- [x] Exercise library (61 built-ins, added to existing vaults automatically; custom exercises from any picker) and workout templates with alternatives, target sets and rep ranges.
+- [x] Weekly split planner: workout per weekday in the block's weekly pattern, per-date changes, copy a week to the next.
+- [x] Workout logger showing last session and best set, alternatives per slot, warm-up sets, plus a rest timer.
+- [x] Per-exercise history, best sets (heaviest, most reps, most volume) with a chart, and a cardio log.
 
 ### Phase 5: Nutrition
 

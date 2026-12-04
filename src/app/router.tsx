@@ -37,12 +37,30 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
             Component: (await import('@/features/protocol/ItemScreen')).ItemScreen,
           }),
         },
-        comingSoon(
-          'training',
-          'Training',
-          4,
-          'Workout templates, set logging, history and cardio.',
-        ),
+        {
+          path: 'training',
+          lazy: async () => ({
+            Component: (await import('@/features/training/TrainingScreen')).TrainingScreen,
+          }),
+        },
+        {
+          path: 'training/exercises',
+          lazy: async () => ({
+            Component: (await import('@/features/training/ExerciseScreens')).ExerciseLibraryScreen,
+          }),
+        },
+        {
+          path: 'training/exercises/:exerciseId',
+          lazy: async () => ({
+            Component: (await import('@/features/training/ExerciseScreens')).ExerciseScreen,
+          }),
+        },
+        {
+          path: 'training/log/:date',
+          lazy: async () => ({
+            Component: (await import('@/features/training/WorkoutLogScreen')).WorkoutLogScreen,
+          }),
+        },
         comingSoon(
           'nutrition',
           'Nutrition',

@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { format, parseISO } from 'date-fns';
 import { Link } from 'react-router';
-import { toast } from 'sonner';
 import { BackupReminderBanner } from '@/components/BackupReminderBanner';
 import { PageHeader } from '@/components/PageHeader';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -25,48 +24,22 @@ import {
   scheduleForDate,
   templateFor,
   toIsoDate,
-  type PlannedDay,
+  workoutFor,
 } from '@/domain';
 import { describeDose } from '@/features/protocol/format';
 import { LogDoseDialog } from '@/features/protocol/LogDoseDialog';
+import { setDayOverride } from '@/features/plans/dayOverrides';
+import { useWorkoutName } from '@/features/training/useWorkoutName';
 import {
   useEffectiveDoseLogs,
   useNameLookup,
   usePlanContext,
 } from '@/features/protocol/usePlanContext';
-import { errorMessage } from '@/lib/errors';
 import { useNow } from '@/lib/useToday';
-import { appStore, overdueAfterMinutes, selectSettings, useAppStore } from '@/store';
+import { overdueAfterMinutes, selectSettings, useAppStore } from '@/store';
 import { useCollection } from '@/store/hooks';
 import { DoseRow, type DoseRowData } from './DoseRow';
 import { buildTimeline } from './timeline';
-
-async function setTodayDayType(
-  today: string,
-  dayTypeId: string,
-  planBlockId: string,
-  existing: PlannedDay | undefined,
-): Promise<void> {
-  const now = new Date().toISOString();
-  try {
-    await appStore.getState().save(
-      'plannedDays',
-      existing
-        ? { ...existing, dayTypeId, updatedAt: now }
-        : {
-            id: crypto.randomUUID(),
-            planBlockId,
-            date: today,
-            dayTypeId,
-            meals: [],
-            createdAt: now,
-            updatedAt: now,
-          },
-    );
-  } catch (e) {
-    toast.error(errorMessage(e));
-  }
-}
 
 function LoadIssuesAlert(): React.JSX.Element | null {
   const count = useAppStore((s) => s.loadIssues.length);
@@ -95,6 +68,8 @@ export function TodayScreen(): React.JSX.Element {
   const logs = useEffectiveDoseLogs();
   const settings = useAppStore(selectSettings);
   const blockTypeName = useNameLookup('blockTypes');
+  const workoutName = useWorkoutName();
+  const workoutLogs = useCollection('workoutLogs');
 
   const itemById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   const block = blockCovering(today, context.planBlocks);
@@ -102,24 +77,26 @@ export function TodayScreen(): React.JSX.Element {
   const override = context.plannedDays.find((d) => d.date === today);
   const dayTypeId = dayTypeFor(today, context.planBlocks, context.plannedDays);
   const template = templateFor(dayTypeId, context.scheduleTemplates);
+  const workoutId = workoutFor(today, context.planBlocks, context.plannedDays);
+  const workoutLogged = workoutLogs.some((l) => l.date === today && l.sets.length > 0);
 
-  const rows: DoseRowData[] = useMemo(() => {
-    const statusContext = {
-      today,
-      nowTime,
-      overdueAfterMinutes: overdueAfterMinutes(settings),
-    };
-    return scheduleForDate(context.regimens, today, dayTypeId, template).flatMap((dose) => {
+  const statusContext = {
+    today,
+    nowTime,
+    overdueAfterMinutes: overdueAfterMinutes(settings),
+  };
+  const rows: DoseRowData[] = scheduleForDate(context.regimens, today, dayTypeId, template).flatMap(
+    (dose) => {
       const item = itemById.get(dose.itemId);
       if (!item) {
         return [];
       }
       const log = logForScheduledDose(dose, logs);
       return [{ dose, item, log, status: doseStatus(dose, log, statusContext) }];
-    });
-  }, [context.regimens, today, nowTime, dayTypeId, template, itemById, logs, settings]);
+    },
+  );
 
-  const timeline = useMemo(() => buildTimeline(rows, template), [rows, template]);
+  const timeline = buildTimeline(rows, template);
   const doneCount = rows.filter((r) => r.log).length;
 
   const asNeeded = context.regimens.filter(
@@ -150,7 +127,7 @@ export function TodayScreen(): React.JSX.Element {
           <span className="flex items-center gap-2">
             <Select
               value={dayTypeId ?? ''}
-              onValueChange={(v) => void setTodayDayType(today, v, block.id, override)}
+              onValueChange={(v) => void setDayOverride(today, block.id, { dayTypeId: v })}
             >
               <SelectTrigger aria-label="Today’s day type" size="sm" className="w-40">
                 <SelectValue placeholder="No day type" />
@@ -165,12 +142,12 @@ export function TodayScreen(): React.JSX.Element {
                   ))}
               </SelectContent>
             </Select>
-            {override && (
+            {override?.dayTypeId && (
               <Button
                 variant="link"
                 size="sm"
                 className="px-0"
-                onClick={() => void appStore.getState().remove('plannedDays', override.id)}
+                onClick={() => void setDayOverride(today, block.id, { dayTypeId: null })}
               >
                 Use weekly pattern
               </Button>
@@ -183,6 +160,20 @@ export function TodayScreen(): React.JSX.Element {
           </span>
         )}
       </div>
+
+      {workoutId && (
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-muted-foreground">Workout</p>
+            <p className="font-medium">{workoutName(workoutId)}</p>
+          </div>
+          <Button asChild size="sm" variant={workoutLogged ? 'outline' : 'default'}>
+            <Link to="/training/log/today">
+              {workoutLogged ? 'Continue logging' : 'Log workout'}
+            </Link>
+          </Button>
+        </div>
+      )}
 
       {nothingSetUp ? (
         <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">

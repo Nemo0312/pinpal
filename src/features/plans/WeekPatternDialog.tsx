@@ -10,7 +10,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -31,14 +30,17 @@ const NONE = 'none';
 export function WeekPatternDialog({ block }: { block: PlanBlock }): React.JSX.Element {
   const weekStartsOn = useAppStore((s) => selectSettings(s).weekStartsOn);
   const dayTypes = useCollection('dayTypes').filter((d) => !d.archivedAt);
+  const workouts = useCollection('workoutTemplates').filter((w) => !w.archivedAt);
   const [open, setOpen] = useState(false);
   const [pattern, setPattern] = useState<Pattern>(block.weekPattern ?? {});
+  const [workoutPattern, setWorkoutPattern] = useState<Pattern>(block.workoutPattern ?? {});
 
   async function save(): Promise<void> {
     try {
       await appStore.getState().save('planBlocks', {
         ...block,
         weekPattern: pattern,
+        workoutPattern,
         updatedAt: new Date().toISOString(),
       });
       toast.success('Weekly pattern saved');
@@ -54,6 +56,7 @@ export function WeekPatternDialog({ block }: { block: PlanBlock }): React.JSX.El
       onOpenChange={(next) => {
         if (next) {
           setPattern(block.weekPattern ?? {});
+          setWorkoutPattern(block.workoutPattern ?? {});
         }
         setOpen(next);
       }}
@@ -63,34 +66,40 @@ export function WeekPatternDialog({ block }: { block: PlanBlock }): React.JSX.El
           Weekly pattern
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Weekly pattern for “{block.name}”</DialogTitle>
           <DialogDescription>
-            The usual day type for each weekday. You can still change a single day from Today.
+            The usual day type and workout for each weekday. Single dates can still be changed from
+            Today or the Training week view.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
           {orderedWeekdays(weekStartsOn).map((day) => {
             const key = String(day) as WeekdayKey;
-            return (
-              <div key={day} className="flex items-center justify-between gap-4">
-                <Label htmlFor={`pattern-${day}`}>{WEEKDAY_LONG[day]}</Label>
-                <Select
-                  value={pattern[key] ?? NONE}
-                  onValueChange={(v) =>
-                    setPattern((p) => {
-                      const next = { ...p };
-                      if (v === NONE) {
-                        delete next[key];
-                      } else {
-                        next[key] = v;
-                      }
-                      return next;
-                    })
+            const set =
+              (setter: typeof setPattern) =>
+              (v: string): void =>
+                setter((p) => {
+                  const next = { ...p };
+                  if (v === NONE) {
+                    delete next[key];
+                  } else {
+                    next[key] = v;
                   }
-                >
-                  <SelectTrigger id={`pattern-${day}`} className="w-44">
+                  return next;
+                });
+            return (
+              <fieldset
+                key={day}
+                className="grid gap-2 sm:grid-cols-[6rem_1fr_1fr] sm:items-center"
+              >
+                <legend className="sr-only">{WEEKDAY_LONG[day]}</legend>
+                <span className="text-sm font-medium" aria-hidden>
+                  {WEEKDAY_LONG[day]}
+                </span>
+                <Select value={pattern[key] ?? NONE} onValueChange={set(setPattern)}>
+                  <SelectTrigger aria-label={`${WEEKDAY_LONG[day]} day type`} className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -102,7 +111,20 @@ export function WeekPatternDialog({ block }: { block: PlanBlock }): React.JSX.El
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
+                <Select value={workoutPattern[key] ?? NONE} onValueChange={set(setWorkoutPattern)}>
+                  <SelectTrigger aria-label={`${WEEKDAY_LONG[day]} workout`} className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={NONE}>No workout</SelectItem>
+                    {workouts.map((w) => (
+                      <SelectItem key={w.id} value={w.id}>
+                        {w.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </fieldset>
             );
           })}
         </div>
