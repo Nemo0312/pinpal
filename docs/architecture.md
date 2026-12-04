@@ -31,6 +31,10 @@ domain/  ◄── Zod schemas + pure functions, used by every layer above
   data, so ciphertext can't be swapped between records undetected.
 - **What stays readable in IndexedDB:** collection names, record ids and counts. Everything else,
   including names, dates and doses, is ciphertext.
+- **Photos** are stored as separate encrypted blobs (`blobs` table, AAD `blob:<id>`), decrypted
+  only when shown. They are re-encoded to JPEG (max 1600 px, plus a 400 px thumbnail) before
+  encryption, which also strips EXIF metadata such as GPS location. Decrypted images are shown via
+  object URLs that are all revoked when the app locks.
 - **Auto-lock** after the user-chosen idle time, also checked when the tab returns from the
   background.
 
@@ -90,7 +94,8 @@ file (neutral event titles) so the user's calendar app does the reminding.
 
 ## Backups, export and sharing
 
-- **Backup:** a JSON file holding the wrapped data key and every encrypted row, copied as-is.
+- **Backup:** a JSON file holding the wrapped data key and every encrypted row and photo blob,
+  copied as-is (format version 2; version 1 files without photos still restore).
   It opens only with the passphrase that was current when it was made. Restoring decrypts and
   validates every record first, then replaces all local data in one transaction, and the app
   unlocks with the backup's passphrase.

@@ -12,6 +12,13 @@ export interface EncryptedRow {
   data: Uint8Array<ArrayBuffer>;
 }
 
+/** Encrypted binary content (photos), loaded only when needed rather than at unlock. */
+export interface EncryptedBlob {
+  id: string;
+  iv: Uint8Array<ArrayBuffer>;
+  data: Uint8Array<ArrayBuffer>;
+}
+
 export interface MetaRow {
   key: 'vault';
   value: VaultMeta;
@@ -20,12 +27,16 @@ export interface MetaRow {
 export class AppDatabase extends Dexie {
   declare meta: Table<MetaRow, MetaRow['key']>;
   declare records: Table<EncryptedRow, [string, string]>;
+  declare blobs: Table<EncryptedBlob, string>;
 
   constructor(name: string = DATABASE_NAME) {
     super(name);
     this.version(1).stores({
       meta: 'key',
       records: '[collection+id], collection',
+    });
+    this.version(2).stores({
+      blobs: 'id',
     });
   }
 
@@ -35,5 +46,14 @@ export class AppDatabase extends Dexie {
 
   async setVaultMeta(value: VaultMeta): Promise<void> {
     await this.meta.put({ key: 'vault', value });
+  }
+
+  /** Removes the vault and everything encrypted with it. */
+  async clearAll(): Promise<void> {
+    await this.transaction('rw', this.meta, this.records, this.blobs, async () => {
+      await this.records.clear();
+      await this.blobs.clear();
+      await this.meta.clear();
+    });
   }
 }

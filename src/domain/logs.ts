@@ -139,6 +139,8 @@ export const photoSchema = z.object({
   takenOn: isoDateSchema,
   pose: z.string().trim().max(40).optional(),
   blobId: idSchema,
+  /** Small preview for galleries, so browsing doesn't decrypt full-size images. */
+  thumbBlobId: idSchema.optional(),
   mimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']),
   width: z.int().positive(),
   height: z.int().positive(),

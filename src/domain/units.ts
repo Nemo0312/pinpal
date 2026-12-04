@@ -1,6 +1,6 @@
 // Unit arithmetic for doses. Only conversions that are pure arithmetic are done here:
 // mass units convert into each other; anything else (IU, mL, capsules) must match exactly.
-import type { Quantity } from './common';
+import type { Mass, MassUnit, Quantity } from './common';
 import type { Item } from './library';
 
 /** Mass units as powers of ten of a gram, so conversions stay exact (1 mg = 1000 mcg). */
@@ -85,4 +85,14 @@ export function formatVolumeMl(volumeMl: number): string {
 
 export function formatQuantity(q: Quantity): string {
   return `${formatNumber(q.value)} ${q.unit}`;
+}
+
+/** Exact by definition: 1 lb = 0.45359237 kg. */
+export const KG_PER_LB = 0.45359237;
+
+export function convertMass(mass: Mass, to: MassUnit): number {
+  if (mass.unit === to) {
+    return mass.value;
+  }
+  return to === 'kg' ? mass.value * KG_PER_LB : mass.value / KG_PER_LB;
 }

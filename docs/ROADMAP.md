@@ -212,9 +212,9 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 
 ### Phase 3: Body & progress
 
-- [ ] Check-in form and history.
-- [ ] Encrypted photo storage (with resizing), gallery and side-by-side compare.
-- [ ] Weight trend chart.
+- [x] Check-in form and history, including custom check-in fields.
+- [x] Encrypted photo storage (resized to 1600 px, thumbnails, location data stripped by re-encoding), gallery, viewer and side-by-side compare; photos are included in backups (backup format v2).
+- [x] Trend chart for weight, body fat and any numeric custom field, with a 3-check-in average.
 
 ### Phase 4: Training
 

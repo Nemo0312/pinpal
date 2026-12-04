@@ -20,6 +20,7 @@ import {
   createDefaultSettings,
   DEFAULT_OVERDUE_AFTER_MINUTES,
   SETTINGS_ID,
+  type Photo,
   type Settings,
 } from '@/domain';
 
@@ -47,6 +48,15 @@ export interface AppState {
   restoreBackup(file: BackupFile, passphrase: string): Promise<void>;
   /** Deletes the vault and all data. Used when the passphrase is lost. */
   eraseEverything(): Promise<void>;
+  /** Stores a photo's encrypted image (and optional thumbnail), then its record. */
+  savePhoto(
+    photo: Photo,
+    image: Uint8Array<ArrayBuffer>,
+    thumbnail?: Uint8Array<ArrayBuffer>,
+  ): Promise<Photo>;
+  /** Decrypts stored binary content such as a photo. */
+  readBlob(id: string): Promise<Uint8Array<ArrayBuffer> | undefined>;
+  deletePhoto(id: string): Promise<void>;
   /** Applies a change made in another tab. */
   handleSyncMessage(message: SyncMessage): Promise<void>;
 }
@@ -177,6 +187,33 @@ export function createAppStore(db: AppDatabase, options: AppStoreOptions = {}): 
         channel?.postMessage({ kind: 'record', collection, id });
       },
 
+      async savePhoto(photo, image, thumbnail) {
+        const { repo } = requireSession();
+        if (thumbnail && !photo.thumbBlobId) {
+          throw new Error('A thumbnail needs a thumbBlobId');
+        }
+        await repo.putBlob(photo.blobId, image);
+        if (thumbnail && photo.thumbBlobId) {
+          await repo.putBlob(photo.thumbBlobId, thumbnail);
+        }
+        return get().save('photos', photo);
+      },
+
+      async readBlob(id) {
+        return requireSession().repo.getBlob(id);
+      },
+
+      async deletePhoto(id) {
+        const { repo } = requireSession();
+        const photo = get().data.photos[id];
+        await get().remove('photos', id);
+        if (photo) {
+          await repo.deleteBlobs(
+            photo.thumbBlobId ? [photo.blobId, photo.thumbBlobId] : [photo.blobId],
+          );
+        }
+      },
+
       async handleSyncMessage(message) {
         if (message.kind === 'vault') {
           session = null;
@@ -220,10 +257,7 @@ export function createAppStore(db: AppDatabase, options: AppStoreOptions = {}): 
 
       async eraseEverything() {
         session = null;
-        await db.transaction('rw', db.meta, db.records, async () => {
-          await db.records.clear();
-          await db.meta.clear();
-        });
+        await db.clearAll();
         set({ status: 'setup', data: emptyCollectionData(), loadIssues: [] });
         channel?.postMessage({ kind: 'vault' });
       },

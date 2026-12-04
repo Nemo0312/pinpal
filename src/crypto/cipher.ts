@@ -24,6 +24,34 @@ export async function encryptJson(
   return { iv, data: new Uint8Array(data) };
 }
 
+/** Encrypts raw bytes, e.g. a photo. */
+export async function encryptBytes(
+  key: CryptoKey,
+  bytes: Uint8Array<ArrayBuffer>,
+  aad: string,
+): Promise<Ciphertext> {
+  const iv = randomBytes(IV_BYTES);
+  const data = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv, additionalData: utf8Encode(aad) },
+    key,
+    bytes,
+  );
+  return { iv, data: new Uint8Array(data) };
+}
+
+export async function decryptBytes(
+  key: CryptoKey,
+  ciphertext: Ciphertext,
+  aad: string,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const plain = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: ciphertext.iv, additionalData: utf8Encode(aad) },
+    key,
+    ciphertext.data,
+  );
+  return new Uint8Array(plain);
+}
+
 export async function decryptJson(
   key: CryptoKey,
   ciphertext: Ciphertext,

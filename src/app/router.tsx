@@ -49,7 +49,12 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
           5,
           'Foods, meals, macro targets and the substitution calculator.',
         ),
-        comingSoon('progress', 'Progress', 3, 'Check-ins, progress photos and weight trends.'),
+        {
+          path: 'progress',
+          lazy: async () => ({
+            Component: (await import('@/features/progress/ProgressScreen')).ProgressScreen,
+          }),
+        },
         {
           path: 'more',
           lazy: async () => ({

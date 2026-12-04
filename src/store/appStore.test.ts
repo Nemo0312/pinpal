@@ -3,7 +3,7 @@ import { WrongPassphraseError } from '@/crypto/vault';
 import { InvalidBackupError, parseBackup } from '@/db/backup';
 import { AppDatabase } from '@/db/database';
 import { AppendOnlyError } from '@/db/repository';
-import type { DoseLog, PlanBlock } from '@/domain';
+import type { DoseLog, Photo, PlanBlock } from '@/domain';
 import { createAppStore, selectSettings, type SyncChannel, type SyncMessage } from './appStore';
 
 const PASS = 'correct horse battery';
@@ -165,6 +165,88 @@ describe('app store', () => {
     expect(store.getState().status).toBe('setup');
     expect(await db.records.count()).toBe(0);
     expect(await db.getVaultMeta()).toBeUndefined();
+  });
+});
+
+function photo(): Photo {
+  return {
+    id: crypto.randomUUID(),
+    takenOn: '2026-12-04',
+    pose: 'Front',
+    blobId: crypto.randomUUID(),
+    thumbBlobId: crypto.randomUUID(),
+    mimeType: 'image/jpeg',
+    width: 3,
+    height: 4,
+    createdAt: NOW,
+  };
+}
+
+const IMAGE = new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3, 4, 5]);
+const THUMB = new Uint8Array([0xff, 0xd8, 0xff, 9]);
+
+describe('photos', () => {
+  it('stores image bytes encrypted and reads them back', async () => {
+    const { db, store } = setup();
+    await store.getState().setUp(PASS);
+    const p = await store.getState().savePhoto(photo(), IMAGE, THUMB);
+    expect(store.getState().data.photos[p.id]).toEqual(p);
+    const stored = await db.blobs.get(p.blobId);
+    expect(stored!.data).not.toEqual(IMAGE);
+    expect(await store.getState().readBlob(p.blobId)).toEqual(IMAGE);
+    expect(await store.getState().readBlob(p.thumbBlobId!)).toEqual(THUMB);
+  });
+
+  it('deletes the record and its blobs', async () => {
+    const { db, store } = setup();
+    await store.getState().setUp(PASS);
+    const p = await store.getState().savePhoto(photo(), IMAGE, THUMB);
+    await store.getState().deletePhoto(p.id);
+    expect(store.getState().data.photos[p.id]).toBeUndefined();
+    expect(await db.blobs.count()).toBe(0);
+  });
+
+  it('is included in backups and cleared by erase', async () => {
+    const source = setup();
+    await source.store.getState().setUp(PASS);
+    const p = await source.store.getState().savePhoto(photo(), IMAGE, THUMB);
+    const backup = await source.store.getState().exportBackup();
+    expect(backup.version).toBe(2);
+    expect(backup.blobs).toHaveLength(2);
+
+    const target = setup();
+    await target.store.getState().init();
+    await target.store.getState().restoreBackup(parseBackup(JSON.stringify(backup)), PASS);
+    expect(await target.store.getState().readBlob(p.blobId)).toEqual(IMAGE);
+
+    await target.store.getState().eraseEverything();
+    expect(await target.db.blobs.count()).toBe(0);
+  });
+
+  it('rejects a backup whose photo data is damaged', async () => {
+    const source = setup();
+    await source.store.getState().setUp(PASS);
+    await source.store.getState().savePhoto(photo(), IMAGE, THUMB);
+    const backup = structuredClone(await source.store.getState().exportBackup());
+    const blob = backup.blobs![0]!;
+    blob.data = blob.data.startsWith('A') ? `B${blob.data.slice(1)}` : `A${blob.data.slice(1)}`;
+    const target = setup();
+    await target.store.getState().init();
+    await expect(target.store.getState().restoreBackup(backup, PASS)).rejects.toBeInstanceOf(
+      InvalidBackupError,
+    );
+  });
+
+  it('still restores version 1 backups without photos', async () => {
+    const source = setup();
+    await source.store.getState().setUp(PASS);
+    const block = await source.store.getState().save('planBlocks', planBlock());
+    const { blobs: _blobs, ...rest } = await source.store.getState().exportBackup();
+    const v1 = { ...rest, version: 1 };
+    const target = setup();
+    await target.store.getState().init();
+    await target.store.getState().restoreBackup(parseBackup(JSON.stringify(v1)), PASS);
+    expect(target.store.getState().data.planBlocks[block.id]).toEqual(block);
   });
 });
 

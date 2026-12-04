@@ -10,3 +10,4 @@ export * from './dosing';
 export * from './stock';
 export * from './ics';
 export * from './time';
+export * from './progress';

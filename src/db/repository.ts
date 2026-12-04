@@ -1,5 +1,5 @@
 // Reads and writes records through the encryption layer, validating every record.
-import { decryptJson, encryptJson } from '@/crypto/cipher';
+import { decryptBytes, decryptJson, encryptBytes, encryptJson } from '@/crypto/cipher';
 import {
   APPEND_ONLY,
   COLLECTIONS,
@@ -27,6 +27,10 @@ export interface LoadIssue {
 
 export function recordAad(collection: string, id: string): string {
   return `${collection}:${id}`;
+}
+
+export function blobAad(id: string): string {
+  return `blob:${id}`;
 }
 
 export async function decryptRow(
@@ -97,6 +101,21 @@ export class EncryptedRepository {
     }
     const result = await decryptRow(this.key, row);
     return result.ok ? (result.record as RecordOf<C>) : undefined;
+  }
+
+  async putBlob(id: string, bytes: Uint8Array<ArrayBuffer>): Promise<void> {
+    const ciphertext = await encryptBytes(this.key, bytes, blobAad(id));
+    await this.db.blobs.put({ id, ...ciphertext });
+  }
+
+  /** Decrypted bytes, or undefined if the blob doesn't exist. */
+  async getBlob(id: string): Promise<Uint8Array<ArrayBuffer> | undefined> {
+    const row = await this.db.blobs.get(id);
+    return row ? decryptBytes(this.key, row, blobAad(id)) : undefined;
+  }
+
+  async deleteBlobs(ids: readonly string[]): Promise<void> {
+    await this.db.blobs.bulkDelete([...ids]);
   }
 
   async remove(collection: CollectionName, id: string): Promise<void> {
