@@ -36,6 +36,12 @@ First-time e2e setup: `npx playwright install chromium`.
 
 Docs: [architecture](docs/architecture.md) · [roadmap](docs/ROADMAP.md) · [agent guide](AGENTS.md)
 
+## Credits
+
+Pharmacokinetic reference values (half-lives, Tmax, Cmax, bioavailability and sources) come
+from the [SteroidPlotter Data](https://docs.google.com/spreadsheets/d/1Hrbw5eXb8bw1YfZZmBHHS3IY_j95V5DJsc6-piO__Ns)
+sheet by gregbarnhurst (SteroidPlotter).
+
 ## Disclaimer
 
 RowSpam's Planner is a personal tracking tool. It does not provide medical advice; consult a

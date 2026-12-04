@@ -280,7 +280,8 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 - **Nutrition:** the app only shows data; it never suggests adjustments.
 - **Level estimates:** included as an opt-in estimate graph. Parameters come from the SteroidPlotter reference sheet (editable defaults with sources and quality flags) or are entered by hand. No interaction checker.
 - **Coach mode:** done through review files that go back and forth by email, not live access.
+- **Reference data credit:** the SteroidPlotter sheet is credited to its author (gregbarnhurst / SteroidPlotter) in the app's About screen, next to the reference values, and in the README.
 
 ## Open questions
 
-1. **Permission for the reference sheet.** It's owned by someone else (the SteroidPlotter author) and shared as view-only. Using it privately is fine; if the app is ever published, credit the author and ask for permission to redistribute the data.
+None at the moment.
