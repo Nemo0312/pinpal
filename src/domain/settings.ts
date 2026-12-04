@@ -11,6 +11,8 @@ export const settingsSchema = z.object({
   /** 0 = Sunday ... 6 = Saturday. */
   weekStartsOn: z.int().min(0).max(6),
   autoLockMinutes: z.int().min(1).max(240),
+  /** How long after its time a dose counts as overdue rather than due. Default 60. */
+  overdueAfterMinutes: z.int().min(5).max(1440).optional(),
   lastBackupAt: isoDateTimeSchema.optional(),
   ...timestampsShape,
 });

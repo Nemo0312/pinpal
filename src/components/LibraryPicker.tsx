@@ -1,7 +1,7 @@
 // Searchable picker for any library (exercises, foods, items, block types, ...).
 // When nothing matches the search, it offers to create a custom entry on the spot.
 import { useMemo, useState } from 'react';
-import { CheckIcon, ChevronsUpDownIcon, PlusIcon } from 'lucide-react';
+import { CheckIcon, ChevronsUpDownIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -91,7 +91,7 @@ export function LibraryPicker<T extends LibraryOption>({
           role="combobox"
           aria-expanded={open}
           aria-label={label}
-          className="w-full justify-between font-normal"
+          className="w-full min-w-0 justify-between font-normal"
         >
           <span className={cn('truncate', !selected && 'text-muted-foreground')}>
             {selected?.name ?? placeholder}
@@ -130,7 +130,6 @@ export function LibraryPicker<T extends LibraryOption>({
                   disabled={creating}
                   onSelect={() => void createCustom()}
                 >
-                  <PlusIcon />
                   Add custom “{search.trim()}”
                 </CommandItem>
               </CommandGroup>

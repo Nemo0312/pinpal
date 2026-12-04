@@ -7,10 +7,14 @@ import {
   nameSchema,
   notesSchema,
   quantitySchema,
+  timeOfDaySchema,
   timestampsShape,
 } from './common';
 
 export const MAX_PLAN_WEEKS = 104;
+
+/** Weekday as a string key, "0" = Sunday ... "6" = Saturday. */
+export const weekdayKeySchema = z.enum(['0', '1', '2', '3', '4', '5', '6']);
 
 /** A planning period whose length the user chooses (e.g. 4, 8, 12 weeks or custom). */
 export const planBlockSchema = z
@@ -19,6 +23,8 @@ export const planBlockSchema = z
     name: nameSchema,
     startDate: isoDateSchema,
     lengthWeeks: z.int().min(1).max(MAX_PLAN_WEEKS),
+    /** Default day type for each weekday; individual dates can be overridden by a PlannedDay. */
+    weekPattern: z.partialRecord(weekdayKeySchema, idSchema).optional(),
     /** Set when the block is ended before its planned length. */
     endedOn: isoDateSchema.optional(),
     notes: notesSchema,
@@ -56,6 +62,12 @@ export const frequencySchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('daily') }),
   /** Alternate days counted from the anchor date. */
   z.object({ type: z.literal('everyOtherDay'), anchorDate: isoDateSchema }),
+  /** Every n days counted from the anchor date, e.g. every 3 days. */
+  z.object({
+    type: z.literal('everyNDays'),
+    n: z.int().min(2).max(90),
+    anchorDate: isoDateSchema,
+  }),
   /** Only on days of these types, e.g. training days only. */
   z.object({ type: z.literal('dayTypes'), dayTypeIds: z.array(idSchema).min(1) }),
   /** Fixed weekdays, 0 = Sunday ... 6 = Saturday. */
@@ -63,13 +75,22 @@ export const frequencySchema = z.discriminatedUnion('type', [
     type: z.literal('weekdays'),
     days: z.array(z.int().min(0).max(6)).min(1),
   }),
-  /** Split doses through the day, e.g. vitamin C twice daily. */
-  z.object({ type: z.literal('timesPerDay'), count: z.int().min(2).max(12) }),
+  /** Logged ad hoc; never scheduled. */
   z.object({ type: z.literal('asNeeded') }),
-  /** RFC 5545 recurrence rule for anything the presets can't express. */
-  z.object({ type: z.literal('custom'), rrule: z.string().trim().min(1).max(500) }),
 ]);
 export type Frequency = z.infer<typeof frequencySchema>;
+
+/**
+ * When in the day one dose is taken: with a time block (e.g. "Breakfast"), at a clock time,
+ * or both (the time wins). Neither means "any time that day".
+ */
+export const doseSlotSchema = z.object({
+  blockTypeId: idSchema.optional(),
+  time: timeOfDaySchema.optional(),
+});
+export type DoseSlot = z.infer<typeof doseSlotSchema>;
+
+export const MAX_DOSES_PER_DAY = 12;
 
 /**
  * A dose of an item on a frequency, as entered by the user.
@@ -79,10 +100,12 @@ export const regimenSchema = z
   .object({
     id: idSchema,
     itemId: idSchema,
+    /** Amount per dose. */
     dose: quantitySchema,
+    /** Which days. */
     frequency: frequencySchema,
-    /** Block type the dose is shown with on Today, e.g. "Breakfast" or "Injection". */
-    anchorBlockTypeId: idSchema.optional(),
+    /** When on those days; one entry per dose, so two entries means twice a day. */
+    slots: z.array(doseSlotSchema).min(1).max(MAX_DOSES_PER_DAY),
     startDate: isoDateSchema,
     endDate: isoDateSchema.optional(),
     notes: notesSchema,

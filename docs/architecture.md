@@ -34,6 +34,12 @@ domain/  ◄── Zod schemas + pure functions, used by every layer above
 - **Auto-lock** after the user-chosen idle time, also checked when the tab returns from the
   background.
 
+### Open tabs
+
+Each tab holds its own decrypted copy. Writes post `{ collection, id }` (never data) on a
+`BroadcastChannel`; other unlocked tabs re-read and decrypt that record from IndexedDB. Passphrase
+changes, restores and erases post a vault message that locks every other tab.
+
 ### Why everything is decrypted into memory
 
 Encrypted records can't be indexed or queried by the database, so after unlock the app decrypts
@@ -52,6 +58,14 @@ database layer trivial.
 - `logs.ts` — dose logs (append-only), stock, workouts, cardio, meals, check-ins, photos,
   labs and biomarker results, daily sleep/energy.
 - `settings.ts` — single-row settings and defaults.
+- `dosing.ts` — the dose engine: which day type a date has (block weekly pattern, overridden by a
+  planned day), which regimens fall on a date, slot times (own time, else the linked block's
+  start), effective logs after corrections, and dose status (taken, skipped, upcoming, due,
+  overdue, any time, missed).
+- `units.ts` — exact mass conversions (g, mg, mcg), injection volume (dose ÷ concentration),
+  U-100 units; other units must match exactly.
+- `stock.ts` — container levels from logged doses and days left from the planned schedule.
+- `ics.ts` — neutral calendar export (one event per date and time, stable UIDs).
 
 ### Relationships
 

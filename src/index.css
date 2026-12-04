@@ -127,4 +127,8 @@
   html {
     @apply font-sans;
   }
+  /* Fieldsets default to min-width: min-content, which makes narrow dialogs scroll sideways. */
+  fieldset {
+    min-width: 0;
+  }
 }

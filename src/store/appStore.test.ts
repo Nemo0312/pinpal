@@ -4,15 +4,43 @@ import { InvalidBackupError, parseBackup } from '@/db/backup';
 import { AppDatabase } from '@/db/database';
 import { AppendOnlyError } from '@/db/repository';
 import type { DoseLog, PlanBlock } from '@/domain';
-import { createAppStore, selectSettings } from './appStore';
+import { createAppStore, selectSettings, type SyncChannel, type SyncMessage } from './appStore';
 
 const PASS = 'correct horse battery';
 const NOW = '2026-12-04T09:00:00.000Z';
 
 function setup(): { db: AppDatabase; store: ReturnType<typeof createAppStore> } {
   const db = new AppDatabase(`test-${crypto.randomUUID()}`);
-  const store = createAppStore(db, { iterations: 100_000, now: () => NOW });
+  const store = createAppStore(db, { iterations: 100_000, now: () => NOW, channel: null });
   return { db, store };
+}
+
+/** An in-memory stand-in for BroadcastChannel: delivers to every other member. */
+function channelHub(): () => SyncChannel & { flush(): Promise<void> } {
+  const members: Array<(m: SyncMessage) => void> = [];
+  const pending: Promise<void>[] = [];
+  return () => {
+    let listener: ((event: MessageEvent<SyncMessage>) => void) | undefined;
+    const deliver = (m: SyncMessage): void => listener?.({ data: m } as MessageEvent<SyncMessage>);
+    members.push(deliver);
+    return {
+      postMessage(message) {
+        for (const member of members) {
+          if (member !== deliver) {
+            pending.push(Promise.resolve().then(() => member(message)));
+          }
+        }
+      },
+      addEventListener(_type, l) {
+        listener = l;
+      },
+      async flush() {
+        await Promise.all(pending);
+        // Let the async handlers (decrypt, set) finish.
+        await new Promise((r) => setTimeout(r, 50));
+      },
+    };
+  };
 }
 
 function planBlock(name = 'Winter block'): PlanBlock {
@@ -95,6 +123,7 @@ describe('app store', () => {
     const log: DoseLog = {
       id: crypto.randomUUID(),
       itemId: crypto.randomUUID(),
+      status: 'taken',
       takenAt: NOW,
       dose: { value: 57.1, unit: 'mg' },
       createdAt: NOW,
@@ -136,6 +165,38 @@ describe('app store', () => {
     expect(store.getState().status).toBe('setup');
     expect(await db.records.count()).toBe(0);
     expect(await db.getVaultMeta()).toBeUndefined();
+  });
+});
+
+describe('cross-tab sync', () => {
+  it('shares record changes and locks other tabs on vault changes', async () => {
+    const hub = channelHub();
+    const db = new AppDatabase(`test-${crypto.randomUUID()}`);
+    const channelA = hub();
+    const channelB = hub();
+    const tabA = createAppStore(db, { iterations: 100_000, channel: channelA });
+    const tabB = createAppStore(db, { iterations: 100_000, channel: channelB });
+
+    await tabA.getState().setUp(PASS);
+    await tabB.getState().init();
+    await tabB.getState().unlock(PASS);
+
+    const block = await tabA.getState().save('planBlocks', planBlock('From tab A'));
+    await channelA.flush();
+    expect(tabB.getState().data.planBlocks[block.id]?.name).toBe('From tab A');
+
+    await tabA.getState().remove('planBlocks', block.id);
+    await channelA.flush();
+    expect(tabB.getState().data.planBlocks[block.id]).toBeUndefined();
+
+    await tabA.getState().changePassphrase(PASS, 'another passphrase');
+    await channelA.flush();
+    expect(tabB.getState().status).toBe('locked');
+    expect(tabB.getState().data.planBlocks).toEqual({});
+
+    await tabA.getState().eraseEverything();
+    await channelA.flush();
+    expect(tabB.getState().status).toBe('setup');
   });
 });
 

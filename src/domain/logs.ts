@@ -15,23 +15,42 @@ import {
   unitSchema,
 } from './common';
 
+/** Links a log to one scheduled dose: the regimen's slot on a given date. */
+export const scheduledDoseRefSchema = z.object({
+  date: isoDateSchema,
+  slot: z.int().min(0),
+});
+
 /**
  * Append-only: a mistake is fixed by adding a new entry that points at the
- * original through `correctsLogId`, never by editing it.
+ * original through `correctsLogId` (replacing it, or voiding it), never by editing it.
  */
-export const doseLogSchema = z.object({
-  id: idSchema,
-  itemId: idSchema,
-  regimenId: idSchema.optional(),
-  takenAt: isoDateTimeSchema,
-  dose: quantitySchema,
-  /** Injected volume, calculated from dose ÷ strength when the item has one. */
-  volumeMl: z.number().finite().positive().optional(),
-  site: z.string().trim().max(60).optional(),
-  correctsLogId: idSchema.optional(),
-  notes: notesSchema,
-  ...createdAtShape,
-});
+export const doseLogSchema = z
+  .object({
+    id: idSchema,
+    itemId: idSchema,
+    regimenId: idSchema.optional(),
+    scheduledFor: scheduledDoseRefSchema.optional(),
+    status: z.enum(['taken', 'skipped']),
+    takenAt: isoDateTimeSchema,
+    dose: quantitySchema,
+    /** Injected volume, calculated from dose ÷ strength when the item has one. */
+    volumeMl: z.number().finite().positive().optional(),
+    site: z.string().trim().max(60).optional(),
+    correctsLogId: idSchema.optional(),
+    /** A correction that cancels the original entry entirely. */
+    voided: z.literal(true).optional(),
+    notes: notesSchema,
+    ...createdAtShape,
+  })
+  .refine((log) => !log.voided || log.correctsLogId !== undefined, {
+    message: 'Only a correction can void an entry',
+    path: ['voided'],
+  })
+  .refine((log) => log.scheduledFor === undefined || log.regimenId !== undefined, {
+    message: 'A scheduled dose must belong to a regimen',
+    path: ['scheduledFor'],
+  });
 export type DoseLog = z.infer<typeof doseLogSchema>;
 
 /** A vial, bottle or tub of an item, used to estimate what's left. */

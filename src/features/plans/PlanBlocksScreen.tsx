@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { format, parseISO } from 'date-fns';
-import { PlusIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/PageHeader';
 import {
@@ -51,6 +50,7 @@ import { errorMessage } from '@/lib/errors';
 import { useToday } from '@/lib/useToday';
 import { cn } from '@/lib/utils';
 import { appStore, useAppStore } from '@/store';
+import { WeekPatternDialog } from './WeekPatternDialog';
 
 function formatDate(iso: string): string {
   return format(parseISO(iso), 'd MMM yyyy');
@@ -137,10 +137,7 @@ function NewBlockDialog({ blocks }: { blocks: PlanBlock[] }): React.JSX.Element 
       }}
     >
       <DialogTrigger asChild>
-        <Button>
-          <PlusIcon />
-          New block
-        </Button>
+        <Button>New block</Button>
       </DialogTrigger>
       <DialogContent>
         <form className="grid gap-4" onSubmit={(e) => void submit(e)}>
@@ -420,9 +417,10 @@ export function PlanBlocksScreen(): React.JSX.Element {
                     </CardDescription>
                     <CardAction>{statusBadge(progress)}</CardAction>
                   </CardHeader>
-                  <CardFooter className="gap-2">
+                  <CardFooter className="flex-wrap gap-2">
                     {progress.status !== 'finished' && block.endedOn === undefined && (
                       <>
+                        <WeekPatternDialog block={block} />
                         <ExtendDialog block={block} />
                         <EndEarlyDialog block={block} />
                       </>

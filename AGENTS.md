@@ -44,7 +44,7 @@ npm run e2e            # Playwright (builds and serves on :4173)
 Vite 8, React 19, TypeScript 7 (strict, `noUncheckedIndexedAccess`), Tailwind CSS 4,
 shadcn/ui (Radix, "nova" preset, Lucide icons), React Router, Zod 4, Vitest 5,
 Testing Library, Playwright, oxlint, Prettier, Dexie (IndexedDB), Zustand, Web Crypto,
-vite-plugin-pwa, date-fns, sonner. Planned: rrule, Recharts — add each when its phase starts.
+vite-plugin-pwa, date-fns, sonner. Planned: Recharts — add each library when its phase starts.
 
 ## Layout
 
@@ -75,6 +75,13 @@ Import from `src` with the `@/` alias.
 
 ## Conventions
 
+- **No emojis and no pictogram icons** anywhere in the UI, docs or commits; use text labels.
+  Functional control glyphs only (select chevrons, checkmarks, dialog close, back chevron).
+- **Schema changes must stay readable by existing vaults** until a data-migration step exists:
+  add new fields as optional and default them where read (see `overdueAfterMinutes`). Records
+  that fail validation on unlock are skipped and counted in `loadIssues`, shown on Today.
+- **Dates and times:** dose logs use `localIsoDateTime()` (local offset) so `takenAt.slice(0, 10)`
+  is the local calendar date. Never use `toISOString()` for user-facing times.
 - **Data model:** UUID ids (`crypto.randomUUID()`), ISO-8601 datetimes with offset, `YYYY-MM-DD`
   dates, `HH:MM` times. Amounts carry an explicit unit (`{ value, unit }`). Optional fields are
   `undefined`, never `null`.

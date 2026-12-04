@@ -177,11 +177,10 @@ describe('plan schemas', () => {
   it.each([
     { type: 'daily' },
     { type: 'everyOtherDay', anchorDate: '2026-12-07' },
+    { type: 'everyNDays', n: 3, anchorDate: '2026-12-07' },
     { type: 'dayTypes', dayTypeIds: [crypto.randomUUID()] },
     { type: 'weekdays', days: [1, 3, 5] },
-    { type: 'timesPerDay', count: 2 },
     { type: 'asNeeded' },
-    { type: 'custom', rrule: 'FREQ=WEEKLY;BYDAY=MO,TH' },
   ])('accepts frequency $type', (frequency) => {
     expect(frequencySchema.safeParse(frequency).success).toBe(true);
   });
@@ -190,20 +189,35 @@ describe('plan schemas', () => {
     expect(frequencySchema.safeParse({ type: 'dayTypes', dayTypeIds: [] }).success).toBe(false);
     expect(frequencySchema.safeParse({ type: 'weekdays', days: [7] }).success).toBe(false);
     expect(frequencySchema.safeParse({ type: 'hourly' }).success).toBe(false);
+    expect(
+      frequencySchema.safeParse({ type: 'everyNDays', n: 1, anchorDate: '2026-12-07' }).success,
+    ).toBe(false);
   });
 
-  it('rejects a regimen with a zero dose', () => {
+  const regimen = {
+    id: id(),
+    itemId: id(),
+    dose: { value: 57.1, unit: 'mg' },
+    frequency: { type: 'daily' },
+    slots: [{ time: '22:00' }],
+    startDate: '2026-12-07',
+    createdAt: NOW,
+    updatedAt: NOW,
+  };
+
+  it('accepts a regimen with one or more dose slots', () => {
+    expect(regimenSchema.safeParse(regimen).success).toBe(true);
     expect(
-      regimenSchema.safeParse({
-        id: id(),
-        itemId: id(),
-        dose: { value: 0, unit: 'mg' },
-        frequency: { type: 'daily' },
-        startDate: '2026-12-07',
-        createdAt: NOW,
-        updatedAt: NOW,
-      }).success,
-    ).toBe(false);
+      regimenSchema.safeParse({ ...regimen, slots: [{ blockTypeId: id() }, { time: '19:30' }] })
+        .success,
+    ).toBe(true);
+  });
+
+  it('rejects a regimen with a zero dose or no slots', () => {
+    expect(regimenSchema.safeParse({ ...regimen, dose: { value: 0, unit: 'mg' } }).success).toBe(
+      false,
+    );
+    expect(regimenSchema.safeParse({ ...regimen, slots: [] }).success).toBe(false);
   });
 });
 
@@ -213,11 +227,37 @@ describe('log schemas', () => {
       doseLogSchema.safeParse({
         id: id(),
         itemId: id(),
+        status: 'taken',
         takenAt: '2026-12-03T22:00:00+01:00',
         dose: { value: 57.1, unit: 'mg' },
         volumeMl: 0.29,
         correctsLogId: id(),
         createdAt: NOW,
+      }).success,
+    ).toBe(true);
+  });
+
+  it('only lets corrections void an entry, and ties scheduled doses to a regimen', () => {
+    const log = {
+      id: id(),
+      itemId: id(),
+      status: 'taken',
+      takenAt: NOW,
+      dose: { value: 2, unit: 'IU' },
+      createdAt: NOW,
+    };
+    expect(doseLogSchema.safeParse({ ...log, voided: true }).success).toBe(false);
+    expect(doseLogSchema.safeParse({ ...log, voided: true, correctsLogId: id() }).success).toBe(
+      true,
+    );
+    expect(
+      doseLogSchema.safeParse({ ...log, scheduledFor: { date: '2026-12-03', slot: 0 } }).success,
+    ).toBe(false);
+    expect(
+      doseLogSchema.safeParse({
+        ...log,
+        regimenId: id(),
+        scheduledFor: { date: '2026-12-03', slot: 0 },
       }).success,
     ).toBe(true);
   });

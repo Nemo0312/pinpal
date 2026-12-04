@@ -18,10 +18,18 @@ export async function unlock(page: Page, passphrase = PASSPHRASE): Promise<void>
 }
 
 export async function createPlanBlock(page: Page, name: string): Promise<void> {
-  await page.getByRole('link', { name: 'More' }).click();
+  await navigate(page, 'More');
   await page.getByRole('link', { name: /Plan blocks/ }).click();
   await page.getByRole('button', { name: 'New block' }).click();
   await page.getByLabel('Name').fill(name);
   await page.getByRole('button', { name: 'Create block' }).click();
   await expect(page.getByText(name, { exact: true })).toBeVisible();
+}
+
+/** Clicks an item in the main navigation bar. */
+export async function navigate(page: Page, name: string): Promise<void> {
+  await page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name, exact: true })
+    .click();
 }

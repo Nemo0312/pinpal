@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { PlusIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/PageHeader';
 import { TrackingFieldInput } from '@/components/TrackingFieldInput';
@@ -279,16 +278,7 @@ export function TrackingFieldsScreen(): React.JSX.Element {
         title="Tracking fields"
         description="Add anything you want to record that isn't built in."
         backTo="/more"
-        actions={
-          <FieldDialog
-            trigger={
-              <Button>
-                <PlusIcon />
-                New field
-              </Button>
-            }
-          />
-        }
+        actions={<FieldDialog trigger={<Button>New field</Button>} />}
       />
       <div className="grid gap-6">
         {(Object.keys(SCOPES) as Scope[]).map((scope) => {

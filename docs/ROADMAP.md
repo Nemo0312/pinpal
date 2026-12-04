@@ -47,7 +47,8 @@ _This replaces PinPal's "injectables" with one item model that covers every rout
   - Route: injection, oral or topical.
   - Strength: concentration for injectables (e.g. 200 mg/mL), per-capsule amount for oral items.
 - **Regimens** (dose plus frequency):
-  - Frequencies: daily, every other day, training days only, rest days only, N times a day, as needed, or a custom rule (RRULE).
+  - Which days: every day, every other day, every N days, specific weekdays, certain day types (e.g. training days only), or as needed.
+  - When in the day: one or more doses per day, each linked to a time block and/or a clock time.
   - Weekly totals can be split across days, e.g. 400 mg/wk ÷ 7.
   - Doses can be linked to a time block, e.g. "Vitamin C dose 1/2 with mid-morning shake".
 - **Dose log:** dose, time, and the calculated injection volume in mL for injectables. Optionally the injection site. Entries can't be edited once saved; corrections are added as new entries.
@@ -200,13 +201,14 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 
 ### Phase 2: Protocol + Today (MVP: replaces the old PinPal core)
 
-- [ ] Item and regimen editors, covering all the frequency types.
-- [ ] Engine that turns regimens into dated doses for a given day or week (pure functions, well tested).
-- [ ] Dose logging with mg → mL calculation, correction entries and an optional site.
-- [ ] Stock tracking: remaining amount and days left.
-- [ ] Day types and time-block templates.
-- [ ] Today screen: timeline, check-off, due/overdue/done, as-needed quick log.
-- [ ] .ics export with neutral event titles.
+- [x] Item and regimen editors, covering all the frequency types. Raw RRULE text was replaced by "every N days" plus specific weekdays, which cover the same patterns without typing rules.
+- [x] Engine that turns regimens into dated doses for a given day or week (pure functions, well tested).
+- [x] Dose logging with mg → mL calculation (plus U-100 syringe units), correction and undo entries, skip, and an optional site.
+- [x] Stock tracking: remaining amount and days left.
+- [x] Day types and time-block templates, plus a weekly day-type pattern per plan block with per-day overrides from Today.
+- [x] Today screen: timeline, check-off, due/overdue/done, as-needed quick log.
+- [x] .ics export with neutral event titles.
+- [x] Open tabs stay in sync (BroadcastChannel); text-only UI with no pictogram icons.
 
 ### Phase 3: Body & progress
 

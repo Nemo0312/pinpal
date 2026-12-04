@@ -89,6 +89,16 @@ export class EncryptedRepository {
     return parsed;
   }
 
+  /** Re-reads one record, e.g. after another tab changed it. Undefined if gone or unreadable. */
+  async get<C extends CollectionName>(collection: C, id: string): Promise<RecordOf<C> | undefined> {
+    const row = await this.db.records.get([collection, id]);
+    if (!row) {
+      return undefined;
+    }
+    const result = await decryptRow(this.key, row);
+    return result.ok ? (result.record as RecordOf<C>) : undefined;
+  }
+
   async remove(collection: CollectionName, id: string): Promise<void> {
     if (APPEND_ONLY.has(collection)) {
       throw new AppendOnlyError(collection);

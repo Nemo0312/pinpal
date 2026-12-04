@@ -1,4 +1,3 @@
-import { HardDriveDownloadIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -14,7 +13,6 @@ export function BackupReminderBanner(): React.JSX.Element | null {
   }
   return (
     <Alert className="mb-6">
-      <HardDriveDownloadIcon />
       <AlertTitle>
         {reminder.kind === 'never'
           ? 'You haven’t made a backup yet'

@@ -25,12 +25,18 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
             Component: (await import('@/features/today/TodayScreen')).TodayScreen,
           }),
         },
-        comingSoon(
-          'protocol',
-          'Protocol',
-          2,
-          'Compounds, medications and supplements, with regimens, dose logging and stock.',
-        ),
+        {
+          path: 'protocol',
+          lazy: async () => ({
+            Component: (await import('@/features/protocol/ProtocolScreen')).ProtocolScreen,
+          }),
+        },
+        {
+          path: 'protocol/:itemId',
+          lazy: async () => ({
+            Component: (await import('@/features/protocol/ItemScreen')).ItemScreen,
+          }),
+        },
         comingSoon(
           'training',
           'Training',
@@ -54,6 +60,12 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
           path: 'more/plans',
           lazy: async () => ({
             Component: (await import('@/features/plans/PlanBlocksScreen')).PlanBlocksScreen,
+          }),
+        },
+        {
+          path: 'more/schedule',
+          lazy: async () => ({
+            Component: (await import('@/features/schedule/ScheduleScreen')).ScheduleScreen,
           }),
         },
         {
