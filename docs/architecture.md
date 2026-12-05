@@ -129,9 +129,16 @@ file (neutral event titles) so the user's calendar app does the reminding.
   It opens only with the passphrase that was current when it was made. Restoring decrypts and
   validates every record first, then replaces all local data in one transaction, and the app
   unlocks with the backup's passphrase.
-- **Quick export:** PDF / CSV / JSON / Markdown / `.ics`, unencrypted, behind a warning.
-- **Email:** the Web Share API opens the device's mail app with the file attached; where that's
-  unsupported, the file downloads and a `mailto:` draft opens.
+- **Quick export:** PDF / CSV / JSON / Markdown / `.ics`, unencrypted, behind a warning the user
+  must tick. `src/export/tables.ts` turns the chosen sections and date range into readable tables
+  (names resolved, units attached, dose corrections applied); `formats.ts` writes CSV (one file,
+  cells starting with `=`, `+`, `@` are prefixed so spreadsheets don't run them), Markdown (week by
+  week) and JSON (tables plus the raw records; settings are never exported because they can hold
+  the AI key); `pdf.ts` lays out a PDF with pdf-lib, loaded on demand. Photos are off by default and
+  only embedded in PDF and JSON.
+- **Email:** `src/lib/share.ts` hands the file to the Web Share API, which opens the device's mail
+  app (or any other target) with it attached; where file sharing is unsupported, the file downloads
+  and a `mailto:` draft opens with only a subject and a line asking to attach it.
 
 ## Optional AI shopping helper
 

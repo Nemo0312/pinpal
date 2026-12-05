@@ -17,6 +17,7 @@ import {
   weekDates,
   workoutFor,
 } from '@/domain';
+import { ExportDialog } from '@/features/export/ExportDialog';
 import { DayDialog } from '@/features/plans/DayDialog';
 import { copyWeekForward } from '@/features/plans/dayOverrides';
 import { useNameLookup } from '@/features/protocol/usePlanContext';
@@ -78,6 +79,7 @@ export function WeekScreen(): React.JSX.Element {
       <PageHeader
         title="Week"
         description={`${shortDate(dates[0]!)} – ${format(parseISO(dates[6]!), 'EEE d MMM yyyy')}`}
+        actions={<ExportDialog key={dates[0]} from={dates[0]!} to={dates[6]!} />}
       />
       <div className="grid gap-6">
         <section aria-label="Days" className="grid gap-3">

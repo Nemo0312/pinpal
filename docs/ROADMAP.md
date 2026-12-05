@@ -262,10 +262,13 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 
 ### Phase 9: Sharing & export
 
-- [ ] Export dialog: sections, date range, format, photos toggle, unencrypted-file warning.
-- [ ] PDF report generator (client-side).
-- [ ] CSV, JSON and Markdown exporters.
-- [ ] Email via the share sheet (Web Share API with files), with download + `mailto:` fallback.
+- [x] Export dialog on Week and Progress: date range, format, sections (plan, logs, check-ins,
+      labs, photos; photos off by default), and an unencrypted-file warning that must be ticked.
+- [x] PDF report generator (client-side, pdf-lib loaded only when needed): tables with wrapped
+      cells and repeated headers, photos two per row.
+- [x] CSV (all tables in one file, formula-safe), JSON (tables plus raw records, never settings)
+      and Markdown (overview, then week by week) exporters; calendar (.ics) from the same dialog.
+- [x] Email via the share sheet (Web Share API with files), with download + `mailto:` fallback.
 
 ### Phase 10: Coach review
 

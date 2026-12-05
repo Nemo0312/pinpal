@@ -32,11 +32,14 @@ import {
   type CheckInMetric,
   type DailyMetric,
   type TrackingField,
+  addDaysIso,
 } from '@/domain';
+import { ExportDialog } from '@/features/export/ExportDialog';
 import { errorMessage } from '@/lib/errors';
 import { appStore, selectSettings, useAppStore } from '@/store';
 import { useCollection } from '@/store/hooks';
 import { LabsSection } from '@/features/labs/LabsSection';
+import { useToday } from '@/lib/useToday';
 import { CheckInDialog } from './CheckInDialog';
 import { AddPhotosDialog, CompareDialog, PhotoGallery } from './photos';
 import { TrendChart } from './TrendChart';
@@ -136,6 +139,7 @@ function CheckInRow({
 
 export function ProgressScreen(): React.JSX.Element {
   const massUnit = useAppStore((s) => selectSettings(s).massUnit);
+  const today = useToday();
   const checkIns = useCollection('checkIns');
   const photos = useCollection('photos');
   const trackingFields = useCollection('trackingFields');
@@ -227,7 +231,12 @@ export function ProgressScreen(): React.JSX.Element {
       <PageHeader
         title="Progress"
         description="Check-ins, photos and how they change over time."
-        actions={<CheckInDialog trigger={<Button>New check-in</Button>} />}
+        actions={
+          <div className="flex flex-wrap justify-end gap-2">
+            <ExportDialog from={addDaysIso(today, -83)} to={today} />
+            <CheckInDialog trigger={<Button>New check-in</Button>} />
+          </div>
+        }
       />
       <div className="grid gap-8">
         <section aria-labelledby="trend-heading" className="grid gap-3">
