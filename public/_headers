@@ -1,0 +1,29 @@
+# Response headers for static hosting (Cloudflare Pages and Netlify read this file).
+# `vite preview` applies the "/*" block too, so the e2e tests run under the same policy.
+#
+# The app makes no network requests except the opt-in AI shopping helper (api.anthropic.com).
+# Inline styles are allowed because Radix and the toast library set style attributes.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://api.anthropic.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Hashed build files never change: cache them for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# These must be checked on every visit so updates reach people.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/theme-init.js
+  Cache-Control: no-cache

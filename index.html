@@ -8,19 +8,9 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
-    <script>
-      // Apply the saved theme before the first paint, so dark mode doesn't flash white.
-      (function () {
-        try {
-          var choice = localStorage.getItem('rowspams-planner-theme') || 'system';
-          var dark =
-            choice === 'dark' ||
-            (choice === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-          if (dark) document.documentElement.classList.add('dark');
-          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-        } catch (e) {}
-      })();
-    </script>
+    <!-- Applies the saved theme before the first paint, so dark mode doesn't flash white.
+         A separate file rather than inline, so the content security policy can stay strict. -->
+    <script src="/theme-init.js"></script>
     <!-- viewport-fit=cover lets the layout pad itself around the notch and home bar. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- Opened from the home screen: full screen, with its own name under the icon. -->

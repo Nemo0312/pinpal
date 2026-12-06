@@ -91,6 +91,9 @@ Import from `src` with the `@/` alias.
   `border`, `var(--foreground)` in charts) rather than fixed colours, so both themes work. The
   theme choice lives in localStorage (`src/lib/theme.ts`) because the lock screen needs it; an
   inline script in `index.html` applies it before the first paint.
+- **Strict content security policy** (`public/_headers`, see `docs/hosting.md`): no inline
+  scripts, no code from strings (Zod runs `jitless`, set in `src/lib/zodConfig.ts`), no outside
+  requests except the AI helper. `e2e/security.spec.ts` fails on any violation.
 - **Phones first.** Check new screens at 390 px wide (`e2e/phone.spec.ts` guards sideways
   scrolling and tap sizes). Use the shared `Button`, `Input` and `Select` so the touch-size rules
   in `index.css` apply; pad anything pinned to a screen edge with `env(safe-area-inset-*)`; keep

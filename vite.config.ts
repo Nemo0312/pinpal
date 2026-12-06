@@ -12,8 +12,27 @@ const { version } = JSON.parse(
   version: string;
 };
 
+/** The "/*" block of public/_headers, so `vite preview` serves the same security headers as hosting. */
+function siteHeaders(): Record<string, string> {
+  const lines = readFileSync(new URL('./public/_headers', import.meta.url), 'utf8').split('\n');
+  const headers: Record<string, string> = {};
+  let inBlock = false;
+  for (const line of lines) {
+    if (!line.startsWith(' ') && line.trim() !== '') {
+      inBlock = line.trim() === '/*';
+      continue;
+    }
+    const match = /^\s+([\w-]+):\s*(.+)$/.exec(line);
+    if (inBlock && match) headers[match[1]!] = match[2]!;
+  }
+  return headers;
+}
+
 // https://vite.dev/config/
 export default defineConfig({
+  preview: {
+    headers: siteHeaders(),
+  },
   plugins: [
     react(),
     tailwindcss(),
