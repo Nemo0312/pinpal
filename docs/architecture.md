@@ -116,6 +116,16 @@ Photo → encrypted blob
 - `save.ts` — writes the plan through the store in reference order, then re-encodes and encrypts
   photos (noted `Imported: <file>` so they aren't imported twice).
 
+## Bulk add & edit
+
+`src/bulk/format.ts` defines the YAML/JSON file (strict Zod schemas, so a misspelt field is an
+error with its path) and the field lists that the in-app guide and
+[`bulk-format.md`](bulk-format.md) are written from. `src/bulk/plan.ts` matches entries by name
+(case and spacing ignored), merges only the given fields into existing records, validates every
+result with the normal schema, and reports per-entry problems without blocking the rest. Meals
+refer to foods by name, including foods added in the same file. The user's library exports in the
+same format, so editing it and importing it back is a round trip. YAML is read with `yaml`.
+
 ## Reminders
 
 There is no server, so the web app cannot fire notifications while closed. The Today screen

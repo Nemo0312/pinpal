@@ -111,6 +111,12 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
           }),
         },
         {
+          path: 'more/bulk',
+          lazy: async () => ({
+            Component: (await import('@/features/bulk/BulkScreen')).BulkScreen,
+          }),
+        },
+        {
           path: 'more/import',
           lazy: async () => ({
             Component: (await import('@/features/import/ImportScreen')).ImportScreen,

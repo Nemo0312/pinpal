@@ -24,6 +24,11 @@ const LINKS = [
     description: 'Send your plan for review and go through the response',
   },
   {
+    to: '/more/bulk',
+    label: 'Bulk add & edit',
+    description: 'Foods, meals and exercises from a YAML or JSON file, with the format guide',
+  },
+  {
     to: '/more/import',
     label: 'Import training log',
     description: 'Bring in weeks from the old Markdown log',

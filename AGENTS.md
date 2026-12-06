@@ -49,7 +49,7 @@ npm run import:pk      # re-import the SteroidPlotter PK reference sheet
 Vite 8, React 19, TypeScript 7 (strict, `noUncheckedIndexedAccess`), Tailwind CSS 4,
 shadcn/ui (Radix, "nova" preset, Lucide icons), React Router, Zod 4, Vitest 5,
 Testing Library, Playwright, oxlint, Prettier, Dexie (IndexedDB), Zustand, Web Crypto,
-vite-plugin-pwa, date-fns, sonner, Recharts, pdf-lib (PDF export, loaded on demand).
+vite-plugin-pwa, date-fns, sonner, Recharts, pdf-lib (PDF export, loaded on demand), yaml (bulk files).
 
 ## Layout
 
@@ -66,6 +66,7 @@ src/
   import/      importer for the old Markdown training log (pure parse/build, then save)
   export/      export tables and formats (CSV, Markdown, JSON, PDF); pure except PDF bytes
   review/      coach review files (request/response, optional share password) and builders
+  bulk/        bulk YAML/JSON format for foods, meals, exercises (keep docs/bulk-format.md in step)
 e2e/           Playwright tests
 ```
 

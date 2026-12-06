@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router';
 import { PageHeader } from '@/components/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -29,7 +30,14 @@ export function FoodsScreen(): React.JSX.Element {
         title="Foods"
         description="Values per 100 g. Built-in foods come from USDA FoodData Central."
         backTo="/nutrition"
-        actions={<FoodDialog trigger={<Button>New food</Button>} />}
+        actions={
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button asChild variant="outline">
+              <Link to="/more/bulk">Bulk add & edit</Link>
+            </Button>
+            <FoodDialog trigger={<Button>New food</Button>} />
+          </div>
+        }
       />
       <Input
         aria-label="Search foods"
