@@ -28,6 +28,7 @@ import { useToday } from '@/lib/useToday';
 import { cn } from '@/lib/utils';
 import { appStore, selectSettings, useAppStore } from '@/store';
 import { useCollection } from '@/store/hooks';
+import { CoachNoteBubble } from '@/features/coach/CoachNoteBubble';
 import { createCustomExercise } from './exercises';
 import { RestTimer } from './RestTimer';
 import { useRestTimer, type RestTimerState } from './useRestTimer';
@@ -92,6 +93,8 @@ interface ExerciseBlockProps {
   log: WorkoutLog | undefined;
   allLogs: WorkoutLog[];
   slot: Slot | undefined;
+  /** The planned workout this slot belongs to, for coach notes. */
+  workoutId?: string;
   exerciseId: string;
   onChooseExercise?: (id: string) => void;
   unit: MassUnit;
@@ -104,6 +107,7 @@ function ExerciseBlock({
   log,
   allLogs,
   slot,
+  workoutId,
   exerciseId,
   onChooseExercise,
   unit,
@@ -163,6 +167,9 @@ function ExerciseBlock({
             </Link>
           </h2>
           {target && <span className="text-sm text-muted-foreground">Plan: {target}</span>}
+          {slot && workoutId && (
+            <CoachNoteBubble targets={[{ type: 'workoutSlot', workoutId, slotId: slot.id }]} />
+          )}
         </div>
         {slot && slot.exerciseIds.length > 1 && onChooseExercise && (
           <div className="flex flex-wrap gap-1" role="group" aria-label="Alternatives">
@@ -345,6 +352,7 @@ export function WorkoutLogScreen(): React.JSX.Element {
             log={log}
             allLogs={logs}
             slot={slot}
+            workoutId={template.id}
             exerciseId={slotExercise(slot)}
             onChooseExercise={(id) => setChosen((c) => ({ ...c, [slot.id]: id }))}
             unit={unit}

@@ -37,6 +37,7 @@ import { processPhoto } from '@/lib/images';
 import { useToday } from '@/lib/useToday';
 import { cn } from '@/lib/utils';
 import { appStore } from '@/store';
+import { CoachNoteBubble } from '@/features/coach/CoachNoteBubble';
 import { releasePhotoUrl, usePhotoUrl } from './photoUrls';
 
 const POSES = ['Front', 'Side', 'Back'];
@@ -258,7 +259,13 @@ export function PhotoGallery({ photos }: { photos: readonly Photo[] }): React.JS
           </h3>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {group.map((photo) => (
-              <PhotoViewer key={photo.id} photo={photo} />
+              <div key={photo.id} className="relative">
+                <PhotoViewer photo={photo} />
+                <CoachNoteBubble
+                  className="absolute top-1 left-1 bg-background"
+                  targets={[{ type: 'photo', id: photo.id }]}
+                />
+              </div>
             ))}
           </div>
         </div>

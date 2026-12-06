@@ -5,11 +5,14 @@ import {
   idSchema,
   isoDateSchema,
   isoDateTimeSchema,
+  quantitySchema,
   timeOfDaySchema,
   timestampsShape,
+  type Quantity,
 } from './common';
 import type { MealTemplate, ScheduleTemplate, WorkoutTemplate } from './library';
 import { mealTemplateSchema, scheduleTemplateSchema, workoutTemplateSchema } from './library';
+import { regimenSchema, type Regimen } from './plan';
 
 /** What a comment is about. */
 export const reviewTargetSchema = z.discriminatedUnion('type', [
@@ -63,6 +66,12 @@ export const suggestedChangeSchema = z.discriminatedUnion('type', [
     from: blockTimesSchema,
     to: blockTimesSchema,
   }),
+  z.object({
+    type: z.literal('regimenDose'),
+    regimenId: idSchema,
+    from: quantitySchema,
+    to: quantitySchema,
+  }),
 ]);
 export type SuggestedChange = z.infer<typeof suggestedChangeSchema>;
 
@@ -113,6 +122,7 @@ export interface PlanRecords {
   workoutTemplates: Record<string, WorkoutTemplate>;
   mealTemplates: Record<string, MealTemplate>;
   scheduleTemplates: Record<string, ScheduleTemplate>;
+  regimens: Record<string, Regimen>;
 }
 
 function sameTargets(a: SlotTargets, b: SlotTargets): boolean {
@@ -127,11 +137,15 @@ function sameTimes(a: BlockTimes, b: BlockTimes): boolean {
   return a.start === b.start && a.end === b.end;
 }
 
+function sameQuantity(a: Quantity, b: Quantity): boolean {
+  return a.value === b.value && a.unit === b.unit;
+}
+
 /** The current value a suggestion would replace, or undefined when its target is gone. */
 export function currentValue(
   change: SuggestedChange,
   plan: PlanRecords,
-): SlotTargets | BlockTimes | number | undefined {
+): SlotTargets | BlockTimes | Quantity | number | undefined {
   switch (change.type) {
     case 'workoutSlot': {
       const slot = plan.workoutTemplates[change.workoutId]?.slots.find(
@@ -154,6 +168,8 @@ export function currentValue(
       );
       return block ? { start: block.start, ...(block.end ? { end: block.end } : {}) } : undefined;
     }
+    case 'regimenDose':
+      return plan.regimens[change.regimenId]?.dose;
   }
 }
 
@@ -175,13 +191,20 @@ export function suggestionState(change: SuggestedChange, plan: PlanRecords): Sug
         : sameTimes(now as BlockTimes, change.from)
           ? 'ready'
           : 'changed';
+    case 'regimenDose':
+      return sameQuantity(now as Quantity, change.to)
+        ? 'applied'
+        : sameQuantity(now as Quantity, change.from)
+          ? 'ready'
+          : 'changed';
   }
 }
 
 export type AppliedSuggestion =
   | { collection: 'workoutTemplates'; record: WorkoutTemplate }
   | { collection: 'mealTemplates'; record: MealTemplate }
-  | { collection: 'scheduleTemplates'; record: ScheduleTemplate };
+  | { collection: 'scheduleTemplates'; record: ScheduleTemplate }
+  | { collection: 'regimens'; record: Regimen };
 
 /**
  * The record with the suggestion applied, validated by its normal schema. Throws when the target
@@ -230,6 +253,13 @@ export function applySuggestion(
       return {
         collection: 'scheduleTemplates',
         record: scheduleTemplateSchema.parse({ ...template, blocks, updatedAt: now }),
+      };
+    }
+    case 'regimenDose': {
+      const regimen = plan.regimens[change.regimenId]!;
+      return {
+        collection: 'regimens',
+        record: regimenSchema.parse({ ...regimen, dose: change.to, updatedAt: now }),
       };
     }
   }

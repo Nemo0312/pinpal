@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { workoutFor } from '@/domain';
 import { useToday } from '@/lib/useToday';
 import { useCollection } from '@/store/hooks';
+import { CoachNoteBubble } from '@/features/coach/CoachNoteBubble';
 import { CardioSection } from './CardioSection';
 import { useWorkoutName } from './useWorkoutName';
 import { WeekPlanner } from './WeekPlanner';
@@ -74,6 +75,14 @@ export function TrainingScreen(): React.JSX.Element {
                       {t.focus && (
                         <span className="font-normal text-muted-foreground"> · {t.focus}</span>
                       )}
+                      <CoachNoteBubble
+                        className="ml-2 align-middle"
+                        targets={t.slots.map((s) => ({
+                          type: 'workoutSlot' as const,
+                          workoutId: t.id,
+                          slotId: s.id,
+                        }))}
+                      />
                     </p>
                     <p className="text-sm text-muted-foreground">
                       {t.slots.map((s) => s.exerciseIds.map(exerciseName).join(' or ')).join(', ')}

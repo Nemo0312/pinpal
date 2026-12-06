@@ -181,8 +181,47 @@ describe('applying suggestions', () => {
       workoutTemplates: data.workoutTemplates,
       mealTemplates: data.mealTemplates,
       scheduleTemplates: data.scheduleTemplates,
+      regimens: data.regimens,
     };
   }
+
+  it('suggests and applies a dose change', () => {
+    const { data } = fixture();
+    const itemId = id();
+    data.items[itemId] = {
+      id: itemId,
+      name: 'Compound A',
+      kind: 'compound',
+      route: 'injection',
+      isCustom: true,
+      ...stamp,
+    };
+    const regimenId = id();
+    data.regimens[regimenId] = {
+      id: regimenId,
+      itemId,
+      dose: { value: 10, unit: 'mg' },
+      frequency: { type: 'daily' },
+      slots: [{}],
+      startDate: '2026-11-01',
+      ...stamp,
+    };
+    const req = request(data);
+    const draft = { ...EMPTY_DRAFT, doses: { [regimenId]: { value: 12.5, unit: 'mg' } } };
+    const [change] = draftSuggestions(req, draft);
+    expect(describeChange(change!, lookupFromRequest(req))).toEqual({
+      what: 'Dose: Compound A',
+      from: '10 mg',
+      to: '12.5 mg',
+    });
+    expect(suggestionState(change!, plan(data))).toBe('ready');
+    const applied = applySuggestion(change!, plan(data), NOW);
+    expect(applied.collection).toBe('regimens');
+    expect(applied.record).toMatchObject({ id: regimenId, dose: { value: 12.5, unit: 'mg' } });
+    expect(
+      draftSuggestions(req, { ...EMPTY_DRAFT, doses: { [regimenId]: { value: 10, unit: 'mg' } } }),
+    ).toEqual([]);
+  });
 
   it('applies through the normal schema and reports later plan changes', () => {
     const { data, workout, meal, timeline, oats } = fixture();

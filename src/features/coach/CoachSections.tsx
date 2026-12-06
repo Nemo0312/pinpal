@@ -172,20 +172,60 @@ export function RegimensSection({
   return (
     <Section title="Dose schedules">
       <p className="text-sm text-muted-foreground">
-        Comments only. Dose changes are made by the person in their own planner.
+        Change an amount or unit to suggest a new dose. The person accepts or rejects it.
       </p>
-      <ul className="grid gap-3">
+      <ul className="grid gap-4">
         {regimens.map((r) => {
           const name = lookup.items[r.itemId]?.name ?? 'Item';
+          const dose = draft.doses[r.id] ?? r.dose;
+          const changed = dose.value !== r.dose.value || dose.unit.trim() !== r.dose.unit;
+          const set = (next: { value: number; unit: string }): void =>
+            setDraft((d) => ({ ...d, doses: { ...d.doses, [r.id]: next } }));
           return (
             <li key={r.id} className="grid gap-1 text-sm">
               <span>
                 <span className="font-medium">{name}</span>
                 <span className="text-muted-foreground">
                   {' '}
-                  · {formatQuantity(r.dose)} · {describeFrequency(r.frequency, dayTypeName)}
+                  · {describeFrequency(r.frequency, dayTypeName)}
                 </span>
               </span>
+              <Changed changed={changed} was={formatQuantity(r.dose)}>
+                <div className="flex flex-wrap items-end gap-2">
+                  <div className="grid gap-1">
+                    <Label htmlFor={`dose-${r.id}-value`} className="text-xs">
+                      Dose
+                    </Label>
+                    <Input
+                      id={`dose-${r.id}-value`}
+                      type="number"
+                      inputMode="decimal"
+                      min={0}
+                      step="any"
+                      className="h-8 w-24"
+                      value={dose.value}
+                      onChange={(e) => {
+                        const n = Number(e.target.value);
+                        if (e.target.value.trim() !== '' && Number.isFinite(n) && n > 0) {
+                          set({ ...dose, value: n });
+                        }
+                      }}
+                    />
+                  </div>
+                  <div className="grid gap-1">
+                    <Label htmlFor={`dose-${r.id}-unit`} className="text-xs">
+                      Unit
+                    </Label>
+                    <Input
+                      id={`dose-${r.id}-unit`}
+                      className="h-8 w-20"
+                      maxLength={20}
+                      value={dose.unit}
+                      onChange={(e) => set({ ...dose, unit: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </Changed>
               <CommentBox
                 target={{ type: 'regimen', id: r.id }}
                 label={name}

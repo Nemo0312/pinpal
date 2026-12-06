@@ -40,6 +40,7 @@ import { appStore, selectSettings, useAppStore } from '@/store';
 import { useCollection } from '@/store/hooks';
 import { LabsSection } from '@/features/labs/LabsSection';
 import { useToday } from '@/lib/useToday';
+import { CoachNoteBubble } from '@/features/coach/CoachNoteBubble';
 import { CheckInDialog } from './CheckInDialog';
 import { AddPhotosDialog, CompareDialog, PhotoGallery } from './photos';
 import { TrendChart } from './TrendChart';
@@ -90,6 +91,7 @@ function CheckInRow({
     <li className="flex flex-wrap items-start gap-x-3 gap-y-1 px-4 py-3 text-sm">
       <span className="w-28 shrink-0 font-medium">
         {format(parseISO(checkIn.date), 'd MMM yyyy')}
+        <CoachNoteBubble className="mt-1" targets={[{ type: 'checkIn', id: checkIn.id }]} />
       </span>
       <span className="min-w-0 flex-1">
         {parts.length > 0 ? (

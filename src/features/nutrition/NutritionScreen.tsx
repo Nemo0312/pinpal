@@ -19,6 +19,7 @@ import { errorMessage } from '@/lib/errors';
 import { useToday } from '@/lib/useToday';
 import { appStore } from '@/store';
 import { useCollection } from '@/store/hooks';
+import { CoachNoteBubble } from '@/features/coach/CoachNoteBubble';
 import { MacroTable } from './MacroTable';
 import { formatMacros, targetTotals, useFoodMap } from './macros';
 import { MealDialog } from './MealDialog';
@@ -235,7 +236,13 @@ export function NutritionScreen(): React.JSX.Element {
               {activeMeals.map((m) => (
                 <li key={m.id} className="flex items-start gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">{m.name}</p>
+                    <p className="font-medium">
+                      {m.name}
+                      <CoachNoteBubble
+                        className="ml-2 align-middle"
+                        targets={[{ type: 'meal', mealId: m.id }]}
+                      />
+                    </p>
                     <p className="text-sm text-muted-foreground tabular-nums">
                       {formatMacros(portionsMacros(m.items, foodMap).totals)}
                     </p>

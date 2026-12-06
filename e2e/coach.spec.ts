@@ -51,9 +51,13 @@ test('a review goes to a coach and back, and suggestions are accepted one by one
   const slot = coach.getByRole('listitem').filter({ hasText: 'Cable fly or Pec deck' });
   await slot.getByLabel('Sets').fill('4');
   await expect(slot.getByText('Suggested change. Was')).toBeVisible();
+  await coach.getByLabel('Dose', { exact: true }).first().waitFor();
+  const dose = coach.getByRole('listitem').filter({ hasText: 'Compound X' });
+  await dose.getByLabel('Dose', { exact: true }).fill('12');
+  await expect(dose.getByText('Suggested change. Was')).toBeVisible();
   await coach.getByRole('button', { name: /^Comment on \w+ 2 Mar$/ }).click();
   await coach.getByLabel(/^Comment on \w+ 2 Mar$/).fill('Warm up longer.');
-  await expect(coach.getByText('1 comment, 1 suggested change')).toBeVisible();
+  await expect(coach.getByText('1 comment, 2 suggested changes')).toBeVisible();
   const responseDownload = coach.waitForEvent('download');
   await coach.getByRole('button', { name: 'Save response' }).click();
   const responsePath = (await (await responseDownload).path())!;
@@ -66,22 +70,41 @@ test('a review goes to a coach and back, and suggestions are accepted one by one
   await page.getByRole('button', { name: 'Open' }).click();
   await expect(page.getByRole('heading', { name: 'Review from Sam' })).toBeVisible();
   await expect(page.getByText('Solid week.')).toBeVisible();
-  const suggestion = page.getByRole('listitem', {
-    name: 'Push (chest focus): Cable fly or Pec deck',
-  });
-  await expect(suggestion.getByText('No target')).toBeVisible();
-  await expect(suggestion.getByText('4 sets', { exact: true })).toBeVisible();
-  await suggestion.getByRole('button', { name: 'Accept' }).click();
-  await expect(suggestion.getByText('Accepted')).toBeVisible();
-  await expect(page.getByText('Change applied')).toBeVisible();
+  // The dose suggestion is accepted from the review screen.
+  const doseSuggestion = page.getByRole('group', { name: 'Suggestion: Dose: Compound X' });
+  await expect(doseSuggestion.getByText('10 mg', { exact: true })).toBeVisible();
+  await expect(doseSuggestion.getByText('12 mg', { exact: true })).toBeVisible();
+  await doseSuggestion.getByRole('button', { name: 'Accept' }).click();
+  await expect(doseSuggestion.getByText('Accepted')).toBeVisible();
 
-  // The comment shows on its day in the week view.
+  // The sets suggestion is accepted from the bubble next to the workout.
+  await navigate(page, 'Training');
+  await page.getByRole('button', { name: /^Coach notes: 0 comments, 1 to decide/ }).click();
+  const bubble = page.getByRole('dialog');
+  await expect(
+    bubble.getByText('Sam suggests for Push (chest focus): Cable fly or Pec deck'),
+  ).toBeVisible();
+  await expect(bubble.getByText('No target')).toBeVisible();
+  await bubble.getByRole('button', { name: 'Accept' }).click();
+  await expect(page.getByText('Change applied')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: /^Coach notes/ })).toHaveCount(0);
+
+  // The dose is updated on the item, and the day comment shows in a bubble on its day.
+  await navigate(page, 'Protocol');
+  await page.getByRole('link', { name: /Compound X/ }).click();
+  await expect(page.getByText('12 mg').first()).toBeVisible();
+  await navigate(page, 'More');
+  await page.getByRole('link', { name: /Coach reviews/ }).click();
+  await page.getByRole('link', { name: /Sam/ }).click();
   await page.getByRole('link', { name: /^\w+ 2 Mar 2027$/ }).click();
-  await expect(page.getByText(': Warm up longer.')).toBeVisible();
+  await page.getByRole('button', { name: 'Coach notes: 1 comment' }).click();
+  await expect(page.getByRole('dialog').getByText('Warm up longer.')).toBeVisible();
+  await page.keyboard.press('Escape');
 
   // Loading the same response again doesn't duplicate it.
   await navigate(page, 'More');
   await page.getByRole('link', { name: /Coach reviews/ }).click();
   await expect(page.getByRole('link', { name: /Sam/ })).toHaveCount(1);
-  await expect(page.getByText('1 comment, 1 suggestion')).toBeVisible();
+  await expect(page.getByText('1 comment, 2 suggestions')).toBeVisible();
 });

@@ -277,11 +277,12 @@ The app works out "done vs planned" by comparing logs against the plans. It does
       comments and suggestions, each made against the value the coach saw. Settings never go in.
 - [x] Review mode in the app ("Review someone else's file (coach mode)" on the lock and setup
       screens): no vault, kept in memory only. Comment on days, workout slots, meals, time blocks,
-      dose schedules, check-ins and photos; edit sets and reps, grams and block times, shown as
-      tracked changes; save or share the response.
+      dose schedules, check-ins and photos; edit sets and reps, grams, block times and doses,
+      shown as tracked changes; save or share the response.
 - [x] Import a response (More → Coach reviews): comments and highlighted suggestions with the
       current value, accept or reject each (accepted edits go through the normal schemas), review
-      history, and day comments shown on the Week view. Dose schedules take comments only.
+      history. A "Coach" bubble next to each commented item shows the comments in place, and open
+      suggestions can be accepted from it.
 
 ### Later / undecided
 

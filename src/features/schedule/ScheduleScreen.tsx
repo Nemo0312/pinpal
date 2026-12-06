@@ -33,6 +33,7 @@ import {
 import { errorMessage } from '@/lib/errors';
 import { appStore } from '@/store';
 import { useCollection } from '@/store/hooks';
+import { CoachNoteBubble } from '@/features/coach/CoachNoteBubble';
 
 const COLORS = [
   { value: '#2563eb', label: 'Blue' },
@@ -398,6 +399,14 @@ export function ScheduleScreen(): React.JSX.Element {
                         {blockName.get(block.blockTypeId) ?? 'Unknown block'}
                         {block.label && (
                           <span className="text-muted-foreground"> · {block.label}</span>
+                        )}
+                        {template && (
+                          <CoachNoteBubble
+                            className="ml-2 align-middle"
+                            targets={[
+                              { type: 'timeBlock', templateId: template.id, blockId: block.id },
+                            ]}
+                          />
                         )}
                       </span>
                       {template && (meals.length > 0 || block.mealTemplateId) && (

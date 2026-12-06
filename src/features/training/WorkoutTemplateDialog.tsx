@@ -17,6 +17,7 @@ import { workoutTemplateSchema, type WorkoutTemplate } from '@/domain';
 import { errorMessage } from '@/lib/errors';
 import { appStore } from '@/store';
 import { useCollection } from '@/store/hooks';
+import { CoachNoteBubble } from '@/features/coach/CoachNoteBubble';
 import { createCustomExercise } from './exercises';
 
 interface SlotDraft {
@@ -160,7 +161,16 @@ export function WorkoutTemplateDialog({
             {slots.map((slot, index) => (
               <li key={slot.id} className="grid gap-2 rounded-lg border p-3">
                 <div className="flex items-center gap-1">
-                  <span className="flex-1 text-sm font-medium">Exercise {index + 1}</span>
+                  <span className="flex-1 text-sm font-medium">
+                    Exercise {index + 1}
+                    {template && (
+                      <CoachNoteBubble
+                        readOnly
+                        className="ml-2"
+                        targets={[{ type: 'workoutSlot', workoutId: template.id, slotId: slot.id }]}
+                      />
+                    )}
+                  </span>
                   <Button
                     type="button"
                     variant="ghost"

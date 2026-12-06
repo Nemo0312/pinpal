@@ -4,8 +4,10 @@ import type { CollectionData } from '@/db/collections';
 import {
   describeBlockTimes,
   describeSlotTargets,
+  formatQuantity,
   type BlockTimes,
   type MassUnit,
+  type Quantity,
   type ReviewComment,
   type ReviewTarget,
   type SlotTargets,
@@ -132,6 +134,8 @@ export interface CoachDraft {
   portions: Record<string, number>;
   /** Edited block times by `templateId:blockId`. */
   blocks: Record<string, BlockTimes>;
+  /** Edited doses by regimen id. */
+  doses: Record<string, Quantity>;
 }
 
 export const EMPTY_DRAFT: CoachDraft = {
@@ -141,6 +145,7 @@ export const EMPTY_DRAFT: CoachDraft = {
   slots: {},
   portions: {},
   blocks: {},
+  doses: {},
 };
 
 /** Suggestions are the draft's edits that differ from the request's values. */
@@ -181,6 +186,19 @@ export function draftSuggestions(request: ReviewRequest, draft: CoachDraft): Sug
       if (edited && describeBlockTimes(edited) !== describeBlockTimes(from)) {
         changes.push({ type: 'timeBlock', templateId: t.id, blockId: b.id, from, to: edited });
       }
+    }
+  }
+  for (const r of request.records.regimens) {
+    const edited = draft.doses[r.id];
+    const unit = edited?.unit.trim();
+    // A unit being retyped (empty for a moment) isn't a suggestion yet.
+    if (edited && unit && (edited.value !== r.dose.value || unit !== r.dose.unit)) {
+      changes.push({
+        type: 'regimenDose',
+        regimenId: r.id,
+        from: r.dose,
+        to: { value: edited.value, unit },
+      });
     }
   }
   return changes;
@@ -341,5 +359,27 @@ export function describeChange(
         from: describeBlockTimes(change.from),
         to: describeBlockTimes(change.to),
       };
+    case 'regimenDose': {
+      const regimen = lookup.regimens[change.regimenId];
+      return {
+        what: `Dose: ${regimen ? (lookup.items[regimen.itemId]?.name ?? 'Item') : 'a removed dose schedule'}`,
+        from: formatQuantity(change.from),
+        to: formatQuantity(change.to),
+      };
+    }
+  }
+}
+
+/** The target a suggestion belongs to, so it shows next to the comments on the same thing. */
+export function suggestionTarget(change: SuggestedChange): ReviewTarget {
+  switch (change.type) {
+    case 'workoutSlot':
+      return { type: 'workoutSlot', workoutId: change.workoutId, slotId: change.slotId };
+    case 'mealPortion':
+      return { type: 'meal', mealId: change.mealId };
+    case 'timeBlock':
+      return { type: 'timeBlock', templateId: change.templateId, blockId: change.blockId };
+    case 'regimenDose':
+      return { type: 'regimen', id: change.regimenId };
   }
 }

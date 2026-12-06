@@ -158,7 +158,12 @@ Review files go back and forth by email like any export; there is still no serve
   owner sees whether the plan still matches (`ready`), already has it, has changed since, or no
   longer has the target. Accepting runs `applySuggestion`, which validates with the record's normal
   schema before saving. Decisions and comments are kept in the `coachReviews` collection.
-- Dose schedules take comments only; the coach can't propose dose edits through the app.
+- The coach can suggest doses (amount and unit) as well as sets and reps, grams and block times.
+- **In place:** `CoachNoteBubble` puts a small "Coach" marker next to each thing that has comments
+  or open suggestions (days in the Week view, workouts and their exercises, meals, timeline blocks,
+  dose schedules, check-ins, photos). It opens a bubble with the comments, and open suggestions
+  can be accepted there. Inside edit dialogs the bubble is read-only, because the dialog's unsaved
+  copy would overwrite an accepted change.
 
 ## Optional AI shopping helper
 

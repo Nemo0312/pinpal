@@ -21,6 +21,7 @@ import { errorMessage } from '@/lib/errors';
 import { useToday } from '@/lib/useToday';
 import { appStore } from '@/store';
 import { useCollection, useRecord } from '@/store/hooks';
+import { CoachNoteBubble } from '@/features/coach/CoachNoteBubble';
 import { undoDoseLog } from './doseActions';
 import {
   describeDose,
@@ -69,6 +70,7 @@ function RegimenRow({
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{describeDose(regimen.dose, item)}</span>
         {!active && <Badge variant="secondary">{ended ? 'Ended' : 'Not started'}</Badge>}
+        <CoachNoteBubble targets={[{ type: 'regimen', id: regimen.id }]} />
       </div>
       <p className="text-sm text-muted-foreground">
         {[describeFrequency(regimen.frequency, dayTypeName), slots].filter(Boolean).join(' · ')}

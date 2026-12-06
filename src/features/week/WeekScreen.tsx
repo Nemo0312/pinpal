@@ -17,6 +17,7 @@ import {
   weekDates,
   workoutFor,
 } from '@/domain';
+import { CoachNoteBubble } from '@/features/coach/CoachNoteBubble';
 import { ExportDialog } from '@/features/export/ExportDialog';
 import { DayDialog } from '@/features/plans/DayDialog';
 import { copyWeekForward } from '@/features/plans/dayOverrides';
@@ -48,19 +49,12 @@ export function WeekScreen(): React.JSX.Element {
   const scheduleTemplates = useCollection('scheduleTemplates');
   const mealTemplates = useCollection('mealTemplates');
   const doseLogs = useCollection('doseLogs');
-  const coachReviews = useCollection('coachReviews');
   const dayTypeName = useNameLookup('dayTypes');
   const workoutName = useWorkoutName();
   const [copying, setCopying] = useState(false);
 
   const meals = new Map(mealTemplates.map((m) => [m.id, m]));
   const logs = effectiveDoseLogs(doseLogs);
-  const coachNotes = (date: string): Array<{ id: string; who: string; text: string }> =>
-    coachReviews.flatMap((r) =>
-      r.comments
-        .filter((c) => c.target.type === 'day' && c.target.date === date)
-        .map((c) => ({ id: c.id, who: r.reviewer ?? 'Coach', text: c.text })),
-    );
 
   function goTo(date: string): void {
     setParams(date === today ? {} : { date }, { replace: true });
@@ -126,7 +120,10 @@ export function WeekScreen(): React.JSX.Element {
                 >
                   <span className="w-20 shrink-0">
                     <span className="block font-medium">{format(parseISO(date), 'EEE d')}</span>
-                    {date === today && <span className="text-xs text-muted-foreground">Today</span>}
+                    {date === today && (
+                      <span className="block text-xs text-muted-foreground">Today</span>
+                    )}
+                    <CoachNoteBubble className="mt-1" targets={[{ type: 'day', date }]} />
                   </span>
                   <span className="grid min-w-0 flex-1 gap-0.5">
                     {block ? (
@@ -160,14 +157,6 @@ export function WeekScreen(): React.JSX.Element {
                           </span>
                         )}
                         {plannedDay?.notes && <span>{plannedDay.notes}</span>}
-                        {coachNotes(date).map((c) => (
-                          <span key={c.id} className="text-muted-foreground">
-                            <Link to="/more/reviews" className="font-medium hover:underline">
-                              {c.who}
-                            </Link>
-                            : {c.text}
-                          </span>
-                        ))}
                       </>
                     ) : (
                       <span className="text-muted-foreground">No plan block</span>
