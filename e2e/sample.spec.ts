@@ -3,7 +3,7 @@ import { navigate, PASSPHRASE } from './helpers';
 
 test('a new planner can start with sample data and be wiped to start fresh', async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto('/');
+  await page.goto('./');
   await page.getByLabel('Passphrase', { exact: true }).fill(PASSPHRASE);
   await page.getByLabel('Confirm passphrase').fill(PASSPHRASE);
   await page.getByLabel(/I understand/).check();

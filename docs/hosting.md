@@ -4,7 +4,29 @@ RowSpam's Planner is a static site: plain files, no server code, no database. Ev
 person enters stays encrypted in their own browser, so the host only ever serves the same files
 to everyone. That makes hosting free on any static host.
 
-## Recommended: Cloudflare Pages (free)
+## Live: GitHub Pages (free, public repository)
+
+The app is published at **https://nemo0312.github.io/pinpal/**.
+
+- `.github/workflows/ci.yml` runs on every push: lint, format, types, unit tests, and the
+  Playwright suite twice, at `/` and under `/pinpal/`.
+- `.github/workflows/pages.yml` runs when CI passes on `main`: it builds with
+  `BASE_PATH=/pinpal/`, copies `index.html` to `404.html` (so deep links such as `/pinpal/week`
+  open the app), and deploys. It can also be started by hand from the Actions tab.
+- Settings → Pages → Source is set to **GitHub Actions**.
+
+GitHub Pages can't send custom headers, so:
+
+- The content security policy is added to the built page as a `<meta>` tag (from
+  `public/_headers`, by a small Vite plugin). Everything except `frame-ancestors` applies.
+- `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` aren't sent. The app holds no
+  data on the server, so the main loss is that another site could embed it in a frame.
+- GitHub caches every file for 10 minutes; the service worker still checks for updates.
+
+A custom domain works too (Settings → Pages → Custom domain). Build with `BASE_PATH=/` then, and
+remember that a new address means a fresh, empty planner: move data across with a backup.
+
+## Alternative: Cloudflare Pages (free, full headers)
 
 - Free plan: unlimited bandwidth and requests for static files, 500 builds a month, HTTPS
   included, works with private GitHub repositories.
@@ -49,9 +71,6 @@ and restore it on the new address.
 - **Netlify** (free plan, 100 GB bandwidth a month): same build command and output directory;
   it also reads `public/_headers`. Add a `public/_redirects` file with `/* /index.html 200` for
   the app's routes.
-- **GitHub Pages:** free only for public repositories, cannot set the security headers, and
-  serves from `/pinpal/` unless a custom domain is used, so it needs more changes. Not
-  recommended here.
 
 ## What the headers do
 

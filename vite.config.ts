@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const { version } = JSON.parse(
@@ -28,14 +28,43 @@ function siteHeaders(): Record<string, string> {
   return headers;
 }
 
+/** Where the app is served from: "/" normally, "/pinpal/" for a GitHub Pages project site. */
+const base = process.env.BASE_PATH ?? '/';
+
+/**
+ * Hosts that can't send headers (GitHub Pages) still get the content security policy, as a meta
+ * tag in the built page. Build only: the dev server needs inline scripts for hot reload.
+ * frame-ancestors is dropped because browsers ignore it in a meta tag.
+ */
+function cspMetaTag(): Plugin {
+  const policy = (siteHeaders()['Content-Security-Policy'] ?? '')
+    .split(';')
+    .map((d) => d.trim())
+    .filter((d) => d && !d.startsWith('frame-ancestors'))
+    .join('; ');
+  return {
+    name: 'csp-meta-tag',
+    apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: policy },
+        injectTo: 'head-prepend',
+      },
+    ],
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
+  base,
   preview: {
     headers: siteHeaders(),
   },
   plugins: [
     react(),
     tailwindcss(),
+    cspMetaTag(),
     VitePWA({
       // Updates wait for the user: reloading locks the app and drops unsaved input.
       registerType: 'prompt',
@@ -47,8 +76,8 @@ export default defineConfig({
         theme_color: '#ffffff',
         background_color: '#ffffff',
         display: 'standalone',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
@@ -63,7 +92,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
-        navigateFallback: '/index.html',
+        navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
       },
     }),
