@@ -51,12 +51,71 @@ export const bulkExerciseSchema = z
   .strict();
 export type BulkExercise = z.infer<typeof bulkExerciseSchema>;
 
+export const bulkItemSchema = z
+  .object({
+    name,
+    kind: z.enum(['compound', 'medication', 'supplement']).optional(),
+    route: z.enum(['injection', 'oral', 'topical', 'other']).optional(),
+    strength: z
+      .object({
+        value: z.number().finite().positive(),
+        unit: z.string().trim().min(1).max(20),
+        per: z.enum(['mL', 'capsule', 'tablet', 'scoop', 'serving', 'drop', 'g']),
+      })
+      .strict()
+      .optional(),
+    notes: notes.optional(),
+  })
+  .strict();
+export type BulkItem = z.infer<typeof bulkItemSchema>;
+
+/** 8, or a range written "6-8". */
+const repsSchema = z.union([
+  z.int().positive().max(1000),
+  z
+    .string()
+    .trim()
+    .regex(/^\d+\s*[-–]\s*\d+$/, 'Write reps as a number (8) or a range ("6-8")'),
+]);
+
+export const bulkWorkoutSchema = z
+  .object({
+    name,
+    focus: z.string().trim().max(60).optional(),
+    exercises: z
+      .array(
+        z
+          .object({
+            /** One exercise name, or a list where the rest are accepted alternatives. */
+            exercise: z.union([name, z.array(name).min(1).max(6)]),
+            sets: z.int().positive().max(20).optional(),
+            reps: repsSchema.optional(),
+            notes: notes.optional(),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(40)
+      .optional(),
+  })
+  .strict();
+export type BulkWorkout = z.infer<typeof bulkWorkoutSchema>;
+
+/** "6-8" → { min: 6, max: 8 }; 8 → { min: 8, max: 8 }. Undefined when min is above max. */
+export function parseReps(reps: number | string): { min: number; max: number } | undefined {
+  if (typeof reps === 'number') return { min: reps, max: reps };
+  const [min, max] = reps.split(/[-–]/).map((n) => Number(n.trim()));
+  return min && max && min <= max ? { min, max } : undefined;
+}
+
 export const bulkFileSchema = z
   .object({
     version: z.literal(BULK_VERSION).optional(),
     foods: z.array(bulkFoodSchema).max(5000).optional(),
     meals: z.array(bulkMealSchema).max(5000).optional(),
     exercises: z.array(bulkExerciseSchema).max(5000).optional(),
+    items: z.array(bulkItemSchema).max(5000).optional(),
+    workouts: z.array(bulkWorkoutSchema).max(1000).optional(),
   })
   .strict();
 export type BulkFile = z.infer<typeof bulkFileSchema>;
@@ -205,6 +264,85 @@ export const EXERCISE_FIELDS: FieldDoc[] = [
   { field: 'notes', type: 'text', required: 'No', description: 'Cues or setup notes.' },
 ];
 
+export const ITEM_FIELDS: FieldDoc[] = [
+  {
+    field: 'name',
+    type: 'text',
+    required: 'Yes',
+    description:
+      'Matches an existing compound, medication or supplement by name to edit it; otherwise adds a new one.',
+  },
+  {
+    field: 'kind',
+    type: 'compound, medication or supplement',
+    required: 'For new items',
+    description: 'Which list it belongs to.',
+  },
+  {
+    field: 'route',
+    type: 'injection, oral, topical or other',
+    required: 'For new items',
+    description: 'How it is taken.',
+  },
+  {
+    field: 'strength.value',
+    type: 'number',
+    required: 'No',
+    description:
+      'Amount in one unit, e.g. 200 for 200 mg per mL. Give value, unit and per together.',
+  },
+  {
+    field: 'strength.unit',
+    type: 'text',
+    required: 'With strength',
+    description: 'e.g. mg, mcg, IU, g.',
+  },
+  {
+    field: 'strength.per',
+    type: 'mL, capsule, tablet, scoop, serving, drop or g',
+    required: 'With strength',
+    description: 'What one unit is. Injectables use mL.',
+  },
+  { field: 'notes', type: 'text', required: 'No', description: 'Anything else.' },
+];
+
+export const WORKOUT_FIELDS: FieldDoc[] = [
+  {
+    field: 'name',
+    type: 'text',
+    required: 'Yes',
+    description: 'Matches an existing workout by name to edit it; otherwise adds a new one.',
+  },
+  {
+    field: 'focus',
+    type: 'text',
+    required: 'No',
+    description: 'The day’s emphasis, e.g. chest focus.',
+  },
+  {
+    field: 'exercises',
+    type: 'list',
+    required: 'For new workouts',
+    description:
+      'The exercises in order. When given for an existing workout, it replaces the whole list.',
+  },
+  {
+    field: 'exercises[].exercise',
+    type: 'text, or a list of text',
+    required: 'Yes',
+    description:
+      'An exercise name: one in the app, or one in this file’s exercises. A list means the first is planned and the rest are accepted alternatives.',
+  },
+  { field: 'exercises[].sets', type: 'whole number', required: 'No', description: 'Target sets.' },
+  {
+    field: 'exercises[].reps',
+    type: 'number, or a range like "6-8"',
+    required: 'No',
+    description: 'Target reps.',
+  },
+  { field: 'exercises[].notes', type: 'text', required: 'No', description: 'Cues, tempo, rest.' },
+];
+
 /** A complete example, used for the downloads and the reference. */
 export const EXAMPLE_YAML = `# RowSpam's Planner bulk file. Lines starting with # are comments.
 version: 1
@@ -246,6 +384,31 @@ exercises:
     kind: strength
     muscleGroup: Shoulders
     equipment: Barbell
+
+items:
+  - name: Vitamin D3
+    kind: supplement
+    route: oral
+    strength: { value: 5000, unit: IU, per: capsule }
+
+  - name: Compound A
+    kind: compound
+    route: injection
+    strength: { value: 200, unit: mg, per: mL }
+    notes: Stored in the fridge.
+
+workouts:
+  - name: Push
+    focus: chest focus
+    exercises:
+      # A list means the first is planned and the rest are alternatives.
+      - exercise: [Barbell bench press, Dumbbell bench press]
+        sets: 4
+        reps: 6-8
+      - exercise: Landmine press
+        sets: 3
+        reps: 10
+        notes: Slow on the way down.
 `;
 
 export function exampleJson(): string {

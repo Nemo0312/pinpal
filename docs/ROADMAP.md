@@ -136,7 +136,7 @@ _This replaces PinPal's "injectables" with one item model that covers every rout
   - **Range:** which weeks to import (any span of weeks 01–12).
   - **Detail:** full detail (training, nutrition, meal prep, schedules, protocol, notes) or essentials only (protocol, foods from `substitutions.md`, photos, stats).
   - Anything that doesn't match a built-in option becomes a custom entry; free text that doesn't map anywhere is kept as notes.
-- **Bulk add & edit:** foods, meals and exercises from a YAML or JSON file, matched by name, with a documented format ([`docs/bulk-format.md`](bulk-format.md), also shown in the app), an example and the user's own library as downloads, and a preview before anything is saved.
+- **Bulk add & edit:** foods, meals, exercises, compounds/medications/supplements and workouts from a YAML or JSON file, matched by name, with a documented format ([`docs/bulk-format.md`](bulk-format.md), also shown in the app), an example and the user's own library as downloads, and a preview before anything is saved.
 
 ### 13. Level estimates (pharmacokinetics graph)
 
@@ -290,8 +290,8 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 - [x] Coaches can suggest dose changes (amount and unit), accepted through the regimen schema.
 - [x] Coach comments shown in place: a "Coach" bubble next to each commented item, with open
       suggestions decided from it.
-- [x] Bulk add & edit for foods, meals and exercises (YAML or JSON), with the format guide in the
-      app and in `docs/bulk-format.md`.
+- [x] Bulk add & edit for foods, meals, exercises, compounds/medications/supplements and
+      workouts (YAML or JSON), with the format guide in the app and in `docs/bulk-format.md`.
 
 ### Later / undecided
 

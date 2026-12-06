@@ -26,7 +26,7 @@ const LINKS = [
   {
     to: '/more/bulk',
     label: 'Bulk add & edit',
-    description: 'Foods, meals and exercises from a YAML or JSON file, with the format guide',
+    description: 'Foods, meals, exercises, supplements and workouts from a YAML or JSON file',
   },
   {
     to: '/more/import',

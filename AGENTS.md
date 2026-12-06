@@ -66,7 +66,7 @@ src/
   import/      importer for the old Markdown training log (pure parse/build, then save)
   export/      export tables and formats (CSV, Markdown, JSON, PDF); pure except PDF bytes
   review/      coach review files (request/response, optional share password) and builders
-  bulk/        bulk YAML/JSON format for foods, meals, exercises (keep docs/bulk-format.md in step)
+  bulk/        bulk YAML/JSON format for foods, meals, exercises, items, workouts (keep docs/bulk-format.md in step)
 e2e/           Playwright tests
 ```
 

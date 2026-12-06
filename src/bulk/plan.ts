@@ -3,12 +3,16 @@ import type { CollectionData } from '@/db/collections';
 import {
   exerciseSchema,
   foodSchema,
+  itemSchema,
   mealTemplateSchema,
+  workoutTemplateSchema,
   type Exercise,
   type Food,
+  type Item,
   type MealTemplate,
+  type WorkoutTemplate,
 } from '@/domain';
-import { BULK_VERSION, type BulkFile } from './format';
+import { BULK_VERSION, parseReps, type BulkFile } from './format';
 
 /** Names match ignoring capitalisation and repeated spaces. */
 export function bulkKey(name: string): string {
@@ -27,6 +31,8 @@ export interface BulkPlan {
   foods: BulkChanges<Food>;
   meals: BulkChanges<MealTemplate>;
   exercises: BulkChanges<Exercise>;
+  items: BulkChanges<Item>;
+  workouts: BulkChanges<WorkoutTemplate>;
   errors: string[];
 }
 
@@ -37,7 +43,10 @@ export interface BulkOptions {
   updateExisting: boolean;
 }
 
-type Existing = Pick<CollectionData, 'foods' | 'mealTemplates' | 'exercises'>;
+type Existing = Pick<
+  CollectionData,
+  'foods' | 'mealTemplates' | 'exercises' | 'items' | 'workoutTemplates'
+>;
 
 function emptyChanges<T>(): BulkChanges<T> {
   return { added: [], updated: [], unchanged: 0, skipped: 0 };
@@ -89,6 +98,8 @@ export function planBulk(file: BulkFile, existing: Existing, options: BulkOption
     foods: emptyChanges(),
     meals: emptyChanges(),
     exercises: emptyChanges(),
+    items: emptyChanges(),
+    workouts: emptyChanges(),
     errors: [],
   };
 
@@ -231,17 +242,146 @@ export function planBulk(file: BulkFile, existing: Existing, options: BulkOption
         plan.exercises.unchanged++;
       } else {
         plan.exercises.updated.push(next.data);
+        exercises.set(bulkKey(name), next.data);
       }
       return;
     }
-    plan.exercises.added.push(
-      exerciseSchema.parse(
+    const createdExercise = exerciseSchema.parse(
+      withoutUndefined({
+        ...fields,
+        id: newId(),
+        name,
+        isCustom: true,
+        kind: fields.kind ?? 'strength',
+        createdAt: now,
+        updatedAt: now,
+      }),
+    );
+    plan.exercises.added.push(createdExercise);
+    exercises.set(bulkKey(name), createdExercise);
+  });
+
+  const items = indexByName(existing.items);
+  const itemOk = seenOnce('items', file.items);
+  file.items?.forEach((entry, i) => {
+    if (!itemOk[i]) return;
+    const { name, ...fields } = entry;
+    const current = items.get(bulkKey(name));
+    if (current) {
+      if (!updateExisting) {
+        plan.items.skipped++;
+        return;
+      }
+      const next = itemSchema.safeParse(
+        withoutUndefined({ ...current, ...fields, name, updatedAt: now }),
+      );
+      if (!next.success) {
+        plan.errors.push(issue('items', i, name, next.error.issues[0]?.message ?? 'invalid'));
+      } else if (same(current, next.data)) {
+        plan.items.unchanged++;
+      } else {
+        plan.items.updated.push(next.data);
+      }
+      return;
+    }
+    if (!fields.kind || !fields.route) {
+      plan.errors.push(issue('items', i, name, 'a new item needs kind and route'));
+      return;
+    }
+    const created = itemSchema.safeParse(
+      withoutUndefined({
+        ...fields,
+        id: newId(),
+        name,
+        isCustom: true,
+        createdAt: now,
+        updatedAt: now,
+      }),
+    );
+    if (!created.success) {
+      plan.errors.push(issue('items', i, name, created.error.issues[0]?.message ?? 'invalid'));
+      return;
+    }
+    plan.items.added.push(created.data);
+  });
+
+  const workouts = indexByName(existing.workoutTemplates);
+  const workoutOk = seenOnce('workouts', file.workouts);
+  file.workouts?.forEach((entry, i) => {
+    if (!workoutOk[i]) return;
+    const { name, focus } = entry;
+    const current = workouts.get(bulkKey(name));
+    let slots: WorkoutTemplate['slots'] | undefined;
+    if (entry.exercises) {
+      const names = entry.exercises.flatMap((e) =>
+        Array.isArray(e.exercise) ? e.exercise : [e.exercise],
+      );
+      const missing = [...new Set(names.filter((n) => !exercises.has(bulkKey(n))))];
+      if (missing.length > 0) {
+        plan.errors.push(
+          issue(
+            'workouts',
+            i,
+            name,
+            `no exercise called ${missing.map((m) => `"${m}"`).join(', ')}. Add it under exercises in this file, or check the spelling.`,
+          ),
+        );
+        return;
+      }
+      const badReps = entry.exercises.find((e) => e.reps !== undefined && !parseReps(e.reps));
+      if (badReps) {
+        plan.errors.push(issue('workouts', i, name, `reps "${badReps.reps}" go from high to low`));
+        return;
+      }
+      slots = entry.exercises.map((e, index) => {
+        const reps = e.reps === undefined ? undefined : parseReps(e.reps);
+        return withoutUndefined({
+          // Keeping slot ids by position keeps coach notes on the same exercise.
+          id: current?.slots[index]?.id ?? newId(),
+          exerciseIds: (Array.isArray(e.exercise) ? e.exercise : [e.exercise]).map(
+            (n) => exercises.get(bulkKey(n))!.id,
+          ),
+          targetSets: e.sets,
+          targetReps: reps,
+          notes: e.notes,
+        });
+      });
+    }
+    if (current) {
+      if (!updateExisting) {
+        plan.workouts.skipped++;
+        return;
+      }
+      const next = workoutTemplateSchema.safeParse(
         withoutUndefined({
-          ...fields,
+          ...current,
+          name,
+          focus: focus ?? current.focus,
+          slots: slots ?? current.slots,
+          updatedAt: now,
+        }),
+      );
+      if (!next.success) {
+        plan.errors.push(issue('workouts', i, name, next.error.issues[0]?.message ?? 'invalid'));
+      } else if (same(current, next.data)) {
+        plan.workouts.unchanged++;
+      } else {
+        plan.workouts.updated.push(next.data);
+      }
+      return;
+    }
+    if (!slots) {
+      plan.errors.push(issue('workouts', i, name, 'a new workout needs exercises'));
+      return;
+    }
+    plan.workouts.added.push(
+      workoutTemplateSchema.parse(
+        withoutUndefined({
           id: newId(),
           name,
           isCustom: true,
-          kind: fields.kind ?? 'strength',
+          focus,
+          slots,
           createdAt: now,
           updatedAt: now,
         }),
@@ -264,6 +404,7 @@ export function libraryToBulk(
       .filter((r) => !r.archivedAt && (!options.onlyCustom || r.isCustom))
       .toSorted((a, b) => a.name.localeCompare(b.name));
   const foodName = (id: string): string => data.foods[id]?.name ?? 'Unknown food';
+  const exerciseName = (id: string): string => data.exercises[id]?.name ?? 'Unknown exercise';
   return {
     version: BULK_VERSION,
     foods: keep(data.foods).map((f) =>
@@ -294,6 +435,36 @@ export function libraryToBulk(
         muscleGroup: e.muscleGroup,
         equipment: e.equipment,
         notes: e.notes,
+      }),
+    ),
+    items: keep(data.items).map((item) =>
+      withoutUndefined({
+        name: item.name,
+        kind: item.kind,
+        route: item.route,
+        strength: item.strength,
+        notes: item.notes,
+      }),
+    ),
+    workouts: keep(data.workoutTemplates).map((w) =>
+      withoutUndefined({
+        name: w.name,
+        focus: w.focus,
+        exercises: w.slots.map((slot) =>
+          withoutUndefined({
+            exercise:
+              slot.exerciseIds.length === 1
+                ? exerciseName(slot.exerciseIds[0]!)
+                : slot.exerciseIds.map(exerciseName),
+            sets: slot.targetSets,
+            reps: slot.targetReps
+              ? slot.targetReps.min === slot.targetReps.max
+                ? slot.targetReps.min
+                : `${slot.targetReps.min}-${slot.targetReps.max}`
+              : undefined,
+            notes: slot.notes,
+          }),
+        ),
       }),
     ),
   };

@@ -11,7 +11,9 @@ import {
   EXERCISE_FIELDS,
   exampleJson,
   FOOD_FIELDS,
+  ITEM_FIELDS,
   MEAL_FIELDS,
+  WORKOUT_FIELDS,
   parseBulkText,
   toBulkText,
   type FieldDoc,
@@ -25,6 +27,8 @@ const TYPES = [
   { key: 'foods', label: 'Foods' },
   { key: 'meals', label: 'Meals' },
   { key: 'exercises', label: 'Exercises' },
+  { key: 'items', label: 'Compounds & supplements' },
+  { key: 'workouts', label: 'Workouts' },
 ] as const;
 
 function FieldTable({ title, fields }: { title: string; fields: FieldDoc[] }): React.JSX.Element {
@@ -158,8 +162,17 @@ export function BulkScreen(): React.JSX.Element {
         await save('mealTemplates', m);
         saved++;
       }
+      // Exercises before workouts, which refer to them.
       for (const e of [...plan.exercises.added, ...plan.exercises.updated]) {
         await save('exercises', e);
+        saved++;
+      }
+      for (const item of [...plan.items.added, ...plan.items.updated]) {
+        await save('items', item);
+        saved++;
+      }
+      for (const w of [...plan.workouts.added, ...plan.workouts.updated]) {
+        await save('workoutTemplates', w);
         saved++;
       }
       toast.success(`${saved} ${saved === 1 ? 'entry' : 'entries'} saved`);
@@ -190,7 +203,7 @@ export function BulkScreen(): React.JSX.Element {
     <>
       <PageHeader
         title="Bulk add & edit"
-        description="Add or change many foods, meals and exercises at once with a YAML or JSON file."
+        description="Add or change many foods, meals, exercises, compounds and supplements, and workouts at once with a YAML or JSON file."
         backTo="/more"
       />
       <div className="grid gap-4">
@@ -351,8 +364,9 @@ export function BulkScreen(): React.JSX.Element {
           </h2>
           <div className="grid gap-2 text-sm">
             <p>
-              A bulk file is YAML or JSON with up to three lists: <code>foods</code>,{' '}
-              <code>meals</code> and <code>exercises</code>. Any of them can be left out. Start the
+              A bulk file is YAML or JSON with up to five lists: <code>foods</code>,{' '}
+              <code>meals</code>, <code>exercises</code>, <code>items</code> (compounds, medications
+              and supplements) and <code>workouts</code>. Any of them can be left out. Start the
               file with <code>version: 1</code>.
             </p>
             <ul className="list-disc space-y-1 pl-5">
@@ -363,12 +377,13 @@ export function BulkScreen(): React.JSX.Element {
               </li>
               <li>
                 <strong>Changing keeps what you leave out.</strong> Only the fields you write are
-                changed. <code>per100g</code> and a meal’s <code>items</code> are replaced as a
-                whole.
+                changed. <code>per100g</code>, <code>strength</code>, a meal’s <code>items</code>{' '}
+                and a workout’s <code>exercises</code> are replaced as a whole.
               </li>
               <li>
-                <strong>Meals refer to foods by name</strong>, either foods already in the app or
-                ones in the same file.
+                <strong>Meals refer to foods, and workouts to exercises, by name</strong>: ones
+                already in the app or ones in the same file. In a workout, a list of exercise names
+                means the first is planned and the rest are accepted alternatives.
               </li>
               <li>
                 Field names are case-sensitive. A misspelt field is reported, not ignored, so
@@ -379,11 +394,17 @@ export function BulkScreen(): React.JSX.Element {
                 for example <code>name: "Shake: post-workout"</code>.
               </li>
               <li>Nothing is deleted by a bulk file. Archive entries in the app instead.</li>
+              <li>
+                Level estimate settings and dose schedules aren’t part of bulk files; set them up on
+                each item.
+              </li>
             </ul>
           </div>
           <FieldTable title="foods" fields={FOOD_FIELDS} />
           <FieldTable title="meals" fields={MEAL_FIELDS} />
           <FieldTable title="exercises" fields={EXERCISE_FIELDS} />
+          <FieldTable title="items (compounds, medications, supplements)" fields={ITEM_FIELDS} />
+          <FieldTable title="workouts" fields={WORKOUT_FIELDS} />
           <div className="grid gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="flex-1 text-sm font-medium">Example</h3>

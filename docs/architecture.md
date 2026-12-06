@@ -123,7 +123,8 @@ error with its path) and the field lists that the in-app guide and
 [`bulk-format.md`](bulk-format.md) are written from. `src/bulk/plan.ts` matches entries by name
 (case and spacing ignored), merges only the given fields into existing records, validates every
 result with the normal schema, and reports per-entry problems without blocking the rest. Meals
-refer to foods by name, including foods added in the same file. The user's library exports in the
+refer to foods and workouts to exercises by name, including ones added in the same file; editing
+a workout keeps slot ids by position so coach notes stay attached. The user's library exports in the
 same format, so editing it and importing it back is a round trip. YAML is read with `yaml`.
 
 ## Reminders

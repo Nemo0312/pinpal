@@ -31,6 +31,12 @@ test('foods, meals and exercises are added in bulk after a check, with errors po
   await navigate(page, 'Nutrition');
   await expect(page.getByText('Chicken and rice bowl')).toBeVisible();
   await expect(page.getByText('200 g Chicken thigh, skinless, 75 g Basmati rice')).toBeVisible();
+  await navigate(page, 'Training');
+  await expect(
+    page.getByText('Barbell bench press or Dumbbell bench press, Landmine press'),
+  ).toBeVisible();
+  await navigate(page, 'Protocol');
+  await expect(page.getByRole('link', { name: /Vitamin D3/ })).toBeVisible();
 
   // The library download is the same format and imports back with nothing to change.
   await navigate(page, 'More');
@@ -41,6 +47,8 @@ test('foods, meals and exercises are added in bulk after a check, with errors po
   const yaml = readFileSync((await (await download).path())!, 'utf8');
   expect(yaml).toContain('- name: Chicken and rice bowl');
   expect(yaml).toContain('food: Basmati rice');
+  expect(yaml).toContain('reps: 6-8');
+  expect(yaml).toContain('- name: Vitamin D3');
   await page.getByLabel('Or paste it here').fill(yaml);
   await page.getByRole('button', { name: 'Check file' }).click();
   await expect(page.getByRole('button', { name: 'Nothing to change' })).toBeDisabled();

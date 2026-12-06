@@ -86,8 +86,7 @@ test('a review goes to a coach and back, and suggestions are accepted one by one
   ).toBeVisible();
   await expect(bubble.getByText('No target')).toBeVisible();
   await bubble.getByRole('button', { name: 'Accept' }).click();
-  await expect(page.getByText('Change applied')).toBeVisible();
-  await page.keyboard.press('Escape');
+  // Once nothing is left to decide or read for the workout, its marker goes away.
   await expect(page.getByRole('button', { name: /^Coach notes/ })).toHaveCount(0);
 
   // The dose is updated on the item, and the day comment shows in a bubble on its day.
@@ -97,6 +96,11 @@ test('a review goes to a coach and back, and suggestions are accepted one by one
   await navigate(page, 'More');
   await page.getByRole('link', { name: /Coach reviews/ }).click();
   await page.getByRole('link', { name: /Sam/ }).click();
+  await expect(
+    page
+      .getByRole('group', { name: 'Suggestion: Push (chest focus): Cable fly or Pec deck' })
+      .getByText('Accepted'),
+  ).toBeVisible();
   await page.getByRole('link', { name: /^\w+ 2 Mar 2027$/ }).click();
   await page.getByRole('button', { name: 'Coach notes: 1 comment' }).click();
   await expect(page.getByRole('dialog').getByText('Warm up longer.')).toBeVisible();
