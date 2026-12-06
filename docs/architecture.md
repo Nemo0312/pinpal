@@ -207,7 +207,8 @@ form, checkStockOnly }`. No meal names, dates, day types, doses, body data or no
 
 Light and dark come from the shadcn tokens in `src/index.css` (`:root` and `.dark`), switched by
 `next-themes` with a class on `<html>`. The choice (system, light or dark) is kept in
-localStorage, not the vault, so the lock screen can use it; an inline script in `index.html` sets
+localStorage, not the vault, so the lock screen can use it. It's set in Settings → Appearance or
+with the `ThemeToggle` in the top bar and on the lock, setup and coach screens; an inline script in `index.html` sets
 the class and `color-scheme` before React loads, so there's no flash, and `ThemeColorSync` keeps
 the browser toolbar colour in step. Charts draw with CSS variables, so they follow the theme.
 

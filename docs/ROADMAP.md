@@ -298,7 +298,8 @@ The app works out "done vs planned" by comparing logs against the plans. It does
       banner.
 
 - [x] Dark mode: follows the device by default, or set Light or Dark under Settings →
-      Appearance; applied before the first paint (lock screen included), with dark native pickers.
+      Appearance, or with the Dark mode / Light mode toggle in the top bar and on the lock screen;
+      applied before the first paint, with dark native pickers.
 
 ### Later / undecided
 

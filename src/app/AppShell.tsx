@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { useAutoLock } from '@/features/auth/useAutoLock';
 import { cn } from '@/lib/utils';
@@ -49,7 +50,8 @@ export function AppShell(): React.JSX.Element {
         </ul>
       </nav>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex justify-end px-4 pt-3 md:px-8">
+        <div className="flex justify-end gap-1 px-4 pt-3 md:px-8">
+          <ThemeToggle />
           <Button variant="ghost" size="sm" onClick={() => appStore.getState().lock()}>
             Lock
           </Button>

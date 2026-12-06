@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -190,7 +191,8 @@ export default function CoachApp(): React.JSX.Element {
   return (
     <div className="min-h-dvh">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-4 pt-3">
-        <span className="text-sm font-medium">Coach mode</span>
+        <span className="flex-1 text-sm font-medium">Coach mode</span>
+        <ThemeToggle />
         <Button variant="ghost" size="sm" onClick={leave}>
           Close
         </Button>

@@ -28,4 +28,24 @@ test('the theme follows the device until chosen, and the choice holds on the loc
   await page.reload();
   await expect(html).toHaveClass(/\bdark\b/);
   expect(await html.evaluate((el) => getComputedStyle(el).colorScheme)).toBe('dark');
+
+  // The toggle in the top bar switches straight between the two.
+  await page.getByRole('button', { name: 'Light mode' }).click();
+  await expect(html).not.toHaveClass(/\bdark\b/);
+  await page.getByRole('button', { name: 'Dark mode' }).click();
+  await expect(html).toHaveClass(/\bdark\b/);
+});
+
+test('the top-bar toggle switches the theme and Settings shows the choice', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await createVault(page);
+  const html = page.locator('html');
+  await page.getByRole('button', { name: 'Dark mode' }).click();
+  await expect(html).toHaveClass(/\bdark\b/);
+  await navigate(page, 'More');
+  await page.getByRole('link', { name: /Settings/ }).click();
+  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  await page.getByRole('button', { name: 'Light mode' }).click();
+  await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked();
+  await expect(html).not.toHaveClass(/\bdark\b/);
 });
