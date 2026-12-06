@@ -41,6 +41,23 @@ export function AboutScreen(): React.JSX.Element {
         </Card>
         <Card>
           <CardHeader>
+            <CardTitle>License</CardTitle>
+          </CardHeader>
+          <CardContent className="text-sm text-muted-foreground">
+            Free for personal and other non-commercial use under the{' '}
+            <a
+              href="https://polyformproject.org/licenses/noncommercial/1.0.0"
+              target="_blank"
+              rel="noreferrer noopener"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              PolyForm Noncommercial License 1.0.0
+            </a>
+            . Commercial use needs the author’s permission. Copyright 2026 Nima Najafian.
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
             <CardTitle>Disclaimer</CardTitle>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">

@@ -69,3 +69,14 @@ sheet by gregbarnhurst (SteroidPlotter).
 
 RowSpam's Planner is a personal tracking tool. It does not provide medical advice; consult a
 healthcare professional for medical guidance.
+
+## License
+
+Free for personal and other non-commercial use, under the
+[PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use it, change it and share it for
+personal use (study, hobby projects, private use) and for non-commercial organisations such as
+charities, schools and public bodies. Any commercial use, including use by or for a business,
+needs separate permission from the author.
+
+Third-party libraries keep their own licenses, and the SteroidPlotter reference values remain
+credited to their author.
