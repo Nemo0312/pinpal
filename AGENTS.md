@@ -87,6 +87,10 @@ Import from `src` with the `@/` alias.
 
 - **No emojis and no pictogram icons** anywhere in the UI, docs or commits; use text labels.
   Functional control glyphs only (select chevrons, checkmarks, dialog close, back chevron).
+- **Light and dark themes.** Use the theme tokens (`bg-background`, `text-muted-foreground`,
+  `border`, `var(--foreground)` in charts) rather than fixed colours, so both themes work. The
+  theme choice lives in localStorage (`src/lib/theme.ts`) because the lock screen needs it; an
+  inline script in `index.html` applies it before the first paint.
 - **Schema changes must stay readable by existing vaults** until a data-migration step exists:
   add new fields as optional and default them where read (see `overdueAfterMinutes`). Records
   that fail validation on unlock are skipped and counted in `loadIssues`, shown on Today.

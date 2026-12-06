@@ -22,6 +22,7 @@ import {
 } from '@/lib/persistentStorage';
 import { appStore, selectSettings, useAppStore } from '@/store';
 import { AiSettingsCard } from './AiSettingsCard';
+import { AppearanceCard } from './AppearanceCard';
 
 const AUTO_LOCK_OPTIONS = [1, 2, 5, 10, 15, 30, 60];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -189,6 +190,7 @@ export function SettingsScreen(): React.JSX.Element {
     <>
       <PageHeader title="Settings" backTo="/more" />
       <div className="grid gap-4">
+        <AppearanceCard />
         <Card>
           <CardHeader>
             <CardTitle>Units and calendar</CardTitle>

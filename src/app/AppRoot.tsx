@@ -4,6 +4,7 @@ import { SetupScreen } from '@/features/auth/SetupScreen';
 import { UnlockScreen } from '@/features/auth/UnlockScreen';
 import { useCoachMode } from '@/features/coach/coachMode';
 import { appStore, useAppStore } from '@/store';
+import { ThemeColorSync } from './ThemeColorSync';
 import { UpdatePrompt } from './UpdatePrompt';
 
 const UnlockedApp = lazy(() => import('./UnlockedApp'));
@@ -39,6 +40,7 @@ export function AppRoot(): React.JSX.Element {
           <UnlockedApp />
         </Suspense>
       )}
+      <ThemeColorSync />
       <Toaster position="top-center" />
       <UpdatePrompt />
     </>

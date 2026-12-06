@@ -297,6 +297,9 @@ The app works out "done vs planned" by comparing logs against the plans. It does
       made-up history and plans (every record passes the normal schemas), with a "Start fresh"
       banner.
 
+- [x] Dark mode: follows the device by default, or set Light or Dark under Settings →
+      Appearance; applied before the first paint (lock screen included), with dark native pickers.
+
 ### Later / undecided
 
 - [ ] Optional end-to-end encrypted sync.
