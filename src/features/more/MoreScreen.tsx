@@ -19,6 +19,11 @@ const LINKS = [
     description: 'Your own fields for check-ins and daily logs',
   },
   {
+    to: '/more/reviews',
+    label: 'Coach reviews',
+    description: 'Send your plan for review and go through the response',
+  },
+  {
     to: '/more/import',
     label: 'Import training log',
     description: 'Bring in weeks from the old Markdown log',

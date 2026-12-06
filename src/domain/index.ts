@@ -18,3 +18,4 @@ export * from './mealPrep';
 export * from './pkEstimate';
 export * from './reference/pkReference';
 export * from './review';
+export * from './coachReview';

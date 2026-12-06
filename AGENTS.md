@@ -65,6 +65,7 @@ src/
   lib/         small shared helpers
   import/      importer for the old Markdown training log (pure parse/build, then save)
   export/      export tables and formats (CSV, Markdown, JSON, PDF); pure except PDF bytes
+  review/      coach review files (request/response, optional share password) and builders
 e2e/           Playwright tests
 ```
 

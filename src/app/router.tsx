@@ -117,6 +117,18 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
           }),
         },
         {
+          path: 'more/reviews',
+          lazy: async () => ({
+            Component: (await import('@/features/coach/CoachReviewsScreen')).CoachReviewsScreen,
+          }),
+        },
+        {
+          path: 'more/reviews/:reviewId',
+          lazy: async () => ({
+            Component: (await import('@/features/coach/CoachReviewScreen')).CoachReviewScreen,
+          }),
+        },
+        {
           path: 'more/backup',
           lazy: async () => ({
             Component: (await import('@/features/backup/BackupScreen')).BackupScreen,

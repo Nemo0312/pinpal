@@ -48,12 +48,19 @@ export function WeekScreen(): React.JSX.Element {
   const scheduleTemplates = useCollection('scheduleTemplates');
   const mealTemplates = useCollection('mealTemplates');
   const doseLogs = useCollection('doseLogs');
+  const coachReviews = useCollection('coachReviews');
   const dayTypeName = useNameLookup('dayTypes');
   const workoutName = useWorkoutName();
   const [copying, setCopying] = useState(false);
 
   const meals = new Map(mealTemplates.map((m) => [m.id, m]));
   const logs = effectiveDoseLogs(doseLogs);
+  const coachNotes = (date: string): Array<{ id: string; who: string; text: string }> =>
+    coachReviews.flatMap((r) =>
+      r.comments
+        .filter((c) => c.target.type === 'day' && c.target.date === date)
+        .map((c) => ({ id: c.id, who: r.reviewer ?? 'Coach', text: c.text })),
+    );
 
   function goTo(date: string): void {
     setParams(date === today ? {} : { date }, { replace: true });
@@ -153,6 +160,14 @@ export function WeekScreen(): React.JSX.Element {
                           </span>
                         )}
                         {plannedDay?.notes && <span>{plannedDay.notes}</span>}
+                        {coachNotes(date).map((c) => (
+                          <span key={c.id} className="text-muted-foreground">
+                            <Link to="/more/reviews" className="font-medium hover:underline">
+                              {c.who}
+                            </Link>
+                            : {c.text}
+                          </span>
+                        ))}
                       </>
                     ) : (
                       <span className="text-muted-foreground">No plan block</span>

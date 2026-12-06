@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { openCoachMode } from '@/features/coach/coachMode';
 import { errorMessage } from '@/lib/errors';
 import { appStore } from '@/store';
 import { AuthLayout } from './AuthLayout';
@@ -62,6 +63,11 @@ export function UnlockScreen(): React.JSX.Element {
       </Card>
       <div className="mt-4 text-center">
         <ForgotPassphraseDialog />
+      </div>
+      <div className="mt-2 text-center">
+        <Button variant="link" size="sm" onClick={openCoachMode}>
+          Review someone else’s file (coach mode)
+        </Button>
       </div>
     </AuthLayout>
   );

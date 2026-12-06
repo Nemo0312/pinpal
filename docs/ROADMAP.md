@@ -272,9 +272,16 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 
 ### Phase 10: Coach review
 
-- [ ] Review file format (versioned, optionally share-password protected).
-- [ ] Review mode in the app: load a file without unlocking, browse, comment, suggest edits, export the response.
-- [ ] Import a response: show comments and highlighted suggestions in place, accept/reject each, keep review history.
+- [x] Review file format (versioned, optionally share-password protected): a request carries the
+      range's readable tables plus the plan records a coach can comment on; a response carries
+      comments and suggestions, each made against the value the coach saw. Settings never go in.
+- [x] Review mode in the app ("Review someone else's file (coach mode)" on the lock and setup
+      screens): no vault, kept in memory only. Comment on days, workout slots, meals, time blocks,
+      dose schedules, check-ins and photos; edit sets and reps, grams and block times, shown as
+      tracked changes; save or share the response.
+- [x] Import a response (More → Coach reviews): comments and highlighted suggestions with the
+      current value, accept or reject each (accepted edits go through the normal schemas), review
+      history, and day comments shown on the Week view. Dose schedules take comments only.
 
 ### Later / undecided
 

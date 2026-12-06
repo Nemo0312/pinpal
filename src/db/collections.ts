@@ -6,6 +6,7 @@ import {
   blockTypeSchema,
   cardioLogSchema,
   checkInSchema,
+  coachReviewSchema,
   dailyLogSchema,
   dayTypeSchema,
   doseLogSchema,
@@ -59,6 +60,7 @@ export const COLLECTIONS = {
   dailyLogs: dailyLogSchema,
   shoppingLists: shoppingListSchema,
   weekNotes: weekNoteSchema,
+  coachReviews: coachReviewSchema,
 } as const;
 
 export type CollectionName = keyof typeof COLLECTIONS;

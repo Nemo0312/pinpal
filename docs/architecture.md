@@ -140,6 +140,26 @@ file (neutral event titles) so the user's calendar app does the reminding.
   app (or any other target) with it attached; where file sharing is unsupported, the file downloads
   and a `mailto:` draft opens with only a subject and a line asking to attach it.
 
+## Coach review
+
+Review files go back and forth by email like any export; there is still no server.
+
+- `src/review/file.ts` — the versioned file format. A **request** holds the range's export tables
+  and the plan records a coach may comment on or edit (workouts, meals, timelines, dose schedules,
+  check-ins, photo metadata and optional images) plus the names they refer to. A **response**
+  holds comments (each pointing at a target such as a day or a workout slot) and suggestions.
+  Either can be sealed with a share password (PBKDF2-SHA256, 600,000 iterations → AES-GCM); a
+  response is sealed with the request's password. Settings are never included.
+- `src/review/build.ts` — pure builders: the request from the vault, the response from the coach's
+  draft (edits that differ from the file become suggestions), and labels for targets and changes.
+- **Coach mode** (`src/features/coach/CoachApp.tsx`) opens from the lock and setup screens, needs
+  no vault and writes nothing to storage; closing the tab discards it.
+- **Suggestions** (`src/domain/coachReview.ts`) record the value they were made against, so the
+  owner sees whether the plan still matches (`ready`), already has it, has changed since, or no
+  longer has the target. Accepting runs `applySuggestion`, which validates with the record's normal
+  schema before saving. Decisions and comments are kept in the `coachReviews` collection.
+- Dose schedules take comments only; the coach can't propose dose edits through the app.
+
 ## Optional AI shopping helper
 
 The only feature that can make a network request with user data, and only when the user turns it

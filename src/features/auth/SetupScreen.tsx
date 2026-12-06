@@ -5,6 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MIN_PASSPHRASE_LENGTH } from '@/crypto/vault';
+import { openCoachMode } from '@/features/coach/coachMode';
 import { errorMessage } from '@/lib/errors';
 import { appStore } from '@/store';
 import { AuthLayout } from './AuthLayout';
@@ -104,6 +105,11 @@ export function SetupScreen(): React.JSX.Element {
             </Button>
           }
         />
+      </div>
+      <div className="mt-2 text-center">
+        <Button variant="link" size="sm" onClick={openCoachMode}>
+          Review someone else’s file (coach mode)
+        </Button>
       </div>
     </AuthLayout>
   );
