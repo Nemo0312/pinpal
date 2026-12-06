@@ -50,13 +50,13 @@ export function AppShell(): React.JSX.Element {
         </ul>
       </nav>
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex justify-end gap-1 px-4 pt-3 md:px-8">
+        <div className="flex justify-end gap-1 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-8">
           <ThemeToggle />
           <Button variant="ghost" size="sm" onClick={() => appStore.getState().lock()}>
             Lock
           </Button>
         </div>
-        <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-2 pb-28 md:px-8 md:pb-10">
+        <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-2 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10">
           <Outlet />
         </main>
       </div>

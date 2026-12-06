@@ -158,7 +158,7 @@ function Reviewing({
       <PhotosSection {...sectionProps} />
       <RecordsSection request={request} />
 
-      <div className="fixed inset-x-0 bottom-0 border-t bg-background/95 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-2 px-4 py-3">
           <p className="flex-1 text-sm text-muted-foreground" aria-live="polite">
             {comments} {comments === 1 ? 'comment' : 'comments'}, {suggestions} suggested{' '}
@@ -190,7 +190,7 @@ export default function CoachApp(): React.JSX.Element {
 
   return (
     <div className="min-h-dvh">
-      <div className="mx-auto flex max-w-3xl items-center justify-between px-4 pt-3">
+      <div className="mx-auto flex max-w-3xl items-center justify-between px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <span className="flex-1 text-sm font-medium">Coach mode</span>
         <ThemeToggle />
         <Button variant="ghost" size="sm" onClick={leave}>

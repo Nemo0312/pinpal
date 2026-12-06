@@ -124,6 +124,45 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* No pull-to-refresh: a reload locks the app and drops what's being typed. */
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+  /* Landscape phones: keep content out from under the notch. */
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  /* iOS zooms the page into any field with text under 16px. */
+  @supports (-webkit-touch-callout: none) {
+    input,
+    textarea,
+    select {
+      font-size: max(16px, 1em);
+    }
+  }
+  /* Touch screens: controls at least 36–40 px tall, so they're easy to hit. Buttons are matched
+     by data-size/data-variant, which stay put when a dialog or popover trigger wraps them. */
+  @media (pointer: coarse) {
+    [data-variant][data-size],
+    [data-slot='select-trigger'],
+    [data-slot='input'] {
+      min-height: 2.5rem;
+    }
+    [data-variant][data-size='sm'],
+    [data-variant][data-size='xs'] {
+      min-height: 2.25rem;
+    }
+    [data-variant][data-size^='icon'] {
+      min-width: 2.5rem;
+      min-height: 2.5rem;
+    }
+  }
   body {
     @apply bg-background text-foreground;
   }

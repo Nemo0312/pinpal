@@ -25,7 +25,7 @@ export default defineConfig({
         name: "RowSpam's Planner",
         short_name: 'RowSpam',
         description: 'Private, offline planner for training, nutrition and protocols.',
-        theme_color: '#0f172a',
+        theme_color: '#ffffff',
         background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',

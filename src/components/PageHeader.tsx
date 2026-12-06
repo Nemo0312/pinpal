@@ -21,7 +21,7 @@ export function PageHeader({
         {backTo && (
           <Link
             to={backTo}
-            className="mb-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+            className="-my-2 mb-0 inline-flex items-center gap-1 py-2 pr-3 text-sm text-muted-foreground hover:text-foreground"
           >
             <ChevronLeftIcon className="size-4" />
             Back

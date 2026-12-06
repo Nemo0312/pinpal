@@ -7,7 +7,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MIN_PASSPHRASE_LENGTH } from '@/crypto/vault';
 import { openCoachMode } from '@/features/coach/coachMode';
-import { loadSampleData } from '@/features/demo/loadSampleData';
 import { errorMessage } from '@/lib/errors';
 import { appStore } from '@/store';
 import { AuthLayout } from './AuthLayout';
@@ -37,7 +36,9 @@ export function SetupScreen(): React.JSX.Element {
       if (withSample) {
         // The app opens right away; the sample fills in behind a progress toast.
         const id = toast.loading('Adding sample data…');
-        loadSampleData((message) => toast.loading(message, { id }))
+        // Loaded only when asked for, so it isn't part of every first visit.
+        import('@/features/demo/loadSampleData')
+          .then(({ loadSampleData }) => loadSampleData((message) => toast.loading(message, { id })))
           .then(() => toast.success('Sample data added', { id }))
           .catch((e: unknown) => toast.error(errorMessage(e), { id }));
       }

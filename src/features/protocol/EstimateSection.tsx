@@ -323,7 +323,7 @@ export function EstimateSection({ item }: { item: Item }): React.JSX.Element {
   return (
     <section aria-labelledby="estimate-heading" className="grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 id="estimate-heading" className="flex-1 font-medium">
+        <h2 id="estimate-heading" className="min-w-40 flex-1 font-medium whitespace-nowrap">
           Level estimate {estimate && <Badge variant="outline">Estimate</Badge>}
         </h2>
         {estimate && (

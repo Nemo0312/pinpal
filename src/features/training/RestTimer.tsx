@@ -44,7 +44,7 @@ export function RestTimer({ timer }: { timer: RestTimerState }): React.JSX.Eleme
     <div
       role="timer"
       aria-live={done ? 'assertive' : 'off'}
-      className="fixed inset-x-4 bottom-20 z-30 mx-auto flex max-w-md flex-wrap items-center gap-2 rounded-xl border bg-background p-3 shadow-lg md:bottom-6"
+      className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md flex-wrap items-center gap-2 rounded-xl border bg-background p-3 shadow-lg md:bottom-6"
     >
       <span className="min-w-20 text-lg font-semibold tabular-nums">
         {done ? 'Rest over' : formatSeconds(remaining)}

@@ -212,6 +212,18 @@ with the `ThemeToggle` in the top bar and on the lock, setup and coach screens; 
 the class and `color-scheme` before React loads, so there's no flash, and `ThemeColorSync` keeps
 the browser toolbar colour in step. Charts draw with CSS variables, so they follow the theme.
 
+## Phones and the home screen
+
+- `index.html` sets `viewport-fit=cover` and the Apple home-screen tags; the top bar, bottom
+  navigation, lock screen and pinned bars pad themselves with `env(safe-area-inset-*)`.
+- `index.css`, on touch screens: buttons, inputs and select triggers are at least 36–40 px tall;
+  inputs are at least 16 px on iOS so focusing doesn't zoom; pull-to-refresh is off because a
+  reload locks the app.
+- `src/lib/install.ts` captures the browser's install prompt at start-up and detects iOS and
+  whether the app is already running from the home screen; `InstallAppHelp` on the lock and setup
+  screens shows the prompt or device-specific steps, including the iOS note that the home-screen
+  app's storage is separate from Safari's.
+
 ## Storage durability
 
 Browsers may evict site data. The app requests persistent storage

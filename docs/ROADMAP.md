@@ -301,6 +301,10 @@ The app works out "done vs planned" by comparing logs against the plans. It does
       Appearance, or with the Dark mode / Light mode toggle in the top bar and on the lock screen;
       applied before the first paint, with dark native pickers.
 
+- [x] Home-screen install help on the lock screen (install prompt or device steps, iOS storage
+      note) and a phone pass: safe areas, touch sizes, no input zoom, no pull-to-refresh, checked
+      on every screen at 390 px.
+
 ### Later / undecided
 
 - [ ] Optional end-to-end encrypted sync.

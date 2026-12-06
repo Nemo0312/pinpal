@@ -13,6 +13,19 @@ supplements, body check-ins, progress photos, labs, sleep and energy.
 > **Status:** Phases 0–10 of the rewrite are done. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 > The previous React Native app ("PinPal") is archived on the `legacy/react-native` branch.
 
+## Put it on your home screen
+
+It installs like an app, works offline and opens full screen. The lock screen has an
+**Add to your home screen** guide for the device in use (and an **Install the app** button where
+the browser offers one).
+
+- **iPhone or iPad:** in Safari, Share → Add to Home Screen. The home-screen app has its own
+  storage, separate from Safari, so add it before you start, or move your data across with a
+  backup. Safari can clear a site's data after a week without a visit; a home-screen app's data
+  isn't cleared that way.
+- **Android:** in Chrome, menu → Install app (or Add to Home screen).
+- **Computer:** in Chrome or Edge, the install button in the address bar.
+
 ## Try it with sample data
 
 When creating a passphrase, tick **Fill it with made-up sample data**. The planner opens with
