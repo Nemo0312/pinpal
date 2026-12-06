@@ -1,29 +1,11 @@
 {
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tsconfig.e2e.json" }
+  ],
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "commonjs",
-    "moduleResolution": "node",
-    "jsx": "react-jsx",
-    "allowJs": false,
-    "resolveJsonModule": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true,
-    "strict": true,
-    "noImplicitOverride": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "verbatimModuleSyntax": false,
-    "isolatedModules": true,
-    "noEmit": true,
-    "types": ["node", "jest"],
-    "baseUrl": "./",
-    "paths": {
-      "@app/*": ["app/*"],
-      "@src/*": ["src/*"]
-    }
-  },
-  "include": ["app", "src", "tests", "*.ts", "*.tsx", "*.d.ts"],
-  "exclude": ["node_modules", "android", "ios"]
+    "paths": { "@/*": ["./src/*"] }
+  }
 }
