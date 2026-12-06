@@ -14,6 +14,8 @@ export const settingsSchema = z.object({
   /** How long after its time a dose counts as overdue rather than due. Default 60. */
   overdueAfterMinutes: z.int().min(5).max(1440).optional(),
   lastBackupAt: isoDateTimeSchema.optional(),
+  /** Set when the vault was started with made-up sample data; shows a "start fresh" banner. */
+  sampleData: z.literal(true).optional(),
   /**
    * Optional AI helper for shopping lists. Off unless configured. The key is stored only in
    * this encrypted record (and therefore in encrypted backups).

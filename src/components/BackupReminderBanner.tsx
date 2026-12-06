@@ -7,8 +7,10 @@ import { selectSettings, useAppStore } from '@/store';
 
 export function BackupReminderBanner(): React.JSX.Element | null {
   const lastBackupAt = useAppStore((s) => selectSettings(s).lastBackupAt);
+  // Made-up sample data doesn't need backing up.
+  const sample = useAppStore((s) => selectSettings(s).sampleData === true);
   const reminder = backupReminder(lastBackupAt, useNow());
-  if (reminder.kind === 'ok') {
+  if (reminder.kind === 'ok' || sample) {
     return null;
   }
   return (

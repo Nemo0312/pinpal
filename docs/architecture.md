@@ -127,6 +127,16 @@ refer to foods and workouts to exercises by name, including ones added in the sa
 a workout keeps slot ids by position so coach notes stay attached. The user's library exports in the
 same format, so editing it and importing it back is a round trip. YAML is read with `yaml`.
 
+## Sample data
+
+`src/demo/sampleData.ts` builds a month of made-up history and a month of plans relative to
+today, from the built-in library, with a seeded random generator so it's the same every time.
+Dose and meal logs come from the dose engine and planned meals, so the sample agrees with the
+Week view and the weekly review; a test checks every record against its collection schema.
+`features/demo/loadSampleData.ts` saves it after the vault is created, draws placeholder photos,
+and sets `settings.sampleData`, which shows a banner with **Start fresh** (erase everything) and
+hides the backup reminder.
+
 ## Reminders
 
 There is no server, so the web app cannot fire notifications while closed. The Today screen

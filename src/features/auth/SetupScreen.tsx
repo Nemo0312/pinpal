@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -6,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { MIN_PASSPHRASE_LENGTH } from '@/crypto/vault';
 import { openCoachMode } from '@/features/coach/coachMode';
+import { loadSampleData } from '@/features/demo/loadSampleData';
 import { errorMessage } from '@/lib/errors';
 import { appStore } from '@/store';
 import { AuthLayout } from './AuthLayout';
@@ -15,6 +17,7 @@ export function SetupScreen(): React.JSX.Element {
   const [passphrase, setPassphrase] = useState('');
   const [confirm, setConfirm] = useState('');
   const [understood, setUnderstood] = useState(false);
+  const [withSample, setWithSample] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -31,6 +34,13 @@ export function SetupScreen(): React.JSX.Element {
     setError(undefined);
     try {
       await appStore.getState().setUp(passphrase);
+      if (withSample) {
+        // The app opens right away; the sample fills in behind a progress toast.
+        const id = toast.loading('Adding sample data…');
+        loadSampleData((message) => toast.loading(message, { id }))
+          .then(() => toast.success('Sample data added', { id }))
+          .catch((e: unknown) => toast.error(errorMessage(e), { id }));
+      }
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);
@@ -84,6 +94,17 @@ export function SetupScreen(): React.JSX.Element {
               <Label htmlFor="understood" className="leading-snug font-normal">
                 I understand that if I forget my passphrase, my data can’t be recovered except from
                 a backup.
+              </Label>
+            </div>
+            <div className="flex items-start gap-2">
+              <Checkbox
+                id="with-sample"
+                checked={withSample}
+                onCheckedChange={(c) => setWithSample(c === true)}
+              />
+              <Label htmlFor="with-sample" className="leading-snug font-normal">
+                Fill it with made-up sample data so I can look around first. You can start fresh at
+                any time.
               </Label>
             </div>
             {error && (

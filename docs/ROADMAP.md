@@ -293,6 +293,10 @@ The app works out "done vs planned" by comparing logs against the plans. It does
 - [x] Bulk add & edit for foods, meals, exercises, compounds/medications/supplements and
       workouts (YAML or JSON), with the format guide in the app and in `docs/bulk-format.md`.
 
+- [x] Sample data: an option when creating a passphrase fills the planner with a month of
+      made-up history and plans (every record passes the normal schemas), with a "Start fresh"
+      banner.
+
 ### Later / undecided
 
 - [ ] Optional end-to-end encrypted sync.
