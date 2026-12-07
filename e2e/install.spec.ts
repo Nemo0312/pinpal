@@ -35,3 +35,9 @@ test('opened from the home screen, the install help is hidden', async ({ page })
   ).toBeVisible();
   await expect(page.getByRole('button', { name: /home screen|Install the app/ })).toHaveCount(0);
 });
+
+test('on a computer the iPhone home-screen notice stays out of the way', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByText('Create your passphrase')).toBeVisible();
+  await expect(page.getByText(/On iPhone or iPad\?/)).toHaveCount(0);
+});

@@ -69,6 +69,61 @@ function Steps({ platform }: { platform: InstallPlatform }): React.JSX.Element {
   );
 }
 
+/** The steps for adding the app to the home screen, for this device first. */
+function InstallGuideDialog({
+  platform,
+  trigger,
+}: {
+  platform: InstallPlatform;
+  trigger: React.ReactNode;
+}): React.JSX.Element {
+  const ios = platform === 'iosSafari' || platform === 'iosOther';
+  return (
+    <Dialog>
+      <DialogTrigger asChild>{trigger}</DialogTrigger>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Add RowSpam to your home screen</DialogTitle>
+          <DialogDescription>
+            It opens full screen like an app, works offline, and stays one tap away. Nothing is
+            downloaded from an app store.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-5">
+          <Steps platform={platform} />
+          {ios && (
+            <Alert>
+              <AlertTitle>Do this before you start, or bring your data across</AlertTitle>
+              <AlertDescription>
+                <p>
+                  On iPhone and iPad the home-screen app keeps its own storage, separate from
+                  Safari. If you already set up a planner here, make a backup first (More, Backup &
+                  restore), then choose “Restore from a backup instead” when you open the
+                  home-screen app.
+                </p>
+                <p className="mt-2">
+                  It’s worth it: Safari can clear a website’s data after a week without a visit, but
+                  not a home-screen app’s.
+                </p>
+              </AlertDescription>
+            </Alert>
+          )}
+          <details className="text-sm">
+            <summary className="cursor-pointer text-muted-foreground">
+              Steps for other devices
+            </summary>
+            <div className="mt-3 grid gap-4">
+              {ORDER.filter((p) => p !== platform).map((p) => (
+                <Steps key={p} platform={p} />
+              ))}
+            </div>
+          </details>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /**
  * How to put the planner on the home screen: the browser's install prompt where there is one,
  * otherwise steps for this device. Hidden when already opened from the home screen.
@@ -78,7 +133,6 @@ export function InstallAppHelp(): React.JSX.Element | null {
   const installed = useJustInstalled();
   const [standalone] = useState(isStandalone);
   const [platform] = useState(() => installPlatform());
-  const ios = platform === 'iosSafari' || platform === 'iosOther';
 
   if (standalone) return null;
   if (installed) {
@@ -96,52 +150,62 @@ export function InstallAppHelp(): React.JSX.Element | null {
           Install the app
         </Button>
       )}
-      <Dialog>
-        <DialogTrigger asChild>
+      <InstallGuideDialog
+        platform={platform}
+        trigger={
           <Button variant="link" size="sm">
             {prompt ? 'How it works' : 'Add to your home screen'}
           </Button>
-        </DialogTrigger>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Add RowSpam to your home screen</DialogTitle>
-            <DialogDescription>
-              It opens full screen like an app, works offline, and stays one tap away. Nothing is
-              downloaded from an app store.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-5">
-            <Steps platform={platform} />
-            {ios && (
-              <Alert>
-                <AlertTitle>Do this before you start, or bring your data across</AlertTitle>
-                <AlertDescription>
-                  <p>
-                    On iPhone and iPad the home-screen app keeps its own storage, separate from
-                    Safari. If you already set up a planner here, make a backup first (More, Backup
-                    & restore), then choose “Restore from a backup instead” when you open the
-                    home-screen app.
-                  </p>
-                  <p className="mt-2">
-                    It’s worth it: Safari can clear a website’s data after a week without a visit,
-                    but not a home-screen app’s.
-                  </p>
-                </AlertDescription>
-              </Alert>
-            )}
-            <details className="text-sm">
-              <summary className="cursor-pointer text-muted-foreground">
-                Steps for other devices
-              </summary>
-              <div className="mt-3 grid gap-4">
-                {ORDER.filter((p) => p !== platform).map((p) => (
-                  <Steps key={p} platform={p} />
-                ))}
-              </div>
-            </details>
-          </div>
-        </DialogContent>
-      </Dialog>
+        }
+      />
     </div>
+  );
+}
+
+/**
+ * On iPhone and iPad, in the browser: the home-screen app has its own storage, separate from
+ * Safari's, so say so before anything is entered (setup) or while data still lives only in
+ * Safari (lock screen). Hidden once opened from the home screen, and on other devices.
+ */
+export function HomeScreenFirstNotice({
+  hasPlanner,
+}: {
+  hasPlanner: boolean;
+}): React.JSX.Element | null {
+  const [standalone] = useState(isStandalone);
+  const [platform] = useState(() => installPlatform());
+  if (standalone || (platform !== 'iosSafari' && platform !== 'iosOther')) return null;
+  return (
+    <Alert className="mb-4">
+      <AlertTitle>
+        {hasPlanner
+          ? 'This planner is stored in this browser only'
+          : 'On iPhone or iPad? Add it to your home screen first'}
+      </AlertTitle>
+      <AlertDescription className="grid gap-2">
+        {hasPlanner ? (
+          <p>
+            The home-screen app keeps its own storage, separate from the browser. To use the app,
+            make a backup here (More, Backup &amp; restore), add RowSpam to your home screen, open
+            it from the icon and choose “Restore from a backup instead”. Safari can also clear a
+            website’s data after a week without a visit.
+          </p>
+        ) : (
+          <p>
+            Then open it from the icon and set up your planner there. The home-screen app keeps its
+            own storage, separate from the browser, so a planner set up here wouldn’t appear in it,
+            and Safari can clear a website’s data after a week without a visit.
+          </p>
+        )}
+        <InstallGuideDialog
+          platform={platform}
+          trigger={
+            <Button size="sm" variant="outline" className="justify-self-start">
+              Show me how
+            </Button>
+          }
+        />
+      </AlertDescription>
+    </Alert>
   );
 }
