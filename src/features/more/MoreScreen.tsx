@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { BackupReminderBanner } from '@/components/BackupReminderBanner';
 import { PageHeader } from '@/components/PageHeader';
 import { REPORT_PROBLEM_URL, SOURCE_CODE_URL } from '@/lib/links';
+import { startTour } from '@/features/tour/tourStore';
 
 const LINKS = [
   {
@@ -55,7 +56,11 @@ export function MoreScreen(): React.JSX.Element {
       <ul className="divide-y rounded-xl border">
         {LINKS.map(({ to, label, description }) => (
           <li key={to}>
-            <Link to={to} className="flex items-center gap-3 px-4 py-3 hover:bg-accent">
+            <Link
+              to={to}
+              data-tour={to === '/more/backup' ? 'backup' : undefined}
+              className="flex items-center gap-3 px-4 py-3 hover:bg-accent"
+            >
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{label}</span>
                 <span className="block text-sm text-muted-foreground">{description}</span>
@@ -63,6 +68,20 @@ export function MoreScreen(): React.JSX.Element {
             </Link>
           </li>
         ))}
+        <li>
+          <button
+            type="button"
+            onClick={startTour}
+            className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-accent"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">Take the tour</span>
+              <span className="block text-sm text-muted-foreground">
+                A one-minute walk through where things are
+              </span>
+            </span>
+          </button>
+        </li>
         <li>
           <a
             href={REPORT_PROBLEM_URL}

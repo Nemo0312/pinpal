@@ -42,6 +42,7 @@ import { MacroTable } from '@/features/nutrition/MacroTable';
 import { targetTotals } from '@/features/nutrition/macros';
 import { useDayNutrition } from '@/features/nutrition/useDayNutrition';
 import { SampleDataBanner } from '@/features/demo/SampleDataBanner';
+import { TourInvite } from '@/features/tour/TourInvite';
 import { DailyLogCard } from './DailyLogCard';
 import { DoseRow, type DoseRowData } from './DoseRow';
 import { MealRow } from './MealRow';
@@ -122,6 +123,7 @@ export function TodayScreen(): React.JSX.Element {
       <PageHeader title="Today" description={format(now, 'EEEE d MMMM')} />
       <LoadIssuesAlert />
       <SampleDataBanner />
+      <TourInvite />
       <BackupReminderBanner />
 
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">

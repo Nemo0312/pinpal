@@ -28,6 +28,11 @@ the browser offers one).
 - **Android:** in Chrome, menu → Install app (or Add to Home screen).
 - **Computer:** in Chrome or Edge, the install button in the address bar.
 
+## Finding your way around
+
+New planners are offered a one-minute tour on Today; it's also under More → Take the tour any
+time.
+
 ## Try it with sample data
 
 When creating a passphrase, tick **Fill it with made-up sample data**. The planner opens with

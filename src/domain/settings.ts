@@ -16,6 +16,8 @@ export const settingsSchema = z.object({
   lastBackupAt: isoDateTimeSchema.optional(),
   /** Set when the vault was started with made-up sample data; shows a "start fresh" banner. */
   sampleData: z.literal(true).optional(),
+  /** When the welcome tour was finished or turned down, so the invitation stops showing. */
+  tourDoneAt: isoDateTimeSchema.optional(),
   /**
    * Write an encrypted backup when the app locks after changes: to a file chosen on this device
    * (browsers that allow it), or as a download.
