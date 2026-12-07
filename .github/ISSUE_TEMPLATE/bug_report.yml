@@ -1,0 +1,95 @@
+name: Bug report
+description: Something doesn't work, looks broken, or gives a wrong number.
+title: '[Bug]: '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. **This issue is public.** Please don't include real health
+        data: no names of what you take, doses, weights, lab results, photos, backup files or your
+        passphrase. If you can, show the problem with sample data instead (see the tip below).
+
+        Security problem? Use the [private report](https://github.com/Nemo0312/rs-planner/security/advisories/new) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected to see instead.
+      placeholder: After logging a dose, the stock count didn't go down…
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      description: |
+        Starting from a fresh planner helps. Tip: open the app in a private window (or another
+        browser), create a test passphrase, tick "Fill it with made-up sample data", and follow
+        your steps there.
+      placeholder: |
+        1. Go to Protocol, open an item
+        2. Tap "Log extra dose"
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: sample-data
+    attributes:
+      label: Does it also happen with sample data?
+      options:
+        - 'Yes'
+        - 'No'
+        - Didn't try
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown under More → About.
+      placeholder: 1.0.2
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      options:
+        - iPhone
+        - iPad
+        - Android phone or tablet
+        - Windows computer
+        - Mac
+        - Linux computer
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and its version
+      placeholder: Safari 19, Chrome 142, Firefox 145…
+    validations:
+      required: true
+  - type: dropdown
+    id: installed
+    attributes:
+      label: How is it opened?
+      options:
+        - From the home screen or as an installed app
+        - In the browser
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
+      description: Cover or crop out anything personal before attaching a screenshot.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I've removed personal health data, backup files and passphrases from this report.
+          required: true

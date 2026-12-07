@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Bug report and suggestion forms on GitHub, a contributing guide (CONTRIBUTING.md) with a
+  privacy-first way to report problems using sample data, and a pull request checklist.
+- More has a "Report a problem or suggest something" link.
+
 ## 1.0.2 — 2026-12-07
 
 - The app lives at its own domain, **https://rsplanner.xyz**, and the repository is now

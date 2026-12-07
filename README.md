@@ -65,7 +65,7 @@ npm run dev
 
 First-time e2e setup: `npx playwright install chromium`.
 
-Docs: [architecture](docs/architecture.md) · [roadmap](docs/ROADMAP.md) · [bulk file format](docs/bulk-format.md) · [hosting](docs/hosting.md) · [security](SECURITY.md) · [changelog](CHANGELOG.md) · [agent guide](AGENTS.md)
+Docs: [architecture](docs/architecture.md) · [roadmap](docs/ROADMAP.md) · [bulk file format](docs/bulk-format.md) · [hosting](docs/hosting.md) · [security](SECURITY.md) · [reporting problems](CONTRIBUTING.md) · [changelog](CHANGELOG.md) · [agent guide](AGENTS.md)
 
 ## Credits
 
