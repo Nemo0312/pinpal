@@ -8,7 +8,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    // BASE_PATH=/pinpal/ runs the whole suite as the GitHub Pages build would be served.
+    // BASE_PATH=/rs-planner/ runs the whole suite as the GitHub Pages build would be served.
     baseURL: `http://localhost:${PORT}${process.env.BASE_PATH ?? '/'}`,
     trace: 'on-first-retry',
   },
