@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { BackupReminderBanner } from '@/components/BackupReminderBanner';
 import { PageHeader } from '@/components/PageHeader';
-import { SOURCE_CODE_URL } from '@/lib/links';
+import { REPORT_PROBLEM_URL, SOURCE_CODE_URL } from '@/lib/links';
 
 const LINKS = [
   {
@@ -63,6 +63,21 @@ export function MoreScreen(): React.JSX.Element {
             </Link>
           </li>
         ))}
+        <li>
+          <a
+            href={REPORT_PROBLEM_URL}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="flex items-center gap-3 px-4 py-3 hover:bg-accent"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">Report a problem or suggest something</span>
+              <span className="block text-sm text-muted-foreground">
+                On GitHub, which is public: leave out personal data. Opens in a new tab.
+              </span>
+            </span>
+          </a>
+        </li>
         <li>
           <a
             href={SOURCE_CODE_URL}

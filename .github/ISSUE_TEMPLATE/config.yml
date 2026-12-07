@@ -1,0 +1,9 @@
+# Every issue goes through a form, so reports arrive with what's needed and without personal data.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem (privately)
+    url: https://github.com/Nemo0312/rs-planner/security/advisories/new
+    about: Anything that could expose someone's data. Please don't open a public issue for it.
+  - name: How to report problems and suggest changes
+    url: https://github.com/Nemo0312/rs-planner/blob/main/CONTRIBUTING.md
+    about: What to include, how to keep your data private, and how to work on the code.
