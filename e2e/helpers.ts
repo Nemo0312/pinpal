@@ -3,7 +3,7 @@ import { expect, type Page } from '@playwright/test';
 export const PASSPHRASE = 'correct horse battery staple';
 
 export async function createVault(page: Page, passphrase = PASSPHRASE): Promise<void> {
-  await page.goto('/');
+  await page.goto('./');
   await expect(page.getByText('Create your passphrase')).toBeVisible();
   await page.getByLabel('Passphrase', { exact: true }).fill(passphrase);
   await page.getByLabel('Confirm passphrase').fill(passphrase);

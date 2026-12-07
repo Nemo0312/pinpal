@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('where the browser offers it, Install the app uses its own prompt', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.evaluate(() => {
     const event = new Event('beforeinstallprompt', { cancelable: true }) as Event & {
       prompt: () => Promise<void>;
@@ -29,7 +29,7 @@ test('opened from the home screen, the install help is hidden', async ({ page })
         ? ({ matches: true, media: query } as MediaQueryList)
         : original(query);
   });
-  await page.goto('/');
+  await page.goto('./');
   await expect(
     page.getByRole('button', { name: 'Unlock' }).or(page.getByText('Create your passphrase')),
   ).toBeVisible();

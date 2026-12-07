@@ -70,7 +70,7 @@ test('a backup restores on a fresh device', async ({ page, browser }) => {
 
   const fresh = await browser.newContext();
   const other = await fresh.newPage();
-  await other.goto('/');
+  await other.goto('./');
   await other.getByRole('button', { name: 'Restore from a backup instead' }).click();
   await other.getByLabel('Backup file').setInputFiles(backupPath);
   await other.getByLabel('Backup passphrase').fill(PASSPHRASE);
@@ -80,7 +80,7 @@ test('a backup restores on a fresh device', async ({ page, browser }) => {
 });
 
 test('works offline once loaded', async ({ page, context }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });

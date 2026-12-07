@@ -38,7 +38,7 @@ test('a review goes to a coach and back, and suggestions are accepted one by one
   // Coach: a fresh browser with no vault.
   const coachContext = await browser.newContext();
   const coach = await coachContext.newPage();
-  await coach.goto('/');
+  await coach.goto('./');
   await coach.getByRole('button', { name: /coach mode/ }).click();
   await coach.getByLabel('Review file').setInputFiles(requestPath);
   await coach.getByLabel('Share password').fill(SHARE_PASSWORD);

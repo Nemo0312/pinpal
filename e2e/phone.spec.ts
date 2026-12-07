@@ -28,7 +28,7 @@ test('phone: no screen scrolls sideways and buttons are big enough to tap', asyn
 test('phone: the home-screen guide shows the iPhone steps and the separate-storage note', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('button', { name: 'Add to your home screen' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'iPhone or iPad, in Safari' })).toBeVisible();
@@ -41,7 +41,7 @@ test('phone: the home-screen guide shows the iPhone steps and the separate-stora
 });
 
 test('phone: pull-to-refresh is off, so a stray swipe cannot lock the app', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   expect(
     await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY),
   ).toBe('none');

@@ -38,9 +38,9 @@ current.
 
 ## Hosting
 
-It's a static site, so hosting is free: Cloudflare Pages builds and deploys `main` on every push,
-with the security and caching headers from `public/_headers`. Setup steps and alternatives are in
-[`docs/hosting.md`](docs/hosting.md).
+Live at **https://nemo0312.github.io/pinpal/**, deployed by GitHub Actions to GitHub Pages
+whenever CI passes on `main`. It's a static site, so hosting is free; Cloudflare Pages works too
+and can send the full security headers. Details in [`docs/hosting.md`](docs/hosting.md).
 
 ## Development
 

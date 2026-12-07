@@ -17,7 +17,7 @@ test('the app runs under its content security policy without a single violation'
     });
   });
 
-  const response = await page.goto('/');
+  const response = await page.goto('./');
   const headers = response!.headers();
   expect(headers['content-security-policy']).toContain("script-src 'self'");
   expect(headers['x-frame-options']).toBe('DENY');

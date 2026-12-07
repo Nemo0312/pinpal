@@ -8,7 +8,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    // BASE_PATH=/pinpal/ runs the whole suite as the GitHub Pages build would be served.
+    baseURL: `http://localhost:${PORT}${process.env.BASE_PATH ?? '/'}`,
     trace: 'on-first-retry',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],

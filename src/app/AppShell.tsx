@@ -25,7 +25,7 @@ export function AppShell(): React.JSX.Element {
         className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:static md:w-56 md:shrink-0 md:border-t-0 md:border-r md:pb-0"
       >
         <div className="hidden items-center gap-2 px-4 py-5 md:flex">
-          <img src="/favicon.svg" alt="" className="size-7" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-7" />
           <span className="font-semibold">RowSpam&apos;s Planner</span>
         </div>
         <ul className="grid grid-cols-7 md:flex md:flex-col md:gap-1 md:px-2">
