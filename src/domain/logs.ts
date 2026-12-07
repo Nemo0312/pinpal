@@ -223,3 +223,20 @@ export const weekNoteSchema = z.object({
   ...timestampsShape,
 });
 export type WeekNote = z.infer<typeof weekNoteSchema>;
+
+/**
+ * What was being typed in a form when the app locked or went to the background, so it can be
+ * brought back after unlocking. Encrypted like every record; removed once the form is saved
+ * or closed.
+ */
+export const draftSchema = z.object({
+  /** The form, e.g. "checkIn:new" or "regimen:<id>". */
+  id: z.string().min(1).max(200),
+  /** Where the form lives, to offer a way back to it. */
+  route: z.string().max(500),
+  /** A short name for the form, for the "you have unsaved changes" note. */
+  label: z.string().max(120),
+  value: z.unknown(),
+  savedAt: isoDateTimeSchema,
+});
+export type Draft = z.infer<typeof draftSchema>;

@@ -305,6 +305,16 @@ The app works out "done vs planned" by comparing logs against the plans. It does
       note) and a phone pass: safe areas, touch sizes, no input zoom, no pull-to-refresh, checked
       on every screen at 390 px.
 
+### Review round 1 (2026-12-06)
+
+- [x] Dose entry simplified: "Amount per dose", the volume to draw up in plain words, a weekly
+      amount calculator that knows how many times a week the schedule has, and a "How dosing
+      works" help bubble (hover or tap).
+- [x] Clock and date at the top right.
+- [x] Half-typed forms survive a lock or the app being sent to the background.
+- [x] Automatic encrypted backup when the app locks after changes: to a chosen file (Chrome and
+      Edge on computers) or as a download.
+
 ### Later / undecided
 
 - [ ] Optional end-to-end encrypted sync.

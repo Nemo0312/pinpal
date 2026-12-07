@@ -25,6 +25,7 @@ import {
 import { trackingFieldSchema, type TrackingField, type TrackingValue } from '@/domain';
 import { errorMessage } from '@/lib/errors';
 import { appStore, useAppStore } from '@/store';
+import { useDraftDialog } from '@/features/lock/useLockDraft';
 
 type Scope = TrackingField['scope'];
 type ValueType = TrackingField['valueType'];
@@ -100,8 +101,11 @@ function FieldDialog({
   field?: TrackingField;
   trigger: React.ReactNode;
 }): React.JSX.Element {
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(field));
+  const { open, setOpen, draft, setDraft } = useDraftDialog(
+    `trackingField:${field?.id ?? 'new'}`,
+    field ? `Field: ${field.name}` : 'New tracking field',
+    () => draftFrom(field),
+  );
   const [preview, setPreview] = useState<TrackingValue>();
   const [error, setError] = useState<string>();
 

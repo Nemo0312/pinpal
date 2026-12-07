@@ -112,6 +112,25 @@ export function describeDose(dose: Quantity, item: Pick<Item, 'route' | 'strengt
   return parts.join(' · ');
 }
 
+/**
+ * What a dose means in things you measure, or undefined when there's nothing to add:
+ * "Draw up 0.29 mL (28.6 units on a U-100 syringe)" or "That's 2 capsules".
+ */
+export function describeDoseMeasure(
+  dose: Quantity,
+  item: Pick<Item, 'route' | 'strength'>,
+): string | undefined {
+  const volume = injectionVolumeMl(dose, item);
+  if (volume !== undefined) {
+    return `Draw up ${formatVolumeMl(volume)} (${formatNumber(u100Units(volume), 1)} units on a U-100 syringe)`;
+  }
+  const units = unitsPerDose(dose, item);
+  if (units !== undefined && item.strength) {
+    return `That’s ${formatNumber(units)} ${item.strength.per}${units === 1 ? '' : 's'}`;
+  }
+  return undefined;
+}
+
 export const STATUS_LABELS: Record<DoseStatus, string> = {
   taken: 'Taken',
   skipped: 'Skipped',

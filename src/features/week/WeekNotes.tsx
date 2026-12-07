@@ -7,6 +7,8 @@ import { weekNoteSchema } from '@/domain';
 import { errorMessage } from '@/lib/errors';
 import { appStore } from '@/store';
 import { useCollection } from '@/store/hooks';
+import { peekDraft } from '@/features/lock/drafts';
+import { useLockDraft } from '@/features/lock/useLockDraft';
 
 /** The user's notes for a week, plus any text kept from an import. Keyed by the week's start. */
 export function WeekNotes({ dates }: { dates: string[] }): React.JSX.Element {
@@ -14,12 +16,17 @@ export function WeekNotes({ dates }: { dates: string[] }): React.JSX.Element {
   const note = useCollection('weekNotes')
     .filter((n) => dates.includes(n.id))
     .toSorted((a, b) => (a.id === dates[0] ? -1 : b.id === dates[0] ? 1 : 0))[0];
-  const [draft, setDraft] = useState(note?.notes ?? '');
+  const draftKey = `weekNotes:${dates[0]}`;
+  const [draft, setDraft] = useState(
+    () => peekDraft<{ text: string }>(draftKey)?.text ?? note?.notes ?? '',
+  );
   const [loadedFor, setLoadedFor] = useState(note?.updatedAt);
   if (note?.updatedAt !== loadedFor) {
     setLoadedFor(note?.updatedAt);
     setDraft(note?.notes ?? '');
   }
+
+  useLockDraft(draftKey, 'Week notes', { text: draft }, draft.trim() !== (note?.notes ?? ''));
 
   async function save(): Promise<void> {
     const now = new Date().toISOString();

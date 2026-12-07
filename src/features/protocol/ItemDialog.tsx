@@ -23,6 +23,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { itemSchema, type Item } from '@/domain';
 import { errorMessage } from '@/lib/errors';
 import { appStore } from '@/store';
+import { useDraftDialog } from '@/features/lock/useLockDraft';
 import { KIND_LABELS, ROUTE_LABELS } from './format';
 
 type Per = NonNullable<Item['strength']>['per'];
@@ -83,8 +84,11 @@ export interface ItemDialogProps {
 }
 
 export function ItemDialog({ item, trigger, onSaved }: ItemDialogProps): React.JSX.Element {
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(item));
+  const { open, setOpen, draft, setDraft } = useDraftDialog(
+    `item:${item?.id ?? 'new'}`,
+    item ? `Item: ${item.name}` : 'New item',
+    () => draftFrom(item),
+  );
   const [error, setError] = useState<string>();
   const update = (patch: Partial<Draft>): void => setDraft((d) => ({ ...d, ...patch }));
   const isInjection = draft.route === 'injection';

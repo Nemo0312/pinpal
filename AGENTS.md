@@ -101,6 +101,9 @@ Import from `src` with the `@/` alias.
   scrolling and tap sizes). Use the shared `Button`, `Input` and `Select` so the touch-size rules
   in `index.css` apply; pad anything pinned to a screen edge with `env(safe-area-inset-*)`; keep
   inputs at 16 px or more so iOS doesn't zoom.
+- **Locking.** Lock only through `lockApp()` (`src/features/lock/lockApp.ts`), never
+  `appStore.getState().lock()` from UI code. New dialogs with typed input use `useDraftDialog`
+  so a lock doesn't lose what's typed. Explanations go in a `HelpTip` (hover or tap).
 - **Schema changes must stay readable by existing vaults** until a data-migration step exists:
   add new fields as optional and default them where read (see `overdueAfterMinutes`). Records
   that fail validation on unlock are skipped and counted in `loadIssues`, shown on Today.

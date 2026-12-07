@@ -137,6 +137,25 @@ Week view and the weekly review; a test checks every record against its collecti
 and sets `settings.sampleData`, which shows a banner with **Start fresh** (erase everything) and
 hides the backup reminder.
 
+## Locking: kept forms and automatic backup
+
+All locks go through `lockApp()` (`src/features/lock/`): the Lock button, the idle timer and
+the update prompt.
+
+1. **Kept forms.** Dialogs use `useDraftDialog` (and on-page forms `useLockDraft`), which
+   register what's typed while it differs from how the form opened. Before locking, and whenever
+   the app goes to the background (phones may close it there), `saveOpenDrafts()` stores them as
+   encrypted records in the `drafts` collection. After unlocking, a form on the current page
+   reopens with its draft; forms on other pages are offered with a note and an Open link. Drafts
+   are removed once the form is saved or closed, and dropped after a week.
+2. **Automatic backup** (`settings.autoBackup`), only if a collection other than settings and
+   drafts changed since the last one. Backups copy already-encrypted rows, so no extra key
+   handling is needed. `file` writes to a file chosen once with the File System Access API
+   (Chrome and Edge on computers; the handle lives in a small device-only IndexedDB store,
+   `src/lib/deviceStore.ts`), pausing with a notice if the browser withdraws permission.
+   `download` (other browsers) downloads a backup file.
+3. Then the key and decrypted data are dropped, even if a step above failed.
+
 ## Reminders
 
 There is no server, so the web app cannot fire notifications while closed. The Today screen

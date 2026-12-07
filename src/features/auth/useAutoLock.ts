@@ -1,7 +1,8 @@
 // Locks the app after a period without interaction, and when it comes back after
 // having been in the background longer than that.
 import { useEffect } from 'react';
-import { appStore, selectSettings, useAppStore } from '@/store';
+import { lockApp } from '@/features/lock/lockApp';
+import { selectSettings, useAppStore } from '@/store';
 
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
 
@@ -13,7 +14,8 @@ export function useAutoLock(): void {
     let lastActivity = Date.now();
     let timer: ReturnType<typeof setTimeout>;
 
-    const lock = (): void => appStore.getState().lock();
+    // Keeps open forms and runs the automatic backup before locking.
+    const lock = (): void => void lockApp();
 
     function schedule(): void {
       clearTimeout(timer);

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { HelpTip } from '@/components/HelpTip';
 import { LibraryPicker } from '@/components/LibraryPicker';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -30,12 +31,15 @@ import {
   type Frequency,
   type Item,
   type Regimen,
+  dosesPerWeek,
+  formatNumber,
 } from '@/domain';
 import { errorMessage } from '@/lib/errors';
 import { useToday } from '@/lib/useToday';
 import { appStore, selectSettings, useAppStore } from '@/store';
 import { useCollection } from '@/store/hooks';
-import { COMMON_DOSE_UNITS, describeDose, orderedWeekdays, WEEKDAY_SHORT } from './format';
+import { useDraftDialog } from '@/features/lock/useLockDraft';
+import { COMMON_DOSE_UNITS, describeDoseMeasure, orderedWeekdays, WEEKDAY_SHORT } from './format';
 
 type FrequencyType = Frequency['type'];
 
@@ -124,44 +128,118 @@ async function createBlockType(name: string): Promise<BlockType> {
   });
 }
 
-function WeeklySplit({ onApply }: { onApply: (perDose: number) => void }): React.JSX.Element {
+/** Divides a weekly amount by how many times a week the schedule below has. */
+function WeeklySplit({
+  unit,
+  timesPerWeek,
+  onApply,
+}: {
+  unit: string;
+  /** From the chosen days and times, when it can be worked out. */
+  timesPerWeek: number | undefined;
+  onApply: (perDose: number) => void;
+}): React.JSX.Element {
+  const [open, setOpen] = useState(false);
   const [total, setTotal] = useState('');
-  const [count, setCount] = useState('7');
-  const perDose = Number(total) / Number(count);
-  const valid = Number(total) > 0 && Number.isInteger(Number(count)) && Number(count) > 0;
+  const [count, setCount] = useState('');
+  const times = count.trim() ? Number(count) : timesPerWeek;
+  const perDose =
+    times && Number(total) > 0 ? Math.round((Number(total) / times) * 1000) / 1000 : 0;
 
-  return (
-    <div className="flex flex-wrap items-center gap-2 text-sm">
-      <span className="text-muted-foreground">Split a weekly total:</span>
-      <Input
-        aria-label="Weekly total"
-        type="number"
-        step="any"
-        min={0}
-        className="w-20"
-        value={total}
-        onChange={(e) => setTotal(e.target.value)}
-      />
-      <span className="text-muted-foreground">over</span>
-      <Input
-        aria-label="Doses per week"
-        type="number"
-        min={1}
-        className="w-16"
-        value={count}
-        onChange={(e) => setCount(e.target.value)}
-      />
-      <span className="text-muted-foreground">doses</span>
+  if (!open) {
+    return (
       <Button
         type="button"
-        variant="outline"
+        variant="link"
         size="sm"
-        disabled={!valid}
-        onClick={() => onApply(Math.round(perDose * 1000) / 1000)}
+        className="h-auto justify-self-start px-0 text-xs"
+        onClick={() => setOpen(true)}
       >
-        Use
+        Work it out from a weekly amount
       </Button>
+    );
+  }
+  return (
+    <div className="grid gap-2 rounded-md bg-muted/50 p-3 text-sm">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="grid gap-1">
+          <Label htmlFor="weekly-total" className="text-xs">
+            Amount per week ({unit || 'unit'})
+          </Label>
+          <Input
+            id="weekly-total"
+            type="number"
+            inputMode="decimal"
+            step="any"
+            min={0}
+            className="w-28"
+            value={total}
+            onChange={(e) => setTotal(e.target.value)}
+          />
+        </div>
+        <div className="grid gap-1">
+          <Label htmlFor="weekly-times" className="text-xs">
+            Times a week
+          </Label>
+          <Input
+            id="weekly-times"
+            type="number"
+            inputMode="decimal"
+            step="any"
+            min={0}
+            className="w-24"
+            placeholder={timesPerWeek ? formatNumber(timesPerWeek) : ''}
+            value={count}
+            onChange={(e) => setCount(e.target.value)}
+          />
+        </div>
+      </div>
+      {timesPerWeek && !count.trim() && (
+        <p className="text-xs text-muted-foreground">
+          {formatNumber(timesPerWeek)} times a week, from the days and times below.
+        </p>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <span>
+          {perDose > 0
+            ? `${formatNumber(Number(total), 3)} ÷ ${formatNumber(times!, 3)} = ${formatNumber(perDose, 3)} ${unit} each time`
+            : 'Enter the weekly amount to divide it.'}
+        </span>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={perDose <= 0}
+          onClick={() => {
+            onApply(perDose);
+            setOpen(false);
+          }}
+        >
+          Use {perDose > 0 ? `${formatNumber(perDose, 3)} ${unit}` : 'it'}
+        </Button>
+      </div>
     </div>
+  );
+}
+
+function DoseHelp(): React.JSX.Element {
+  return (
+    <HelpTip label="How dosing works" title="How dosing works">
+      <p>
+        <span className="font-medium text-foreground">Amount per dose</span> is what you take each
+        time, in the unit you measure it in: mg, mcg, IU, mL, or a count like capsules.
+      </p>
+      <p>
+        <span className="font-medium text-foreground">Draw up</span> appears for injectables with a
+        strength. The app divides the dose by it: 50 mg ÷ 200 mg/mL = 0.25 mL. On a U-100 syringe, 1
+        mL is 100 units.
+      </p>
+      <p>
+        <span className="font-medium text-foreground">From a weekly amount:</span> if your plan is
+        written per week, enter it and the app divides it by how many times a week you take it.
+      </p>
+      <p>The app only does this arithmetic. It never suggests an amount.</p>
+    </HelpTip>
   );
 }
 
@@ -176,16 +254,20 @@ export function RegimenDialog({ item, regimen, trigger }: RegimenDialogProps): R
   const weekStartsOn = useAppStore((s) => selectSettings(s).weekStartsOn);
   const dayTypes = useCollection('dayTypes').filter((d: DayType) => !d.archivedAt);
   const blockTypes = useCollection('blockTypes');
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(item, today, regimen));
+  const { open, setOpen, draft, setDraft } = useDraftDialog(
+    `regimen:${regimen?.id ?? `new:${item.id}`}`,
+    `Schedule for ${item.name}`,
+    () => draftFrom(item, today, regimen),
+  );
   const [error, setError] = useState<string>();
   const update = (patch: Partial<Draft>): void => setDraft((d) => ({ ...d, ...patch }));
 
   const doseValue = Number(draft.doseValue);
-  const preview =
+  const measure =
     doseValue > 0 && draft.doseUnit.trim()
-      ? describeDose({ value: doseValue, unit: draft.doseUnit.trim() }, item)
+      ? describeDoseMeasure({ value: doseValue, unit: draft.doseUnit.trim() }, item)
       : undefined;
+  const timesPerWeek = dosesPerWeek(buildFrequency(draft), Math.max(draft.slots.length, 1));
 
   function updateSlot(index: number, patch: Partial<DoseSlot>): void {
     setDraft((d) => ({
@@ -249,10 +331,16 @@ export function RegimenDialog({ item, regimen, trigger }: RegimenDialogProps): R
           </DialogHeader>
 
           <fieldset className="grid gap-2">
-            <legend className="mb-2 text-sm font-medium">Dose</legend>
+            <div className="flex items-baseline justify-between gap-2">
+              <legend className="text-sm font-medium">Dose</legend>
+              <DoseHelp />
+            </div>
+            <Label htmlFor="dose-amount" className="font-normal text-muted-foreground">
+              Amount per dose
+            </Label>
             <div className="flex items-center gap-2">
               <Input
-                aria-label="Dose amount"
+                id="dose-amount"
                 type="number"
                 inputMode="decimal"
                 step="any"
@@ -274,8 +362,14 @@ export function RegimenDialog({ item, regimen, trigger }: RegimenDialogProps): R
                 ))}
               </datalist>
             </div>
-            <WeeklySplit onApply={(perDose) => update({ doseValue: String(perDose) })} />
-            {preview && <p className="text-sm text-muted-foreground">Per dose: {preview}</p>}
+            {measure && <p className="text-sm text-muted-foreground">{measure}</p>}
+            {draft.frequencyType !== 'asNeeded' && (
+              <WeeklySplit
+                unit={draft.doseUnit.trim()}
+                timesPerWeek={timesPerWeek}
+                onApply={(perDose) => update({ doseValue: String(perDose) })}
+              />
+            )}
           </fieldset>
 
           <fieldset className="grid gap-2">

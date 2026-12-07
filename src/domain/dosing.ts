@@ -59,6 +59,26 @@ function mod(a: number, n: number): number {
   return ((a % n) + n) % n;
 }
 
+/**
+ * How many doses a week a frequency and number of daily slots add up to, for splitting a
+ * weekly amount. Undefined where it depends on the plan (day types) or isn't scheduled.
+ */
+export function dosesPerWeek(frequency: Frequency, slotsPerDay: number): number | undefined {
+  switch (frequency.type) {
+    case 'daily':
+      return 7 * slotsPerDay;
+    case 'everyOtherDay':
+      return 3.5 * slotsPerDay;
+    case 'everyNDays':
+      return frequency.n > 0 ? (7 / frequency.n) * slotsPerDay : undefined;
+    case 'weekdays':
+      return frequency.days.length * slotsPerDay || undefined;
+    case 'dayTypes':
+    case 'asNeeded':
+      return undefined;
+  }
+}
+
 export function frequencyMatches(
   frequency: Frequency,
   date: string,

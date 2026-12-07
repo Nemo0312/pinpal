@@ -4,6 +4,7 @@ import {
   convertAmount,
   dayTypeFor,
   daysLeft,
+  dosesPerWeek,
   doseStatus,
   doseUsage,
   effectiveDoseLogs,
@@ -365,5 +366,19 @@ describe('calendar export', () => {
     expect(ics).not.toMatch(/Compound|Supplement|mg/);
     expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
     expect(ics.split('\r\n').every((line) => line.length <= 75)).toBe(true);
+  });
+});
+
+describe('dosesPerWeek', () => {
+  it.each<[string, Frequency, number, number | undefined]>([
+    ['daily', { type: 'daily' }, 1, 7],
+    ['twice daily', { type: 'daily' }, 2, 14],
+    ['every other day', { type: 'everyOtherDay', anchorDate: '2026-12-07' }, 1, 3.5],
+    ['every 3 days', { type: 'everyNDays', n: 3, anchorDate: '2026-12-07' }, 1, 7 / 3],
+    ['Mon and Thu', { type: 'weekdays', days: [1, 4] }, 1, 2],
+    ['day types', { type: 'dayTypes', dayTypeIds: [crypto.randomUUID()] }, 1, undefined],
+    ['as needed', { type: 'asNeeded' }, 1, undefined],
+  ])('%s', (_label, frequency, slots, expected) => {
+    expect(dosesPerWeek(frequency, slots)).toBe(expected);
   });
 });
