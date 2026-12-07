@@ -1,5 +1,6 @@
 import { PageHeader } from '@/components/PageHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { SOURCE_CODE_URL } from '@/lib/links';
 
 export const STEROIDPLOTTER_SHEET_URL =
   'https://docs.google.com/spreadsheets/d/1Hrbw5eXb8bw1YfZZmBHHS3IY_j95V5DJsc6-piO__Ns';
@@ -19,6 +20,17 @@ export function AboutScreen(): React.JSX.Element {
               leaves this browser unless you export it.
             </p>
             <p>Version {import.meta.env.VITE_APP_VERSION ?? 'dev'}</p>
+            <p>
+              Source code, releases and issue reports:{' '}
+              <a
+                href={SOURCE_CODE_URL}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="underline underline-offset-4 hover:text-foreground"
+              >
+                GitHub
+              </a>
+            </p>
           </CardContent>
         </Card>
         <Card>
