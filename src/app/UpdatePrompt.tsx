@@ -2,6 +2,7 @@
 // anything half-typed, so updates are never applied silently.
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Button } from '@/components/ui/button';
+import { lockApp } from '@/features/lock/lockApp';
 
 export function UpdatePrompt(): React.JSX.Element | null {
   const {
@@ -21,7 +22,13 @@ export function UpdatePrompt(): React.JSX.Element | null {
       <Button variant="ghost" size="sm" onClick={() => setNeedRefresh(false)}>
         Later
       </Button>
-      <Button size="sm" onClick={() => void updateServiceWorker(true)}>
+      <Button
+        size="sm"
+        onClick={() => {
+          // Keep half-typed forms (and back up, if that's on) before the reload locks the app.
+          void lockApp().finally(() => updateServiceWorker(true));
+        }}
+      >
         Update
       </Button>
     </div>

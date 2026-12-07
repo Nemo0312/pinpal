@@ -17,6 +17,11 @@ export const settingsSchema = z.object({
   /** Set when the vault was started with made-up sample data; shows a "start fresh" banner. */
   sampleData: z.literal(true).optional(),
   /**
+   * Write an encrypted backup when the app locks after changes: to a file chosen on this device
+   * (browsers that allow it), or as a download.
+   */
+  autoBackup: z.enum(['file', 'download']).optional(),
+  /**
    * Optional AI helper for shopping lists. Off unless configured. The key is stored only in
    * this encrypted record (and therefore in encrypted backups).
    */

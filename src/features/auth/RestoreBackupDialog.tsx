@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { parseBackup } from '@/db/backup';
 import { errorMessage } from '@/lib/errors';
 import { appStore } from '@/store';
+import { MAX_BACKUP_FILE_BYTES, tooLarge } from '@/lib/fileLimits';
 
 export interface RestoreBackupDialogProps {
   trigger: React.ReactNode;
@@ -47,6 +48,8 @@ export function RestoreBackupDialog({
     setBusy(true);
     setError(undefined);
     try {
+      const problem = tooLarge(file, MAX_BACKUP_FILE_BYTES);
+      if (problem) throw new Error(problem);
       const backup = parseBackup(await file.text());
       await appStore.getState().restoreBackup(backup, passphrase);
       setOpen(false);

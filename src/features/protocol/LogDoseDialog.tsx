@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { toDateTimeLocalValue, type DoseLog, type Item, type Quantity } from '@/domain';
 import { errorMessage } from '@/lib/errors';
+import { useDraftDialog } from '@/features/lock/useLockDraft';
 import { logDose } from './doseActions';
 import { COMMON_DOSE_UNITS, describeDose } from './format';
 
@@ -57,8 +58,16 @@ function draftFrom(props: LogDoseDialogProps): Draft {
 
 export function LogDoseDialog(props: LogDoseDialogProps): React.JSX.Element {
   const { item, trigger, correcting, title } = props;
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(props));
+  const draftKey = correcting
+    ? `logDose:correct:${correcting.id}`
+    : props.scheduledFor
+      ? `logDose:${props.regimenId}:${props.scheduledFor.date}:${props.scheduledFor.slot}`
+      : `logDose:extra:${item.id}`;
+  const { open, setOpen, draft, setDraft } = useDraftDialog(
+    draftKey,
+    title ?? `Log ${item.name}`,
+    () => draftFrom(props),
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const update = (patch: Partial<Draft>): void => setDraft((d) => ({ ...d, ...patch }));

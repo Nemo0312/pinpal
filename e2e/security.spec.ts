@@ -53,3 +53,31 @@ test('the app runs under its content security policy without a single violation'
 
   expect(violations).toEqual([]);
 });
+
+test('framed by another page, the app hides itself even where no headers block framing', async ({
+  page,
+  baseURL,
+}) => {
+  // Like GitHub Pages: strip the headers that would normally refuse the frame.
+  await page.route('**/*', async (route) => {
+    const response = await route.fetch();
+    const headers = { ...response.headers() };
+    delete headers['content-security-policy'];
+    delete headers['x-frame-options'];
+    await route.fulfill({ response, headers });
+  });
+  await page.goto(`${baseURL}theme-init.js`);
+  await page.setContent(`<iframe src="${baseURL}" style="width:400px;height:400px"></iframe>`);
+  // Either it breaks out (the whole window goes to the app) or, where the browser refuses
+  // that, it stays hidden inside the frame. Never usable inside someone else's page.
+  await expect
+    .poll(async () => {
+      if (page.url() === baseURL) return 'broke out';
+      const frame = page.frames().find((f) => f !== page.mainFrame());
+      const display = await frame
+        ?.evaluate(() => getComputedStyle(document.documentElement).display)
+        .catch(() => undefined);
+      return display === 'none' ? 'hidden' : 'visible';
+    })
+    .toMatch(/broke out|hidden/);
+});

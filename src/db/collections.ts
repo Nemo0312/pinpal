@@ -9,6 +9,7 @@ import {
   coachReviewSchema,
   dailyLogSchema,
   dayTypeSchema,
+  draftSchema,
   doseLogSchema,
   exerciseSchema,
   foodSchema,
@@ -61,6 +62,7 @@ export const COLLECTIONS = {
   shoppingLists: shoppingListSchema,
   weekNotes: weekNoteSchema,
   coachReviews: coachReviewSchema,
+  drafts: draftSchema,
 } as const;
 
 export type CollectionName = keyof typeof COLLECTIONS;

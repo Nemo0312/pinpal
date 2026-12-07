@@ -9,6 +9,8 @@ import { dailyLogSchema, isValidTrackingValue, type DailyLog, type TrackingValue
 import { errorMessage } from '@/lib/errors';
 import { appStore } from '@/store';
 import { useCollection } from '@/store/hooks';
+import { peekDraft } from '@/features/lock/drafts';
+import { useLockDraft } from '@/features/lock/useLockDraft';
 
 function Scale({
   id,
@@ -65,7 +67,10 @@ export function DailyLogCard({ date }: { date: string }): React.JSX.Element {
     (f) => f.scope === 'daily' && !f.archivedAt,
   );
   const existing = logs.find((l) => l.date === date);
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(existing));
+  const draftKey = `dailyLog:${date}`;
+  const [draft, setDraft] = useState<Draft>(
+    () => peekDraft<Draft>(draftKey) ?? draftFrom(existing),
+  );
   const [loadedFor, setLoadedFor] = useState(existing?.updatedAt ?? date);
   // Pick up changes from another tab or a new day without clobbering typing in progress.
   const stamp = existing?.updatedAt ?? date;
@@ -73,6 +78,13 @@ export function DailyLogCard({ date }: { date: string }): React.JSX.Element {
     setLoadedFor(stamp);
     setDraft(draftFrom(existing));
   }
+  // Kept across a lock while it differs from what's saved.
+  useLockDraft(
+    draftKey,
+    'Sleep & energy',
+    draft,
+    JSON.stringify(draft) !== JSON.stringify(draftFrom(existing)),
+  );
 
   async function save(): Promise<void> {
     const now = new Date().toISOString();

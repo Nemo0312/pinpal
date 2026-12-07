@@ -2,6 +2,7 @@ node_modules
 .old-node_modules-root
 coverage
 dist
+dist-e2e
 test-results
 playwright-report
 package-lock.json

@@ -10,7 +10,8 @@ supplements, body check-ins, progress photos, labs, sleep and energy.
 - **Facts, not advice:** the app records what you enter and shows your data. It never
   recommends doses or changes to your plan.
 
-> **Status:** Phases 0–10 of the rewrite are done. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> **Status:** version 1.0.0, live at https://nemo0312.github.io/pinpal/. See
+> [`CHANGELOG.md`](CHANGELOG.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
 > The previous React Native app ("PinPal") is archived on the `legacy/react-native` branch.
 
 ## Put it on your home screen
@@ -63,7 +64,7 @@ npm run dev
 
 First-time e2e setup: `npx playwright install chromium`.
 
-Docs: [architecture](docs/architecture.md) · [roadmap](docs/ROADMAP.md) · [bulk file format](docs/bulk-format.md) · [hosting](docs/hosting.md) · [agent guide](AGENTS.md)
+Docs: [architecture](docs/architecture.md) · [roadmap](docs/ROADMAP.md) · [bulk file format](docs/bulk-format.md) · [hosting](docs/hosting.md) · [security](SECURITY.md) · [changelog](CHANGELOG.md) · [agent guide](AGENTS.md)
 
 ## Credits
 

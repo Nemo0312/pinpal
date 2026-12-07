@@ -1,0 +1,41 @@
+# Changelog
+
+## 1.0.0 — 2026-12-06
+
+First release of RowSpam's Planner, a private, offline web app that replaces the React Native
+"PinPal" tracker and the Markdown training log.
+
+### Planning and logging
+
+- Plan blocks with a chosen length, day types with timelines, a week view with per-date changes
+  and copy forward.
+- Compounds, medications and supplements: dose schedules, volumes from strength, stock, dose
+  logs with corrections, calendar reminders with neutral titles.
+- Training: exercises, workouts with alternatives, a set-by-set logger with history and records,
+  cardio, rest timer.
+- Nutrition: foods (USDA values), meals, macro targets, swaps, groceries and meal prep, an
+  optional AI shopping helper (your own key, confirmed before each request).
+- Check-ins with custom fields, encrypted progress photos, labs, sleep and energy, trend charts,
+  a weekly review, opt-in level estimates from the credited SteroidPlotter reference sheet.
+
+### Sharing and moving data
+
+- Encrypted backups, plus an optional backup each time the app locks after changes.
+- Exports (PDF, CSV, JSON, Markdown, calendar) behind an unencrypted-file warning; share sheet
+  or email draft.
+- Coach review files (optional share password), coach mode without a vault, and suggestions
+  accepted one by one, shown in place.
+- Bulk add and edit from YAML or JSON; importer for the old Markdown training log; sample data.
+
+### Everyday use
+
+- Passphrase lock, auto-lock, and forms that survive a lock or the app being sent away.
+- Dark mode, a clock and date, phone-friendly layout, home-screen install help.
+
+### Security
+
+- Local-only: no server, no accounts, no analytics. Everything is encrypted in the browser
+  (PBKDF2-SHA256, 600,000 iterations, wrapping an AES-GCM key; each record encrypted with its
+  own IV and bound to its place).
+- Strict content security policy, no inline scripts or runtime code generation, frame
+  protection, size limits on loaded files, pinned build actions. See `SECURITY.md`.

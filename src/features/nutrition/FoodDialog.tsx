@@ -23,6 +23,7 @@ import {
 import { foodSchema, kcalOf, formatNumber, type Food } from '@/domain';
 import { errorMessage } from '@/lib/errors';
 import { appStore } from '@/store';
+import { useDraftDialog } from '@/features/lock/useLockDraft';
 import { BASIS_LABELS } from './macros';
 
 interface Draft {
@@ -60,8 +61,11 @@ export interface FoodDialogProps {
 }
 
 export function FoodDialog({ food, trigger, onSaved }: FoodDialogProps): React.JSX.Element {
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(food));
+  const { open, setOpen, draft, setDraft } = useDraftDialog(
+    `food:${food?.id ?? 'new'}`,
+    food ? `Food: ${food.name}` : 'New food',
+    () => draftFrom(food),
+  );
   const [error, setError] = useState<string>();
   const update = (patch: Partial<Draft>): void => setDraft((d) => ({ ...d, ...patch }));
   const numbers = {

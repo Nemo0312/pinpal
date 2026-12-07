@@ -28,10 +28,16 @@ test('an injectable dose is scheduled, taken from Today, counted against stock a
 
   await page.getByRole('button', { name: 'Add schedule' }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Weekly total').fill('400');
-  await dialog.getByLabel('Doses per week').fill('7');
-  await dialog.getByRole('button', { name: 'Use' }).click();
-  await expect(dialog.getByText(/Per dose: 57\.14 mg · 0\.29 mL \(28\.6 units/)).toBeVisible();
+  await dialog.getByRole('button', { name: 'Work it out from a weekly amount' }).click();
+  await dialog.getByLabel(/Amount per week/).fill('400');
+  // Every day, once a day: 7 times a week comes from the schedule below.
+  await expect(dialog.getByText('400 ÷ 7 = 57.143 mg each time')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Use 57.143 mg' }).click();
+  await expect(dialog.getByLabel('Amount per dose')).toHaveValue('57.143');
+  await expect(dialog.getByText('Draw up 0.29 mL (28.6 units on a U-100 syringe)')).toBeVisible();
+  await dialog.getByRole('button', { name: 'How dosing works' }).click();
+  await expect(page.getByText(/50 mg ÷ 200 mg\/mL = 0\.25 mL/)).toBeVisible();
+  await page.keyboard.press('Escape');
   await dialog.getByLabel('Time for dose 1').fill('22:00');
   await dialog.getByRole('button', { name: 'Add schedule' }).click();
   await expect(page.getByText('Every day · 22:00')).toBeVisible();
@@ -67,7 +73,7 @@ test('training-day-only doses follow today’s day type', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Add schedule' }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Dose amount').fill('2');
+  await dialog.getByLabel('Amount per dose').fill('2');
   await dialog.getByLabel('Dose unit').fill('IU');
   await chooseOption(page, 'Frequency', 'Certain day types');
   await dialog.getByLabel('Training day').check();
@@ -103,7 +109,7 @@ test('calendar export contains only neutral reminders', async ({ page }) => {
   await addItem(page, 'Secret Compound', '100');
   await page.getByRole('button', { name: 'Add schedule' }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Dose amount').fill('50');
+  await dialog.getByLabel('Amount per dose').fill('50');
   await dialog.getByLabel('Time for dose 1').fill('08:15');
   await dialog.getByRole('button', { name: 'Add schedule' }).click();
 

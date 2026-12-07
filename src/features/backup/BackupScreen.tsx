@@ -9,6 +9,7 @@ import { RestoreBackupDialog } from '@/features/auth/RestoreBackupDialog';
 import { downloadTextFile } from '@/lib/download';
 import { errorMessage } from '@/lib/errors';
 import { appStore, selectSettings, useAppStore } from '@/store';
+import { AutoBackupCard } from './AutoBackupCard';
 
 export function BackupScreen(): React.JSX.Element {
   const lastBackupAt = useAppStore((s) => selectSettings(s).lastBackupAt);
@@ -50,6 +51,7 @@ export function BackupScreen(): React.JSX.Element {
             </Button>
           </CardContent>
         </Card>
+        <AutoBackupCard />
         <Card>
           <CardHeader>
             <CardTitle>Restore a backup</CardTitle>

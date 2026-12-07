@@ -1,9 +1,10 @@
 import { NavLink, Outlet } from 'react-router';
+import { ClockDate } from '@/components/ClockDate';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { useAutoLock } from '@/features/auth/useAutoLock';
 import { cn } from '@/lib/utils';
-import { appStore } from '@/store';
+import { lockApp } from '@/features/lock/lockApp';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Today' },
@@ -51,8 +52,9 @@ export function AppShell(): React.JSX.Element {
       </nav>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex justify-end gap-1 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-8">
+          <ClockDate className="mr-1 self-center text-sm whitespace-nowrap" />
           <ThemeToggle />
-          <Button variant="ghost" size="sm" onClick={() => appStore.getState().lock()}>
+          <Button variant="ghost" size="sm" onClick={() => void lockApp()}>
             Lock
           </Button>
         </div>

@@ -32,6 +32,7 @@ import { errorMessage } from '@/lib/errors';
 import { useToday } from '@/lib/useToday';
 import { appStore, selectSettings, useAppStore } from '@/store';
 import { useCollection } from '@/store/hooks';
+import { useDraftDialog } from '@/features/lock/useLockDraft';
 
 interface Draft {
   date: string;
@@ -64,8 +65,11 @@ export function CheckInDialog({ checkIn, trigger }: CheckInDialogProps): React.J
   const fields = useCollection('trackingFields').filter(
     (f) => f.scope === 'checkIn' && (!f.archivedAt || checkIn?.customValues[f.id] !== undefined),
   );
-  const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(today, massUnit, checkIn));
+  const { open, setOpen, draft, setDraft } = useDraftDialog(
+    `checkIn:${checkIn?.id ?? 'new'}`,
+    checkIn ? 'Check-in' : 'New check-in',
+    () => draftFrom(today, massUnit, checkIn),
+  );
   const [error, setError] = useState<string>();
   const update = (patch: Partial<Draft>): void => setDraft((d) => ({ ...d, ...patch }));
 
