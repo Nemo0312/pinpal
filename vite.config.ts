@@ -28,7 +28,7 @@ function siteHeaders(): Record<string, string> {
   return headers;
 }
 
-/** Where the app is served from: "/" normally, "/rs-planner/" for a GitHub Pages project site. */
+/** Where the app is served from: "/" normally, a sub-path such as "/rs-planner/" if ever hosted under one. */
 const base = process.env.BASE_PATH ?? '/';
 
 /**

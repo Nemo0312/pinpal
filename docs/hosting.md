@@ -6,12 +6,13 @@ to everyone. That makes hosting free on any static host.
 
 ## Live: GitHub Pages (free, public repository)
 
-The app is published at **https://nemo0312.github.io/rs-planner/**.
+The app is published at **https://rsplanner.xyz** (the old https://nemo0312.github.io/rs-planner/
+address redirects there).
 
 - `.github/workflows/ci.yml` runs on every push: lint, format, types, unit tests, and the
-  Playwright suite twice, at `/` and under `/rs-planner/`.
+  Playwright suite.
 - `.github/workflows/pages.yml` runs when CI passes on `main`: it builds with
-  `BASE_PATH=/rs-planner/`, copies `index.html` to `404.html` (so deep links such as `/rs-planner/week`
+  copies `index.html` to `404.html` (so deep links such as `/week`
   open the app), and deploys. It can also be started by hand from the Actions tab.
 - Settings → Pages → Source is set to **GitHub Actions**.
 
@@ -23,7 +24,7 @@ GitHub Pages can't send custom headers, so:
   data on the server, so the main loss is that another site could embed it in a frame.
 - GitHub caches every file for 10 minutes; the service worker still checks for updates.
 
-### Custom domain (rssplanner.xyz)
+### Custom domain (rsplanner.xyz)
 
 1. At the domain registrar, add these DNS records (remove any other A, AAAA or CNAME records
    for the same names):
@@ -36,9 +37,9 @@ GitHub Pages can't send custom headers, so:
 
 2. Verify the domain for the GitHub account (Settings → Pages → Add a domain), so nobody else
    can point a GitHub Pages site at it.
-3. Once `dig rssplanner.xyz` returns those addresses: set the deploy's `BASE_PATH` to `/`, set
-   the custom domain in Settings → Pages, wait for the certificate, then turn on **Enforce
-   HTTPS**. The github.io address then redirects to the domain.
+3. The custom domain is set in Settings → Pages and the deploy builds for `/`. Once
+   `dig rsplanner.xyz` returns the addresses above, GitHub issues the certificate; then turn on
+   **Enforce HTTPS**. The github.io address redirects to the domain.
 
 A new domain is a new place to the browser, with its own empty storage: move any data across
 with a backup.

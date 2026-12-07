@@ -158,7 +158,7 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
         ],
       },
     ],
-    // "/" normally; "/rs-planner/" when hosted as a GitHub Pages project site.
+    // "/" normally; a sub-path when built with BASE_PATH.
     { basename: import.meta.env.BASE_URL },
   );
 }
