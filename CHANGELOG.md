@@ -2,10 +2,10 @@
 
 ## 1.0.2 — 2026-12-07
 
-- The repository is now **Nemo0312/rs-planner** and the app lives at
-  https://nemo0312.github.io/rs-planner/. The old `/pinpal/` address no longer serves the app;
-  anything added to a home screen from it needs adding again from the new address (move data
-  across with a backup).
+- The app lives at its own domain, **https://rsplanner.xyz**, and the repository is now
+  **Nemo0312/rs-planner**. The old `/pinpal/` address no longer serves the app; anything added
+  to a home screen from it needs adding again from the new address (move data across with a
+  backup).
 - The source code on GitHub is linked from More and the About screen.
 
 ## 1.0.1 — 2026-12-07

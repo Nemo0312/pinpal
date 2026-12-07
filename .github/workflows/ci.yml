@@ -71,9 +71,3 @@ jobs:
 
       - name: End-to-end tests
         run: npm run e2e
-
-      # The same suite as served from GitHub Pages, under /rs-planner/.
-      - name: End-to-end tests under /rs-planner/
-        run: npm run e2e
-        env:
-          BASE_PATH: /rs-planner/

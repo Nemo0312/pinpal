@@ -1,5 +1,5 @@
-# Publishes the app to GitHub Pages after CI passes on main (lint, types, unit and e2e tests,
-# including an e2e run under /rs-planner/). Served from https://nemo0312.github.io/rs-planner/.
+# Publishes the app to GitHub Pages after CI passes on main (lint, types, unit and e2e tests).
+# Served from the custom domain https://rsplanner.xyz (set in Settings → Pages), at its root.
 name: Deploy to GitHub Pages
 
 on:
@@ -38,11 +38,9 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Build for /rs-planner/
+      - name: Build
         run: npm run build
-        env:
-          BASE_PATH: /rs-planner/
-      # GitHub Pages serves 404.html for unknown paths, so deep links like /rs-planner/week open the app.
+      # GitHub Pages serves 404.html for unknown paths, so deep links like /week open the app.
       - run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

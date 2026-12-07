@@ -10,7 +10,7 @@ supplements, body check-ins, progress photos, labs, sleep and energy.
 - **Facts, not advice:** the app records what you enter and shows your data. It never
   recommends doses or changes to your plan.
 
-> **Status:** version 1.0.2, live at https://nemo0312.github.io/rs-planner/. See
+> **Status:** version 1.0.2, live at https://rsplanner.xyz. See
 > [`CHANGELOG.md`](CHANGELOG.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
 > The previous React Native app ("PinPal") is archived on the `legacy/react-native` branch.
 
@@ -40,7 +40,7 @@ current.
 
 ## Hosting
 
-Live at **https://nemo0312.github.io/rs-planner/**, deployed by GitHub Actions to GitHub Pages
+Live at **https://rsplanner.xyz**, deployed by GitHub Actions to GitHub Pages
 whenever CI passes on `main`. It's a static site, so hosting is free; Cloudflare Pages works too
 and can send the full security headers. Details in [`docs/hosting.md`](docs/hosting.md).
 
