@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useAutoLock } from '@/features/auth/useAutoLock';
 import { cn } from '@/lib/utils';
 import { lockApp } from '@/features/lock/lockApp';
+import { TourOverlay } from '@/features/tour/TourOverlay';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Today' },
@@ -34,6 +35,7 @@ export function AppShell(): React.JSX.Element {
             <li key={to}>
               <NavLink
                 to={to}
+                data-tour={`nav-${label.toLowerCase()}`}
                 end={to === '/'}
                 className={({ isActive }) =>
                   cn(
@@ -54,13 +56,14 @@ export function AppShell(): React.JSX.Element {
         <div className="flex justify-end gap-1 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-8">
           <ClockDate className="mr-1 self-center text-sm whitespace-nowrap" />
           <ThemeToggle />
-          <Button variant="ghost" size="sm" onClick={() => void lockApp()}>
+          <Button variant="ghost" size="sm" data-tour="lock" onClick={() => void lockApp()}>
             Lock
           </Button>
         </div>
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-2 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10">
           <Outlet />
         </main>
+        <TourOverlay />
       </div>
     </div>
   );

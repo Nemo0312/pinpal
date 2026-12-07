@@ -5,6 +5,9 @@
 - Bug report and suggestion forms on GitHub, a contributing guide (CONTRIBUTING.md) with a
   privacy-first way to report problems using sample data, and a pull request checklist.
 - More has a "Report a problem or suggest something" link.
+- An optional one-minute tour: offered once on Today, and any time from More. It opens each
+  screen in turn and outlines what it's describing, with Back, Next and Skip (keyboard arrows
+  and Escape work too).
 
 ## 1.0.2 — 2026-12-07
 

@@ -97,6 +97,8 @@ Import from `src` with the `@/` alias.
 - **Base path.** The app is built for `/` (it's served from the root of https://rsplanner.xyz);
   `BASE_PATH=/some-path/` builds it for a sub-path. Link with the router or `import.meta.env.BASE_URL`, never a hard-coded
   `/...` URL.
+- **Tour.** The welcome tour (`src/features/tour/tourSteps.ts`) outlines elements marked with
+  `data-tour`. When adding or renaming a main section, update its step.
 - **Phones first.** Check new screens at 390 px wide (`e2e/phone.spec.ts` guards sideways
   scrolling and tap sizes). Use the shared `Button`, `Input` and `Select` so the touch-size rules
   in `index.css` apply; pad anything pinned to a screen edge with `env(safe-area-inset-*)`; keep
