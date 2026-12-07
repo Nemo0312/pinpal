@@ -3,10 +3,10 @@
 ## Reporting a problem
 
 Please report security issues privately through GitHub:
-**[Report a vulnerability](https://github.com/Nemo0312/pinpal/security/advisories/new)**.
+**[Report a vulnerability](https://github.com/Nemo0312/rs-planner/security/advisories/new)**.
 Don't open a public issue for them. You'll get a reply as soon as possible.
 
-Only the latest release, as hosted at https://nemo0312.github.io/pinpal/, is supported.
+Only the latest release, as hosted at https://nemo0312.github.io/rs-planner/, is supported.
 
 ## How the app protects data
 

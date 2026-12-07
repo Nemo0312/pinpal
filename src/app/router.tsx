@@ -158,7 +158,7 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
         ],
       },
     ],
-    // "/" normally; "/pinpal/" when hosted as a GitHub Pages project site.
+    // "/" normally; "/rs-planner/" when hosted as a GitHub Pages project site.
     { basename: import.meta.env.BASE_URL },
   );
 }

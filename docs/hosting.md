@@ -6,12 +6,12 @@ to everyone. That makes hosting free on any static host.
 
 ## Live: GitHub Pages (free, public repository)
 
-The app is published at **https://nemo0312.github.io/pinpal/**.
+The app is published at **https://nemo0312.github.io/rs-planner/**.
 
 - `.github/workflows/ci.yml` runs on every push: lint, format, types, unit tests, and the
-  Playwright suite twice, at `/` and under `/pinpal/`.
+  Playwright suite twice, at `/` and under `/rs-planner/`.
 - `.github/workflows/pages.yml` runs when CI passes on `main`: it builds with
-  `BASE_PATH=/pinpal/`, copies `index.html` to `404.html` (so deep links such as `/pinpal/week`
+  `BASE_PATH=/rs-planner/`, copies `index.html` to `404.html` (so deep links such as `/rs-planner/week`
   open the app), and deploys. It can also be started by hand from the Actions tab.
 - Settings → Pages → Source is set to **GitHub Actions**.
 
@@ -40,7 +40,7 @@ remember that a new address means a fresh, empty planner: move data across with 
 1. Sign in or sign up at [dash.cloudflare.com](https://dash.cloudflare.com) (the free plan is
    enough).
 2. Go to **Workers & Pages** → **Create** → **Pages** → **Connect to Git**, and allow access to
-   the `Nemo0312/pinpal` repository only.
+   the `Nemo0312/rs-planner` repository only.
 3. Settings for the project:
    - **Production branch:** `main`
    - **Framework preset:** None (or Vite)

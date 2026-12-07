@@ -1,4 +1,4 @@
-Required Notice: Copyright 2026 Nima Najafian (https://github.com/Nemo0312/pinpal)
+Required Notice: Copyright 2026 Nima Najafian (https://github.com/Nemo0312/rs-planner)
 
 # PolyForm Noncommercial License 1.0.0
 
