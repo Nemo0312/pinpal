@@ -138,6 +138,14 @@ workouts:
     );
     expect(!wrongType.ok && wrongType.errors[0]).toMatch(/^meals\[1\]\.items\[1\]\.grams:/);
     expect(parseBulkText('   ')).toEqual({ ok: false, errors: ['The file is empty.'] });
+    // A file that expands itself through aliases is refused instead of eating memory.
+    const bomb = [
+      'a: &a [x, x, x, x, x, x, x, x, x, x]',
+      'b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]',
+      'c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]',
+      'foods: [*c, *c, *c, *c, *c, *c, *c, *c, *c, *c]',
+    ].join('\n');
+    expect(parseBulkText(bomb).ok).toBe(false);
   });
 
   it('reports missing foods, missing values and duplicates without stopping the rest', () => {

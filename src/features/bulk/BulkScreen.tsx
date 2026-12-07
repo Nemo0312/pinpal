@@ -21,6 +21,7 @@ import {
 import { libraryToBulk, planBulk, type BulkPlan } from '@/bulk/plan';
 import { downloadTextFile } from '@/lib/download';
 import { errorMessage } from '@/lib/errors';
+import { MAX_BULK_FILE_BYTES, tooLarge } from '@/lib/fileLimits';
 import { appStore } from '@/store';
 
 const TYPES = [
@@ -285,7 +286,10 @@ export function BulkScreen(): React.JSX.Element {
                 className="text-sm file:mr-3 file:rounded-md file:border file:bg-background file:px-3 file:py-1.5 file:text-sm"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
-                  if (file) {
+                  const problem = file && tooLarge(file, MAX_BULK_FILE_BYTES);
+                  if (problem) {
+                    setErrors([problem]);
+                  } else if (file) {
                     void file.text().then((t) => {
                       setText(t);
                       reset();

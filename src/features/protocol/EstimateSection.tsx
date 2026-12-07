@@ -76,9 +76,14 @@ function ReferenceDetails({ entry }: { entry: PkReferenceEntry }): React.JSX.Ele
         <ul className="grid gap-0.5">
           {entry.sources.map((s) => (
             <li key={s} className="truncate">
-              <a href={s} target="_blank" rel="noreferrer noopener" className="underline">
-                {s}
-              </a>
+              {/^https?:\/\//i.test(s) ? (
+                <a href={s} target="_blank" rel="noreferrer noopener" className="underline">
+                  {s}
+                </a>
+              ) : (
+                // The sheet is third-party data: anything that isn't a web address stays text.
+                s
+              )}
             </li>
           ))}
         </ul>

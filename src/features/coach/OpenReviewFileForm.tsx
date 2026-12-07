@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { errorMessage } from '@/lib/errors';
+import { MAX_REVIEW_FILE_BYTES, tooLarge } from '@/lib/fileLimits';
 import { openReviewFile, PasswordNeededError, type OpenedReviewFile } from '@/review/file';
 
 /** Picks a review file and asks for its share password when it has one. */
@@ -41,6 +42,11 @@ export function OpenReviewFileForm({
 
   async function pick(file: File | undefined): Promise<void> {
     if (!file) return;
+    const problem = tooLarge(file, MAX_REVIEW_FILE_BYTES);
+    if (problem) {
+      setError(problem);
+      return;
+    }
     const content = await file.text();
     setText(content);
     setNeedsPassword(false);

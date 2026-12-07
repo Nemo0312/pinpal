@@ -433,6 +433,9 @@ export function parseBulkText(text: string): BulkParseResult {
   if (!text.trim()) {
     return { ok: false, errors: ['The file is empty.'] };
   }
+  if (text.length > 5 * 1024 * 1024) {
+    return { ok: false, errors: ['The file is too large (the limit is 5 MB).'] };
+  }
   const doc = parseDocument(text, { prettyErrors: true, uniqueKeys: true });
   if (doc.errors.length > 0) {
     return {
@@ -440,7 +443,14 @@ export function parseBulkText(text: string): BulkParseResult {
       errors: doc.errors.slice(0, 20).map((e) => e.message.split('\n')[0] ?? 'Unreadable file'),
     };
   }
-  const result = bulkFileSchema.safeParse(doc.toJS());
+  // A low alias budget stops a small file from expanding into a huge one ("billion laughs").
+  let data: unknown;
+  try {
+    data = doc.toJS({ maxAliasCount: 20 });
+  } catch (e) {
+    return { ok: false, errors: [e instanceof Error ? e.message : 'Unreadable file'] };
+  }
+  const result = bulkFileSchema.safeParse(data);
   if (!result.success) {
     return {
       ok: false,

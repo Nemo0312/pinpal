@@ -1,0 +1,19 @@
+# Weekly update proposals for npm packages and GitHub Actions. New versions wait two weeks
+# before being proposed, so a compromised release has time to be caught first.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
+    groups:
+      dependencies:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 14
