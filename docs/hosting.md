@@ -23,8 +23,25 @@ GitHub Pages can't send custom headers, so:
   data on the server, so the main loss is that another site could embed it in a frame.
 - GitHub caches every file for 10 minutes; the service worker still checks for updates.
 
-A custom domain works too (Settings → Pages → Custom domain). Build with `BASE_PATH=/` then, and
-remember that a new address means a fresh, empty planner: move data across with a backup.
+### Custom domain (rssplanner.xyz)
+
+1. At the domain registrar, add these DNS records (remove any other A, AAAA or CNAME records
+   for the same names):
+
+   | Type  | Name  | Value                                                                                      |
+   | ----- | ----- | ------------------------------------------------------------------------------------------ |
+   | A     | `@`   | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`                 |
+   | AAAA  | `@`   | `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153` |
+   | CNAME | `www` | `nemo0312.github.io`                                                                       |
+
+2. Verify the domain for the GitHub account (Settings → Pages → Add a domain), so nobody else
+   can point a GitHub Pages site at it.
+3. Once `dig rssplanner.xyz` returns those addresses: set the deploy's `BASE_PATH` to `/`, set
+   the custom domain in Settings → Pages, wait for the certificate, then turn on **Enforce
+   HTTPS**. The github.io address then redirects to the domain.
+
+A new domain is a new place to the browser, with its own empty storage: move any data across
+with a backup.
 
 ## Alternative: Cloudflare Pages (free, full headers)
 
