@@ -10,6 +10,7 @@ import { openCoachMode } from '@/features/coach/coachMode';
 import { errorMessage } from '@/lib/errors';
 import { appStore } from '@/store';
 import { AuthLayout } from './AuthLayout';
+import { HomeScreenFirstNotice } from './InstallAppHelp';
 import { RestoreBackupDialog } from './RestoreBackupDialog';
 
 export function SetupScreen(): React.JSX.Element {
@@ -50,6 +51,7 @@ export function SetupScreen(): React.JSX.Element {
 
   return (
     <AuthLayout>
+      <HomeScreenFirstNotice hasPlanner={false} />
       <Card>
         <CardHeader>
           <CardTitle>Create your passphrase</CardTitle>

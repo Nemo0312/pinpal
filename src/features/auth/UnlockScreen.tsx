@@ -7,6 +7,7 @@ import { openCoachMode } from '@/features/coach/coachMode';
 import { errorMessage } from '@/lib/errors';
 import { appStore } from '@/store';
 import { AuthLayout } from './AuthLayout';
+import { HomeScreenFirstNotice } from './InstallAppHelp';
 import { ForgotPassphraseDialog } from './ForgotPassphraseDialog';
 
 export function UnlockScreen(): React.JSX.Element {
@@ -31,6 +32,7 @@ export function UnlockScreen(): React.JSX.Element {
 
   return (
     <AuthLayout>
+      <HomeScreenFirstNotice hasPlanner={true} />
       <Card>
         <CardHeader>
           <CardTitle>Locked</CardTitle>

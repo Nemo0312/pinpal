@@ -46,3 +46,22 @@ test('phone: pull-to-refresh is off, so a stray swipe cannot lock the app', asyn
     await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY),
   ).toBe('none');
 });
+
+test('phone: on iPhone the setup screen says to add it to the home screen before starting', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await expect(page.getByText('On iPhone or iPad? Add it to your home screen first')).toBeVisible();
+  await expect(page.getByText(/keeps its own storage, separate from the browser/)).toBeVisible();
+  await page.getByRole('button', { name: 'Show me how' }).click();
+  await expect(
+    page.getByRole('dialog').getByRole('heading', { name: 'iPhone or iPad, in Safari' }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // With a planner already in the browser, the lock screen explains how to move it across.
+  await createVault(page);
+  await page.getByRole('button', { name: 'Lock' }).click();
+  await expect(page.getByText('This planner is stored in this browser only')).toBeVisible();
+  await expect(page.getByText(/make a backup here/)).toBeVisible();
+});

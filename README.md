@@ -16,6 +16,7 @@ supplements, body check-ins, progress photos, labs, sleep and energy.
 
 ## Put it on your home screen
 
+**Before entering real data, add the live address to your home screen and set up there.**
 It installs like an app, works offline and opens full screen. The lock screen has an
 **Add to your home screen** guide for the device in use (and an **Install the app** button where
 the browser offers one).

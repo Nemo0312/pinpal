@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1 — 2026-12-07
+
+- On iPhone and iPad in the browser, the setup screen now says up front to add the planner to
+  the home screen and set it up there: the home-screen app keeps its own storage, separate from
+  Safari, and Safari can clear a website's data after a week without a visit. The lock screen
+  explains how to move an existing browser planner across with a backup.
+
 ## 1.0.0 — 2026-12-06
 
 First release of RowSpam's Planner, a private, offline web app that replaces the React Native
