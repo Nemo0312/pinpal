@@ -1,6 +1,7 @@
 // Single-row app configuration.
 import { z } from 'zod';
 import { isoDateTimeSchema, massUnitSchema, timestampsShape } from './common';
+import { dashboardLayoutSchema } from './dashboard';
 
 export const SETTINGS_ID = 'settings';
 
@@ -23,6 +24,8 @@ export const settingsSchema = z.object({
    * (browsers that allow it), or as a download.
    */
   autoBackup: z.enum(['file', 'download']).optional(),
+  /** The dashboard's widgets, in order. Unset until the dashboard is first customised. */
+  dashboard: dashboardLayoutSchema.optional(),
   /**
    * Optional AI helper for shopping lists. Off unless configured. The key is stored only in
    * this encrypted record (and therefore in encrypted backups).

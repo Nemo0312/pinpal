@@ -15,6 +15,12 @@ export function createAppRouter(): ReturnType<typeof createBrowserRouter> {
             }),
           },
           {
+            path: 'dashboard',
+            lazy: async () => ({
+              Component: (await import('@/features/dashboard/DashboardScreen')).DashboardScreen,
+            }),
+          },
+          {
             path: 'protocol',
             lazy: async () => ({
               Component: (await import('@/features/protocol/ProtocolScreen')).ProtocolScreen,

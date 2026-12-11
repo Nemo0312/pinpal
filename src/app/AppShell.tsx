@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useMatch } from 'react-router';
 import { ClockDate } from '@/components/ClockDate';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,8 @@ const NAV_ITEMS = [
 
 export function AppShell(): React.JSX.Element {
   useAutoLock();
+  // The dashboard grid uses the extra width of a large screen; reading screens stay narrower.
+  const wide = useMatch('/dashboard') !== null;
 
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
@@ -60,7 +62,12 @@ export function AppShell(): React.JSX.Element {
             Lock
           </Button>
         </div>
-        <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-2 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10">
+        <main
+          className={cn(
+            'mx-auto w-full flex-1 px-4 pt-2 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-8 md:pb-10',
+            wide ? 'max-w-6xl' : 'max-w-3xl',
+          )}
+        >
           <Outlet />
         </main>
         <TourOverlay />

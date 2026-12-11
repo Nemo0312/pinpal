@@ -6,6 +6,11 @@ import { startTour } from '@/features/tour/tourStore';
 
 const LINKS = [
   {
+    to: '/dashboard',
+    label: 'Dashboard (preview)',
+    description: 'Today as a grid of widgets you can arrange and resize',
+  },
+  {
     to: '/more/plans',
     label: 'Plan blocks',
     description: 'Start, extend or end a planning block',
