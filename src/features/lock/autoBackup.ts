@@ -2,6 +2,7 @@
 // Backups copy the already-encrypted records, so this works with any lock, even the idle one.
 import { backupFileName } from '@/db/backup';
 import type { CollectionName } from '@/db/collections';
+import { brandFileName } from '@/lib/brand';
 import { downloadTextFile } from '@/lib/download';
 import { deleteDeviceValue, getDeviceValue, setDeviceValue } from '@/lib/deviceStore';
 import { appStore, selectSettings } from '@/store';
@@ -39,7 +40,7 @@ export async function chooseBackupFile(): Promise<BackupFileHandle> {
   const pick = filePicker();
   if (!pick) throw new Error('This browser can’t save to a chosen file');
   const handle = await pick({
-    suggestedName: 'rowspams-planner-auto-backup.json',
+    suggestedName: brandFileName('auto-backup.json'),
     types: [{ description: 'Encrypted backup', accept: { 'application/json': ['.json'] } }],
   });
   await setDeviceValue(HANDLE_KEY, handle);

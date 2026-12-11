@@ -8,6 +8,10 @@
 - An optional one-minute tour: offered once on Today, and any time from More. It opens each
   screen in turn and outlines what it's describing, with Back, Next and Skip (keyboard arrows
   and Escape work too).
+- Builds can be rebranded: name, icons, colours, outside links, license text and the
+  level-estimate reference list come from a brand folder (`brands/`, chosen with `BRAND=<id>`).
+  The app's own build looks the same as before. Without a reference list, the level estimate
+  asks for the values directly.
 
 ## 1.0.2 — 2026-12-07
 

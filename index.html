@@ -5,25 +5,22 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="%BRAND_THEME_LIGHT%" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="%BRAND_THEME_DARK%" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
     <!-- Applies the saved theme before the first paint, so dark mode doesn't flash white.
          A separate file rather than inline, so the content security policy can stay strict. -->
-    <script src="/theme-init.js"></script>
+    <script src="/theme-init.js" data-storage-key="%BRAND_STORAGE_ID%-theme"></script>
     <!-- viewport-fit=cover lets the layout pad itself around the notch and home bar. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- Opened from the home screen: full screen, with its own name under the icon. -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="RowSpam" />
+    <meta name="apple-mobile-web-app-title" content="%BRAND_SHORT_NAME%" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="format-detection" content="telephone=no" />
-    <meta
-      name="description"
-      content="Private, offline planner for training, nutrition and protocols."
-    />
-    <title>RowSpam's Planner</title>
+    <meta name="description" content="%BRAND_DESCRIPTION%" />
+    <title>%BRAND_NAME%</title>
   </head>
   <body>
     <div id="root"></div>

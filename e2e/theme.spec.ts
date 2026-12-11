@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { BRAND } from './brand';
 import { createVault, navigate } from './helpers';
 
 test('the theme follows the device until chosen, and the choice holds on the lock screen', async ({
@@ -24,7 +25,7 @@ test('the theme follows the device until chosen, and the choice holds on the loc
   );
 
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.evaluate(() => localStorage.setItem('rowspams-planner-theme', 'dark'));
+  await page.evaluate((key) => localStorage.setItem(key, 'dark'), `${BRAND.storageId}-theme`);
   await page.reload();
   await expect(html).toHaveClass(/\bdark\b/);
   expect(await html.evaluate((el) => getComputedStyle(el).colorScheme)).toBe('dark');

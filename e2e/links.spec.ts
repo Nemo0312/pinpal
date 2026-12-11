@@ -1,25 +1,27 @@
 import { expect, test } from '@playwright/test';
+import { BRAND } from './brand';
 import { createVault, navigate } from './helpers';
 
-test('the source code is linked from More and About, opening safely in a new tab', async ({
+const LINKS = BRAND.links ?? [];
+
+test('the brand’s outside links are on More and About, opening safely in a new tab', async ({
   page,
 }) => {
   await createVault(page);
   await navigate(page, 'More');
-  const more = page.getByRole('link', { name: /Source code on GitHub/ });
-  await expect(more).toHaveAttribute('href', 'https://github.com/Nemo0312/rs-planner');
-  await expect(more).toHaveAttribute('target', '_blank');
-  await expect(more).toHaveAttribute('rel', /noopener/);
-  const report = page.getByRole('link', { name: /Report a problem or suggest something/ });
-  await expect(report).toHaveAttribute(
-    'href',
-    'https://github.com/Nemo0312/rs-planner/issues/new/choose',
-  );
-  await expect(report).toHaveAttribute('rel', /noopener/);
+  for (const { label, url } of LINKS) {
+    const link = page.getByRole('link', { name: label });
+    await expect(link).toHaveAttribute('href', url);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /noopener/);
+  }
   await page.getByRole('link', { name: /About/ }).click();
   await expect(page.getByRole('heading', { name: 'About', level: 1 })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
-    'href',
-    'https://github.com/Nemo0312/rs-planner',
-  );
+  for (const { label, url } of LINKS) {
+    await expect(page.getByRole('link', { name: label })).toHaveAttribute('href', url);
+  }
+  // Nothing points back to the app's own repository unless the brand lists it.
+  if (!LINKS.some(({ url }) => url.includes('github.com'))) {
+    await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
+  }
 });

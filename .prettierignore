@@ -7,6 +7,6 @@ test-results
 playwright-report
 package-lock.json
 notes.md
-src/domain/reference/pkReference.json
+brands/*/pkReference.json
 # Official license text, kept word for word.
 LICENSE.md

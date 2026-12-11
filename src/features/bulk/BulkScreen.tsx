@@ -20,6 +20,7 @@ import {
 } from '@/bulk/format';
 import { libraryToBulk, planBulk, type BulkPlan } from '@/bulk/plan';
 import { downloadTextFile } from '@/lib/download';
+import { brandFileName } from '@/lib/brand';
 import { errorMessage } from '@/lib/errors';
 import { MAX_BULK_FILE_BYTES, tooLarge } from '@/lib/fileLimits';
 import { appStore } from '@/store';
@@ -189,7 +190,7 @@ export function BulkScreen(): React.JSX.Element {
   function downloadLibrary(format: 'yaml' | 'json'): void {
     const content = toBulkText(libraryToBulk(appStore.getState().data, { onlyCustom }), format);
     downloadTextFile(
-      `rowspams-planner-library.${format === 'yaml' ? 'yaml' : 'json'}`,
+      brandFileName(`library.${format === 'yaml' ? 'yaml' : 'json'}`),
       content,
       format === 'yaml' ? 'application/yaml' : 'application/json',
     );
@@ -222,11 +223,7 @@ export function BulkScreen(): React.JSX.Element {
                 variant="outline"
                 size="sm"
                 onClick={() =>
-                  downloadTextFile(
-                    'rowspams-planner-example.yaml',
-                    EXAMPLE_YAML,
-                    'application/yaml',
-                  )
+                  downloadTextFile(brandFileName('example.yaml'), EXAMPLE_YAML, 'application/yaml')
                 }
               >
                 Example (YAML)
@@ -235,11 +232,7 @@ export function BulkScreen(): React.JSX.Element {
                 variant="outline"
                 size="sm"
                 onClick={() =>
-                  downloadTextFile(
-                    'rowspams-planner-example.json',
-                    exampleJson(),
-                    'application/json',
-                  )
+                  downloadTextFile(brandFileName('example.json'), exampleJson(), 'application/json')
                 }
               >
                 Example (JSON)

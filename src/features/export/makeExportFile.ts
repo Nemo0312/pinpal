@@ -1,6 +1,7 @@
 // Turns the dialog's choices into a File, reading decrypted data (and photos) from the store.
 import { buildReminderCalendar, daysBetween, scheduleForRange } from '@/domain';
 import { exportRecords, toCsv, toJson, toMarkdown, type ExportImage } from '@/export/formats';
+import { brandFileName } from '@/lib/brand';
 import { buildExportTables, photosInRange, type ExportSection } from '@/export/tables';
 import { appStore, selectSettings } from '@/store';
 
@@ -73,7 +74,7 @@ export async function makeExportFile(choice: ExportChoice): Promise<File> {
   const state = appStore.getState();
   const settings = selectSettings(state);
   const info = FORMAT_INFO[format];
-  const name = `rowspams-planner-${from}-to-${to}.${info.extension}`;
+  const name = brandFileName(`${from}-to-${to}.${info.extension}`);
   const exportedAt = new Date().toISOString();
   const meta = { from, to, exportedAt, sections: [...sections] };
   const file = (content: BlobPart): File => new File([content], name, { type: info.type });

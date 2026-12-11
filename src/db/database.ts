@@ -2,8 +2,9 @@
 // The collection name and id stay readable so rows can be addressed; everything else is encrypted.
 import Dexie, { type Table } from 'dexie';
 import type { VaultMeta } from '@/crypto/vault';
+import { brandStorageName } from '@/lib/brand';
 
-export const DATABASE_NAME = 'rowspams-planner';
+export const DATABASE_NAME = brandStorageName();
 
 export interface EncryptedRow {
   collection: string;

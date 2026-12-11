@@ -2,6 +2,7 @@
 // YAML or JSON. The field lists below also drive the in-app reference, so they stay in step.
 import { parseDocument, stringify } from 'yaml';
 import { z } from 'zod';
+import { BRAND } from '@/lib/brand';
 
 export const BULK_VERSION = 1;
 
@@ -344,7 +345,7 @@ export const WORKOUT_FIELDS: FieldDoc[] = [
 ];
 
 /** A complete example, used for the downloads and the reference. */
-export const EXAMPLE_YAML = `# RowSpam's Planner bulk file. Lines starting with # are comments.
+export const EXAMPLE_YAML = `# ${BRAND.name} bulk file. Lines starting with # are comments.
 version: 1
 
 foods:

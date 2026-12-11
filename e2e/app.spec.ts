@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import { BRAND, literal } from './brand';
 import { createPlanBlock, createVault, PASSPHRASE, unlock } from './helpers';
 
 test('first run sets up a vault and shows the app', async ({ page }) => {
   await createVault(page);
-  await expect(page).toHaveTitle("RowSpam's Planner");
+  await expect(page).toHaveTitle(BRAND.name);
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   await expect(page.getByText('You haven’t made a backup yet')).toBeVisible();
 });
@@ -63,7 +64,9 @@ test('a backup restores on a fresh device', async ({ page, browser }) => {
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download backup' }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toMatch(/^rowspams-planner-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(download.suggestedFilename()).toMatch(
+    new RegExp(`^${literal(BRAND.fileSlug)}-backup-\\d{4}-\\d{2}-\\d{2}\\.json$`),
+  );
   const backupPath = await download.path();
   const contents = await readFile(backupPath, 'utf8');
   expect(contents).not.toContain('Backed-up block');

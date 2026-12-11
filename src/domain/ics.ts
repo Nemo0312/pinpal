@@ -1,9 +1,10 @@
 // Calendar export. Events are deliberately neutral: no item names, doses or app details,
 // because calendars sync to other services and show on lock screens.
+import { BRAND } from '@/lib/brand';
 import type { ScheduledDose } from './dosing';
 
 export const REMINDER_TITLE = 'Planner reminder';
-const PRODID = '-//RowSpams Planner//Reminders//EN';
+const PRODID = `-//${BRAND.name.replace(/[^\w\s-]/g, '')}//Reminders//EN`;
 
 function icsDateTime(date: string, time: string): string {
   return `${date.replaceAll('-', '')}T${time.replace(':', '')}00`;
@@ -29,7 +30,7 @@ export function buildReminderCalendar(doses: readonly ScheduledDose[], nowIso: s
     const start = icsDateTime(date, time);
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${start}@rowspams-planner`,
+      `UID:${start}@${BRAND.fileSlug}`,
       `DTSTAMP:${stamp}`,
       `DTSTART:${start}`,
       'DURATION:PT15M',

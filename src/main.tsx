@@ -7,6 +7,8 @@ import { captureInstallPrompt } from '@/lib/install';
 import { THEME_STORAGE_KEY } from '@/lib/theme';
 import { AppRoot } from './app/AppRoot';
 import './index.css';
+// After index.css: the brand's colour overrides win over the default theme.
+import 'virtual:brand.css';
 
 captureInstallPrompt();
 trackChanges();

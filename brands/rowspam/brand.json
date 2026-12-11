@@ -1,0 +1,23 @@
+{
+  "name": "RowSpam's Planner",
+  "shortName": "RowSpam",
+  "description": "Private, offline planner for training, nutrition and protocols.",
+  "storageId": "rowspams-planner",
+  "fileSlug": "rowspams-planner",
+  "links": [
+    {
+      "label": "Report a problem or suggest something",
+      "description": "On GitHub, which is public: leave out personal data. Opens in a new tab.",
+      "url": "https://github.com/Nemo0312/rs-planner/issues/new/choose"
+    },
+    {
+      "label": "Source code on GitHub",
+      "description": "Releases, the changelog and issue reports. Opens in a new tab.",
+      "url": "https://github.com/Nemo0312/rs-planner"
+    }
+  ],
+  "license": {
+    "text": "Free for personal and other non-commercial use under the PolyForm Noncommercial License 1.0.0. Commercial use needs the author’s permission. Copyright 2026 Nima Najafian.",
+    "url": "https://polyformproject.org/licenses/noncommercial/1.0.0"
+  }
+}
