@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { BRAND } from '@/lib/brand';
 import { downloadBlob } from '@/lib/download';
 import { errorMessage } from '@/lib/errors';
 import { shareFile } from '@/lib/share';
@@ -92,7 +93,7 @@ function Reviewing({
         toast.success('Response saved. Send it back to the person who asked.');
       } else {
         const outcome = await shareFile(file, {
-          subject: "RowSpam's Planner review",
+          subject: `${BRAND.name} review`,
           body: 'Here is my review. Open it in your planner under More, Coach reviews.',
         });
         if (outcome === 'shared') toast.success('Response shared');

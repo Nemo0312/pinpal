@@ -75,8 +75,9 @@ database layer trivial.
 - `pkEstimate.ts` — level estimates: one-compartment model, first-order elimination, optional
   first-order absorption with the rate solved from the time to peak, doses superposed. Output is an
   amount in the dose unit, never a concentration.
-- `reference/pkReference.*` — the SteroidPlotter reference values (generated JSON, validated on
-  load). Regenerate with `npm run import:pk`; never edit the JSON by hand.
+- `reference/pkReference.ts` — the level-estimate reference list of the brand being built
+  (`brands/<id>/pkReference.json`, validated on load; empty when a brand has none). The app's own
+  list is the SteroidPlotter sheet: regenerate it with `npm run import:pk`, never edit it by hand.
 - `review.ts` — weekly review counts: planned doses, meals and workouts against logs for the
   days so far, cardio totals, daily-log averages and weight change. Counts only, no scores.
 - `nutrition.ts` — macro arithmetic (portions, kcal at 4/4/9 when not given), the day's planned

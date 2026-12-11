@@ -9,6 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { BRAND } from '@/lib/brand';
 import {
   installPlatform,
   isStandalone,
@@ -25,7 +26,7 @@ const STEPS: Record<InstallPlatform, { title: string; steps: string[] }> = {
       'Tap the Share button: the square with an arrow pointing up, in the toolbar at the bottom (at the top on iPad).',
       'Scroll down the list and tap “Add to Home Screen”. If you don’t see it, tap “Edit Actions” at the bottom to add it.',
       'Keep “Open as Web App” switched on if it’s shown, then tap “Add”.',
-      'Open RowSpam from its new icon on your home screen.',
+      `Open ${BRAND.shortName} from its new icon on your home screen.`,
     ],
   },
   iosOther: {
@@ -41,13 +42,13 @@ const STEPS: Record<InstallPlatform, { title: string; steps: string[] }> = {
     steps: [
       'Tap the menu: the three dots at the top right.',
       'Tap “Add to Home screen” or “Install app”, then “Install”.',
-      'Open RowSpam from your home screen or app list.',
+      `Open ${BRAND.shortName} from your home screen or app list.`,
     ],
   },
   desktop: {
     title: 'Computer, in Chrome or Edge',
     steps: [
-      'Click the install button at the right end of the address bar, or open the browser menu and choose “Install RowSpam’s Planner” (in Chrome, under “Cast, save and share”).',
+      `Click the install button at the right end of the address bar, or open the browser menu and choose “Install ${BRAND.name}” (in Chrome, under “Cast, save and share”).`,
       'It opens in its own window and appears with your other apps.',
     ],
   },
@@ -83,7 +84,7 @@ function InstallGuideDialog({
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Add RowSpam to your home screen</DialogTitle>
+          <DialogTitle>Add {BRAND.shortName} to your home screen</DialogTitle>
           <DialogDescription>
             It opens full screen like an app, works offline, and stays one tap away. Nothing is
             downloaded from an app store.
@@ -138,7 +139,7 @@ export function InstallAppHelp(): React.JSX.Element | null {
   if (installed) {
     return (
       <p className="text-center text-sm text-muted-foreground">
-        Installed. Open RowSpam from your home screen or app list.
+        Installed. Open {BRAND.shortName} from your home screen or app list.
       </p>
     );
   }
@@ -186,9 +187,9 @@ export function HomeScreenFirstNotice({
         {hasPlanner ? (
           <p>
             The home-screen app keeps its own storage, separate from the browser. To use the app,
-            make a backup here (More, Backup &amp; restore), add RowSpam to your home screen, open
-            it from the icon and choose “Restore from a backup instead”. Safari can also clear a
-            website’s data after a week without a visit.
+            make a backup here (More, Backup &amp; restore), add {BRAND.shortName} to your home
+            screen, open it from the icon and choose “Restore from a backup instead”. Safari can
+            also clear a website’s data after a week without a visit.
           </p>
         ) : (
           <p>

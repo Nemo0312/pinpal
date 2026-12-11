@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - main-wl
       - 'rewrite/**'
       - 'feature/**'
   pull_request:

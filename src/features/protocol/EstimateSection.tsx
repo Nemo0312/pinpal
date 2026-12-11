@@ -169,20 +169,25 @@ function EstimateDialog({
           <DialogHeader>
             <DialogTitle>Level estimate for {item.name}</DialogTitle>
             <DialogDescription>
-              Start from the reference list or enter values yourself. Everything stays editable.
+              {REFERENCE_OPTIONS.length > 0
+                ? 'Start from the reference list or enter values yourself. Everything stays editable.'
+                : 'Enter the values yourself. Everything stays editable.'}
             </DialogDescription>
           </DialogHeader>
-          <div className="grid gap-2">
-            <Label>Reference values (optional)</Label>
-            <LibraryPicker
-              label="Reference compound"
-              placeholder="Choose from the reference list"
-              options={REFERENCE_OPTIONS}
-              value={referenceId}
-              onChange={applyReference}
-            />
-            {reference && <ReferenceDetails entry={reference} />}
-          </div>
+          {/* A white-label build may ship without reference data. */}
+          {REFERENCE_OPTIONS.length > 0 && (
+            <div className="grid gap-2">
+              <Label>Reference values (optional)</Label>
+              <LibraryPicker
+                label="Reference compound"
+                placeholder="Choose from the reference list"
+                options={REFERENCE_OPTIONS}
+                value={referenceId}
+                onChange={applyReference}
+              />
+              {reference && <ReferenceDetails entry={reference} />}
+            </div>
+          )}
           <div className="grid grid-cols-3 gap-3">
             <div className="grid gap-1">
               <Label htmlFor="pk-half-life" className="text-xs">

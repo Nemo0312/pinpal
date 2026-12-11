@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { buildReminderCalendar, REMINDER_TITLE, scheduleForRange } from '@/domain';
+import { brandFileName } from '@/lib/brand';
 import { downloadTextFile } from '@/lib/download';
 import { useToday } from '@/lib/useToday';
 import { usePlanContext } from './usePlanContext';
@@ -36,7 +37,7 @@ export function ExportRemindersDialog(): React.JSX.Element {
 
   function download(): void {
     const ics = buildReminderCalendar(doses, new Date().toISOString());
-    downloadTextFile('rowspams-planner-reminders.ics', ics, 'text/calendar');
+    downloadTextFile(brandFileName('reminders.ics'), ics, 'text/calendar');
     toast.success('Calendar file downloaded. Open it to add the reminders.');
   }
 

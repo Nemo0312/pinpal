@@ -27,6 +27,7 @@ import {
   trackingFieldSchema,
   workoutTemplateSchema,
 } from '@/domain';
+import { BRAND, brandFileName } from '@/lib/brand';
 
 export const REVIEW_FORMAT = 'rowspams-planner-review';
 export const REVIEW_KDF_ITERATIONS = 600_000;
@@ -105,7 +106,7 @@ const sealedSchema = z.object({
 });
 
 export class ReviewFileError extends Error {
-  constructor(message = 'This isn’t a review file from RowSpam’s Planner') {
+  constructor(message = `This isn’t a review file from ${BRAND.name}`) {
     super(message);
     this.name = 'ReviewFileError';
   }
@@ -222,5 +223,5 @@ function parsePayload(json: unknown): ReviewRequest | ReviewResponse {
 }
 
 export function reviewFileName(kind: 'request' | 'response', from: string, to: string): string {
-  return `rowspams-planner-review-${kind}-${from}-to-${to}.json`;
+  return brandFileName(`review-${kind}-${from}-to-${to}.json`);
 }

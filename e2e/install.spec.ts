@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { BRAND } from './brand';
 
 test('where the browser offers it, Install the app uses its own prompt', async ({ page }) => {
   await page.goto('./');
@@ -14,7 +15,9 @@ test('where the browser offers it, Install the app uses its own prompt', async (
     window.dispatchEvent(event);
   });
   await page.getByRole('button', { name: 'Install the app' }).click();
-  await expect(page.getByText('Installed. Open RowSpam from your home screen')).toBeVisible();
+  await expect(
+    page.getByText(`Installed. Open ${BRAND.shortName} from your home screen`),
+  ).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { prompted?: boolean }).prompted)).toBe(
     true,
   );

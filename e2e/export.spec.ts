@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND, literal } from './brand';
 import { createVault, navigate } from './helpers';
 
 async function logSleep(page: Page): Promise<void> {
@@ -29,7 +30,9 @@ test('the week exports as CSV and PDF only after the warning is acknowledged', a
   const csv = readFileSync((await (await csvDownload).path())!, 'utf8');
   expect(csv).toContain('Sleep & energy');
   expect(csv).toMatch(/\d{4}-\d{2}-\d{2},7\.5,/);
-  expect((await csvDownload).suggestedFilename()).toMatch(/^rowspams-planner-.*\.csv$/);
+  expect((await csvDownload).suggestedFilename()).toMatch(
+    new RegExp(`^${literal(BRAND.fileSlug)}-.*\\.csv$`),
+  );
 
   await openExport(page);
   await dialog.getByLabel(/I understand/).check();
@@ -62,7 +65,7 @@ test('email or share uses the share sheet when the device has one', async ({ pag
   expect(shared).toMatchObject({
     name: expect.stringMatching(/\.md$/),
     type: 'text/markdown',
-    title: "RowSpam's Planner export",
+    title: `${BRAND.name} export`,
   });
 });
 
@@ -94,5 +97,6 @@ test('without a share sheet the file downloads and an email draft opens', async 
   expect(json.format).toBe('rowspams-planner-export');
   expect(json.records).not.toHaveProperty('settings');
   const mailto = await page.evaluate(() => (window as unknown as { mailto?: string }).mailto);
-  expect(mailto).toMatch(/^mailto:\?subject=RowSpam(%27|')s%20Planner%20export&body=.*Attach/);
+  expect(mailto).toMatch(/^mailto:\?subject=.*&body=.*Attach/);
+  expect(new URL(mailto!).searchParams.get('subject')).toBe(`${BRAND.name} export`);
 });

@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { base64ToBytes, bytesToBase64 } from '@/crypto/encoding';
 import { decryptBytes } from '@/crypto/cipher';
 import { unlockVault, vaultMetaSchema } from '@/crypto/vault';
+import { BRAND, brandFileName } from '@/lib/brand';
 import type { AppDatabase, EncryptedBlob, EncryptedRow } from './database';
 import { blobAad, decryptRow } from './repository';
 
@@ -25,7 +26,7 @@ export const backupFileSchema = z.object({
 export type BackupFile = z.infer<typeof backupFileSchema>;
 
 export class InvalidBackupError extends Error {
-  constructor(message = 'This file is not a RowSpam’s Planner backup') {
+  constructor(message = `This file is not a ${BRAND.name} backup`) {
     super(message);
     this.name = 'InvalidBackupError';
   }
@@ -61,7 +62,7 @@ export async function createBackup(
 }
 
 export function backupFileName(createdAt: string): string {
-  return `rowspams-planner-backup-${createdAt.slice(0, 10)}.json`;
+  return brandFileName(`backup-${createdAt.slice(0, 10)}.json`);
 }
 
 export function parseBackup(text: string): BackupFile {

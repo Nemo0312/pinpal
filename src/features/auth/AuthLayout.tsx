@@ -1,4 +1,5 @@
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { BRAND } from '@/lib/brand';
 import { InstallAppHelp } from './InstallAppHelp';
 
 // Deliberately neutral: the lock screens never show any plan or protocol details.
@@ -12,7 +13,7 @@ export function AuthLayout({ children }: { children: React.ReactNode }): React.J
           alt=""
           className="mx-auto mb-3 size-12"
         />
-        <p className="text-lg font-semibold">RowSpam&apos;s Planner</p>
+        <p className="text-lg font-semibold">{BRAND.name}</p>
         {/* Near the top: on iPhone it's best done before setting up, as storage is separate. */}
         <InstallAppHelp />
       </div>

@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { brandPlugin, loadBrand } from './brands/plugin.ts';
 
 const { version } = JSON.parse(
   readFileSync(new URL('./package.json', import.meta.url), 'utf8'),
@@ -27,6 +28,12 @@ function siteHeaders(): Record<string, string> {
   }
   return headers;
 }
+
+/**
+ * The brand this build is for: BRAND=<id>, or the default in brands/index.json. Unit tests always
+ * use the app's own brand so their expectations hold on every branch; brands.test.ts checks the rest.
+ */
+const brand = loadBrand(process.env.VITEST ? 'rowspam' : undefined);
 
 /** Where the app is served from: "/" normally, a sub-path such as "/rs-planner/" if ever hosted under one. */
 const base = process.env.BASE_PATH ?? '/';
@@ -65,16 +72,16 @@ export default defineConfig({
     react(),
     tailwindcss(),
     cspMetaTag(),
+    brandPlugin(brand),
     VitePWA({
       // Updates wait for the user: reloading locks the app and drops unsaved input.
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: "RowSpam's Planner",
-        short_name: 'RowSpam',
-        description: 'Private, offline planner for training, nutrition and protocols.',
-        theme_color: '#ffffff',
-        background_color: '#ffffff',
+        name: brand.brand.name,
+        short_name: brand.brand.shortName,
+        description: brand.brand.description,
+        theme_color: brand.brand.themeColor.light,
+        background_color: brand.brand.themeColor.light,
         display: 'standalone',
         start_url: base,
         scope: base,

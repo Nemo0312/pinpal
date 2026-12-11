@@ -3,6 +3,7 @@ import { ClockDate } from '@/components/ClockDate';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { useAutoLock } from '@/features/auth/useAutoLock';
+import { BRAND } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 import { lockApp } from '@/features/lock/lockApp';
 import { TourOverlay } from '@/features/tour/TourOverlay';
@@ -28,7 +29,7 @@ export function AppShell(): React.JSX.Element {
       >
         <div className="hidden items-center gap-2 px-4 py-5 md:flex">
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-7" />
-          <span className="font-semibold">RowSpam&apos;s Planner</span>
+          <span className="font-semibold">{BRAND.name}</span>
         </div>
         <ul className="grid grid-cols-7 md:flex md:flex-col md:gap-1 md:px-2">
           {NAV_ITEMS.map(({ to, label }) => (

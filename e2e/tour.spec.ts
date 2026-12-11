@@ -1,8 +1,9 @@
 import { devices, expect, test } from '@playwright/test';
+import { BRAND } from './brand';
 import { createVault, navigate } from './helpers';
 
 const STEPS = [
-  ['Welcome to RowSpam’s Planner', '/'],
+  [`Welcome to ${BRAND.name}`, '/'],
   ['Today', '/'],
   ['Week', '/week'],
   ['Protocol', '/protocol'],
@@ -37,7 +38,7 @@ test('the optional tour walks through every screen and can be taken again from M
 
   await navigate(page, 'More');
   await page.getByRole('button', { name: /Take the tour/ }).click();
-  await expect(card.getByRole('heading', { name: 'Welcome to RowSpam’s Planner' })).toBeVisible();
+  await expect(card.getByRole('heading', { name: `Welcome to ${BRAND.name}` })).toBeVisible();
   await page.keyboard.press('ArrowRight');
   await expect(card.getByRole('heading', { name: 'Today', exact: true })).toBeVisible();
   await card.getByRole('button', { name: 'Back' }).click();

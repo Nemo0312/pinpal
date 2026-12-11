@@ -17,6 +17,7 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { EXPORT_SECTIONS, SECTION_LABELS, type ExportSection } from '@/export/tables';
 import { downloadBlob } from '@/lib/download';
+import { BRAND } from '@/lib/brand';
 import { errorMessage } from '@/lib/errors';
 import { shareFile } from '@/lib/share';
 import { EXPORT_FORMATS, FORMAT_INFO, makeExportFile, type ExportFormat } from './makeExportFile';
@@ -81,7 +82,7 @@ export function ExportDialog({
         toast.success('Export downloaded');
       } else {
         const outcome = await shareFile(file, {
-          subject: "RowSpam's Planner export",
+          subject: `${BRAND.name} export`,
           body: `Export for ${range.from} to ${range.to}.`,
         });
         if (outcome === 'shared') toast.success('Export shared');

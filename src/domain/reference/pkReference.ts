@@ -1,7 +1,8 @@
-// Read-only pharmacokinetic reference values from the "SteroidPlotter Data" sheet by
-// gregbarnhurst (SteroidPlotter). Regenerate with `npm run import:pk`.
+// Read-only pharmacokinetic reference values for the level estimate: brands/<id>/pkReference.json
+// of the brand being built, or an empty list. The app's own build uses the "SteroidPlotter Data"
+// sheet by gregbarnhurst (SteroidPlotter); regenerate it with `npm run import:pk`.
 import { z } from 'zod';
-import raw from './pkReference.json';
+import { pkReference as raw } from 'virtual:brand';
 
 export const pkQualityFlagSchema = z.enum([
   'animalStudy',
@@ -31,15 +32,15 @@ export const pkReferenceEntrySchema = z.object({
 });
 export type PkReferenceEntry = z.infer<typeof pkReferenceEntrySchema>;
 
-const referenceSchema = z.object({
+export const pkReferenceSchema = z.object({
   title: z.string(),
   author: z.string(),
-  url: z.string(),
-  importedAt: z.string(),
+  url: z.url({ protocol: /^https?$/ }).optional(),
+  importedAt: z.string().optional(),
   entries: z.array(pkReferenceEntrySchema),
 });
 
-export const PK_REFERENCE = referenceSchema.parse(raw);
+export const PK_REFERENCE = pkReferenceSchema.parse(raw);
 
 export const PK_FLAG_LABELS: Record<PkQualityFlag, string> = {
   animalStudy: 'From an animal study',

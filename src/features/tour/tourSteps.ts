@@ -1,5 +1,7 @@
 // The welcome tour: one short step per part of the app. Each step opens its screen and, when it
 // has a target, outlines the element marked with that data-tour value.
+import { BRAND } from '@/lib/brand';
+
 export interface TourStep {
   id: string;
   route: string;
@@ -13,7 +15,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'welcome',
     route: '/',
-    title: 'Welcome to RowSpam’s Planner',
+    title: `Welcome to ${BRAND.name}`,
     body: 'A quick look around, about a minute. Everything you enter stays on this device, encrypted with your passphrase.',
   },
   {

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Imports the "SteroidPlotter Data" sheet into src/domain/reference/pkReference.json.
+// Imports the "SteroidPlotter Data" sheet into brands/rowspam/pkReference.json, the level-estimate
+// reference list of the app's own build. White-label builds don't ship it (see brands/README.md).
 //
 //   node scripts/import-pk-reference.mjs            # downloads the sheet as CSV
 //   node scripts/import-pk-reference.mjs file.csv   # uses a saved CSV export
@@ -10,7 +11,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 const SHEET_ID = '1Hrbw5eXb8bw1YfZZmBHHS3IY_j95V5DJsc6-piO__Ns';
 const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}`;
-const OUTPUT = new URL('../src/domain/reference/pkReference.json', import.meta.url);
+const OUTPUT = new URL('../brands/rowspam/pkReference.json', import.meta.url);
 
 /** RFC 4180 CSV: quoted fields may contain commas, quotes ("") and newlines. */
 function parseCsv(text) {

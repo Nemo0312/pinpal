@@ -24,6 +24,7 @@ import {
   SECTION_LABELS,
   type ExportSection,
 } from '@/export/tables';
+import { BRAND } from '@/lib/brand';
 import { downloadBlob } from '@/lib/download';
 import { errorMessage } from '@/lib/errors';
 import { shareFile } from '@/lib/share';
@@ -113,10 +114,10 @@ export function SendForReviewDialog(): React.JSX.Element {
         setOpen(false);
       } else {
         const outcome = await shareFile(file, {
-          subject: "RowSpam's Planner: please review",
+          subject: `${BRAND.name}: please review`,
           body: [
             'Could you review my plan and logs?',
-            'Open the attached file at the RowSpam’s Planner app: choose “Review someone else’s file (coach mode)”.',
+            `Open the attached file at the ${BRAND.name} app: choose “Review someone else’s file (coach mode)”.`,
             password ? 'I’ll send you the share password separately.' : '',
           ]
             .filter(Boolean)

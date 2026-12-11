@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { BRAND_ID } from './brand';
 import { createVault, navigate } from './helpers';
 
 async function pick(page: Page, label: string, search: string, option: RegExp): Promise<void> {
@@ -54,6 +55,10 @@ test('the daily log feeds the progress charts', async ({ page }) => {
 test('a level estimate is set up from the reference list with its sources and flags', async ({
   page,
 }) => {
+  test.skip(
+    BRAND_ID !== 'rowspam',
+    'Uses the SteroidPlotter reference list of the app’s own brand',
+  );
   await createVault(page);
   await navigate(page, 'Protocol');
   await page.getByRole('button', { name: 'New item' }).click();
