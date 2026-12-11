@@ -111,6 +111,7 @@ export function brandPlugin({ brand, pkReference, publicFiles }: LoadedBrand): P
           .replaceAll('%BRAND_NAME%', escapeHtml(brand.name))
           .replaceAll('%BRAND_SHORT_NAME%', escapeHtml(brand.shortName))
           .replaceAll('%BRAND_DESCRIPTION%', escapeHtml(brand.description))
+          .replaceAll('%BRAND_STORAGE_ID%', brand.storageId)
           .replaceAll('%BRAND_THEME_LIGHT%', brand.themeColor.light)
           .replaceAll('%BRAND_THEME_DARK%', brand.themeColor.dark),
     },

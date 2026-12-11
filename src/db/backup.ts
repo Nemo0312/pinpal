@@ -6,11 +6,11 @@ import { z } from 'zod';
 import { base64ToBytes, bytesToBase64 } from '@/crypto/encoding';
 import { decryptBytes } from '@/crypto/cipher';
 import { unlockVault, vaultMetaSchema } from '@/crypto/vault';
-import { BRAND, brandFileName } from '@/lib/brand';
+import { BRAND, brandFileName, brandStorageName } from '@/lib/brand';
 import type { AppDatabase, EncryptedBlob, EncryptedRow } from './database';
 import { blobAad, decryptRow } from './repository';
 
-export const BACKUP_FORMAT = 'rowspams-planner-backup';
+export const BACKUP_FORMAT = brandStorageName('backup');
 
 const encryptedEntry = { id: z.string().min(1), iv: z.base64(), data: z.base64() };
 

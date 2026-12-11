@@ -27,9 +27,9 @@ import {
   trackingFieldSchema,
   workoutTemplateSchema,
 } from '@/domain';
-import { BRAND, brandFileName } from '@/lib/brand';
+import { BRAND, brandFileName, brandStorageName } from '@/lib/brand';
 
-export const REVIEW_FORMAT = 'rowspams-planner-review';
+export const REVIEW_FORMAT = brandStorageName('review');
 export const REVIEW_KDF_ITERATIONS = 600_000;
 const AAD = utf8Encode(`${REVIEW_FORMAT}/1`);
 

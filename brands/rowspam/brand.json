@@ -2,6 +2,7 @@
   "name": "RowSpam's Planner",
   "shortName": "RowSpam",
   "description": "Private, offline planner for training, nutrition and protocols.",
+  "storageId": "rowspams-planner",
   "fileSlug": "rowspams-planner",
   "links": [
     {

@@ -35,16 +35,17 @@ brands/<id>/                 id: lowercase letters, digits and dashes
 
 ### brand.json
 
-| Field         | Required | What it does                                                                                                                                                    |
-| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`        | yes      | Header, lock screen, page title, install prompt, exports, emails, PDF reports.                                                                                  |
-| `shortName`   | yes      | Label under the home screen icon (12 characters at most).                                                                                                       |
-| `description` | yes      | Install prompt and search results.                                                                                                                              |
-| `fileSlug`    | yes      | Start of downloaded file names, e.g. `acme-backup-2026-12-10.json`.                                                                                             |
-| `themeColor`  | no       | `{ "light": "#ffffff", "dark": "#0a0a0a" }`: the browser and status bar around the app.                                                                         |
-| `colors`      | no       | `{ "light": { ... }, "dark": { ... } }`: overrides for the theme tokens listed in `BRAND_COLOR_TOKENS` (`primary`, `primary-foreground`, `ring`, `chart-1`...). |
-| `links`       | no       | `[{ "label", "description", "url" }]`: listed under More and on the About screen (support page, website).                                                       |
-| `license`     | no       | `{ "text", "url"? }`: the License card on the About screen.                                                                                                     |
+| Field         | Required | What it does                                                                                                                                                                                                    |
+| ------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`        | yes      | Header, lock screen, page title, install prompt, exports, emails, PDF reports.                                                                                                                                  |
+| `shortName`   | yes      | Label under the home screen icon (12 characters at most).                                                                                                                                                       |
+| `description` | yes      | Install prompt and search results.                                                                                                                                                                              |
+| `storageId`   | yes      | Names the browser storage and the `format` tag inside backup, export and review files. Set once before the first release and **never change it**: existing data and files would stop opening. Unique per brand. |
+| `fileSlug`    | yes      | Start of downloaded file names, e.g. `acme-backup-2026-12-10.json`.                                                                                                                                             |
+| `themeColor`  | no       | `{ "light": "#ffffff", "dark": "#0a0a0a" }`: the browser and status bar around the app.                                                                                                                         |
+| `colors`      | no       | `{ "light": { ... }, "dark": { ... } }`: overrides for the theme tokens listed in `BRAND_COLOR_TOKENS` (`primary`, `primary-foreground`, `ring`, `chart-1`...).                                                 |
+| `links`       | no       | `[{ "label", "description", "url" }]`: listed under More and on the About screen (support page, website).                                                                                                       |
+| `license`     | no       | `{ "text", "url"? }`: the License card on the About screen.                                                                                                                                                     |
 
 Set both `light` and `dark` colours and check the result in both themes: a `primary` that reads
 well on white usually needs a lighter shade on the dark background, and `primary-foreground` must

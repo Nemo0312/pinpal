@@ -11,6 +11,7 @@ export const BRAND_ID: string =
 export const BRAND = readJson<{
   name: string;
   shortName: string;
+  storageId: string;
   fileSlug: string;
   links?: { label: string; url: string }[];
 }>(`${BRAND_ID}/brand.json`);

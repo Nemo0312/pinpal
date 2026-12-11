@@ -1,7 +1,7 @@
 // Text formats built from export tables: CSV, Markdown and JSON.
 import { format, parseISO } from 'date-fns';
 import type { CollectionData } from '@/db/collections';
-import { BRAND } from '@/lib/brand';
+import { BRAND, brandStorageName } from '@/lib/brand';
 import { endDate, weekDates, type Photo } from '@/domain';
 import { SECTION_LABELS, type ExportOptions, type ExportSection, type ExportTable } from './tables';
 
@@ -192,7 +192,7 @@ export function toJson(
 ): string {
   return JSON.stringify(
     {
-      format: 'rowspams-planner-export',
+      format: brandStorageName('export'),
       version: 1,
       app: APP_NAME,
       exportedAt: meta.exportedAt,

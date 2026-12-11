@@ -94,7 +94,7 @@ test('without a share sheet the file downloads and an email draft opens', async 
     format: string;
     records: Record<string, unknown>;
   };
-  expect(json.format).toBe('rowspams-planner-export');
+  expect(json.format).toBe(`${BRAND.storageId}-export`);
   expect(json.records).not.toHaveProperty('settings');
   const mailto = await page.evaluate(() => (window as unknown as { mailto?: string }).mailto);
   expect(mailto).toMatch(/^mailto:\?subject=.*&body=.*Attach/);

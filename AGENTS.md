@@ -120,8 +120,9 @@ Import from `src` with the `@/` alias.
   `/...` URL.
 - **Brand.** Never write the app's name, file-name prefix, outside links or brand colours in
   code. Read them from `BRAND` (`@/lib/brand`; `brandFileName()` for downloads) so white-label
-  builds pick up the client's. Internal identifiers (database names, storage keys, file format
-  tags, `rowspams:` crypto labels) stay fixed in every brand, so files move between builds.
+  builds pick up the client's. Browser storage names and file format tags come from
+  `brandStorageName()` (the brand's `storageId`), so a client's build shows nothing of this app's
+  name; the `rowspam` brand's values must never change (`src/lib/brands.test.ts` guards them).
 - **Tour.** The welcome tour (`src/features/tour/tourSteps.ts`) outlines elements marked with
   `data-tour`. When adding or renaming a main section, update its step.
 - **Phones first.** Check new screens at 390 px wide (`e2e/phone.spec.ts` guards sideways

@@ -34,6 +34,12 @@ export const brandSchema = z.object({
   /** Under the home screen icon; iOS cuts it off after about 12 characters. */
   shortName: z.string().min(1).max(12),
   description: z.string().min(1),
+  /**
+   * Names the browser storage and the format of backup, export and review files. Set it once
+   * before a brand's first release and never change it: existing data and files would no longer
+   * open.
+   */
+  storageId: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Lowercase letters, digits and dashes'),
   /** Start of downloaded file names, e.g. "<fileSlug>-backup-2026-12-10.json". */
   fileSlug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Lowercase letters, digits and dashes'),
   /** Browser and status bar colour around the app. */

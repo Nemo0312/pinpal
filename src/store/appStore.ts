@@ -26,6 +26,7 @@ import {
   type Photo,
   type Settings,
 } from '@/domain';
+import { brandStorageName } from '@/lib/brand';
 
 export type AppStatus = 'loading' | 'setup' | 'locked' | 'unlocked';
 
@@ -73,7 +74,7 @@ export interface SyncChannel {
   addEventListener(type: 'message', listener: (event: MessageEvent<SyncMessage>) => void): void;
 }
 
-export const SYNC_CHANNEL_NAME = 'rowspams-planner-sync';
+export const SYNC_CHANNEL_NAME = brandStorageName('sync');
 
 export interface AppStoreOptions {
   /** PBKDF2 iterations for new vaults; tests lower this for speed. */

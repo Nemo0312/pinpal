@@ -10,10 +10,11 @@ if (window.top !== window.self) {
 }
 
 // Applies the saved theme before the first paint, so dark mode doesn't flash white.
-// Kept in sync with THEME_STORAGE_KEY in src/lib/theme.ts.
+// The storage key (THEME_STORAGE_KEY in src/lib/theme.ts) comes from the script tag in index.html.
 (function () {
   try {
-    var choice = localStorage.getItem('rowspams-planner-theme') || 'system';
+    var key = document.currentScript.getAttribute('data-storage-key');
+    var choice = localStorage.getItem(key) || 'system';
     var dark =
       choice === 'dark' ||
       (choice === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);

@@ -1,6 +1,8 @@
 // A tiny key-value store on this device, outside the encrypted vault, for things that can't be
 // encrypted or synced: currently the handle of the file chosen for automatic backups.
-const DB_NAME = 'rowspams-planner-device';
+import { brandStorageName } from './brand';
+
+const DB_NAME = brandStorageName('device');
 const STORE = 'kv';
 
 function open(): Promise<IDBDatabase> {
