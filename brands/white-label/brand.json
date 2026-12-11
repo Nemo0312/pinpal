@@ -2,6 +2,7 @@
   "name": "Your Brand Here",
   "shortName": "Your Brand",
   "description": "Private, offline planner for clients: training, nutrition, protocols and check-ins.",
+  "storageId": "planner-demo",
   "fileSlug": "planner",
   "colors": {
     "light": {
