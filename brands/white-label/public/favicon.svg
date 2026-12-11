@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect x="16" y="16" width="480" height="480" rx="96" fill="#eef2ff" stroke="#4f46e5" stroke-width="20" stroke-dasharray="48 28"/>
+  <text x="256" y="236" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="104" font-weight="700" fill="#4f46e5">YOUR</text>
+  <text x="256" y="350" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="104" font-weight="700" fill="#4f46e5">LOGO</text>
+</svg>
