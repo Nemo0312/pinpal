@@ -22,6 +22,9 @@ Two long-lived branches:
   directly on `main-wl` (via PRs targeting it). Keep those small and isolated so merges from
   `main` stay conflict-free: ideally only `brands/index.json` (the default brand) and the brand
   folders differ. It is not deployed by the Pages workflow; CI runs on it.
+- **Client repositories**: each signed client gets a private repository copied from `main-wl`,
+  with their own brand folder, that merges `main-wl` to stay current. Changes flow one way:
+  `main` to `main-wl` to client repositories. Client brands never go in this repository.
 
 Anything that should differ per build goes through the brand system (`brands/`, see
 [`brands/README.md`](brands/README.md)), never an `if` on the branch or a hard-coded name.
